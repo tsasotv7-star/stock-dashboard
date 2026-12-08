@@ -1,0 +1,17 @@
+{
+  "updatedAt": "2026-12-08T17:14:21.993Z",
+  "displayTime": "2026-12-09 02:14 KST",
+  "mode": "github-actions-cron",
+  "schedules": {
+    "daily": "일 1회 (장 마감 후 이격도·일간 지표)",
+    "intraday": "정기 배치 자동 갱신 (환율·금리·유가·VIX)"
+  },
+  "indicators": {
+    "kospi240Disparity": 85.8,
+    "sp500_200Disparity": 98.1,
+    "usdKrw": 1318.7,
+    "us10yYield": 4.99,
+    "wtiOil": 81.57,
+    "vix": 22.5
+  }
+}

@@ -1,0 +1,40 @@
+﻿name: Update Market Data
+
+on:
+  schedule:
+    # 매일 08:30 KST (23:30 UTC) - 장 마감/개장 전후 정기 배치
+    - cron: "30 23 * * *"
+    # 평일 장중/야간 주요 시간대 (15:40 KST = 06:40 UTC, 22:30 KST = 13:30 UTC)
+    - cron: "40 6 * * 1-5"
+    - cron: "30 13 * * 1-5"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  update-json:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run market updater
+        run: node scripts/update-market.mjs
+
+      - name: Commit and push updated JSON if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/latest-market.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update latest-market.json"
+            git push
+          else
+            echo "No changes to commit"
+          fi
