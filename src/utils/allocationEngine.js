@@ -115,7 +115,7 @@ export function calculateAllocation(metrics, activePolicies, calendarEvents) {
     reasons.push(`주요 이벤트 임박(+${eventBuffer}%p 현금버퍼)`);
   }
 
-  const recommendedCash = Math.max(5, Math.min(70, Math.round(cashPct / 5) * 5));
+  const recommendedCash = Math.max(5, Math.min(70, Math.round(cashPct)));
   const recommendedEquity = 100 - recommendedCash;
   const clampedScore = Math.max(5, Math.min(98, Math.round(sentimentScore)));
 
@@ -423,7 +423,7 @@ export function calculateSectorRotation({
   const top6RawSum = top6.reduce((acc, s) => acc + s.rawWeight, 0);
 
   const normalizedTop6 = top6.map((sec, idx) => {
-    const equitySharePct = Math.round(((sec.rawWeight / top6RawSum) * 100) / 5) * 5;
+    const equitySharePct = Math.round((sec.rawWeight / top6RawSum) * 100);
     const totalPortfolioPct = Number(((equitySharePct * recommendedEquity) / 100).toFixed(1));
     const recommendedPct = sectorCalcMode === 'total' ? totalPortfolioPct : equitySharePct;
     const myPct = mySectorWeights[sec.id] ?? 0;
@@ -463,7 +463,7 @@ export function buildRebalancingGuide(targetCash, myCashPct) {
   const diff = targetCash - myCashPct;
   const currentEquity = 100 - myCashPct;
 
-  if (Math.abs(diff) < 5) {
+  if (Math.abs(diff) < 3) {
     return {
       status: 'optimal',
       title: '현재 계좌 현금 비중이 권장 범위 내에 있습니다',
@@ -485,4 +485,6 @@ export function buildRebalancingGuide(targetCash, myCashPct) {
     detail: `권장 현금 비중(${targetCash}%) 대비 현재 현금(${myCashPct}%)이 ${Math.abs(diff)}%p 여유 있습니다. 주도 섹터 TOP 6 중심으로 분할 매수를 검토하세요.`,
   };
 }
+
+
 

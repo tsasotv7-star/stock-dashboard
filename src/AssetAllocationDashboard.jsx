@@ -939,7 +939,7 @@ export default function AssetAllocationDashboard() {
                       <div className="flex items-center justify-between text-xs">
                         <span className={theme.mutedText}>모멘텀 스코어: <strong>{sec.score}점</strong></span>
                         <span className="font-extrabold text-cyan-500 text-sm">
-                          권장 {sec.recommendedPct}%
+                          권장 {Math.round(sec.recommendedPct)}%
                         </span>
                       </div>
 
@@ -956,9 +956,9 @@ export default function AssetAllocationDashboard() {
                             }`}
                           >
                             {sec.diffPct > 0
-                              ? `+${sec.diffPct}%p 확대 권장`
+                              ? `+${Math.round(sec.diffPct)}%p 확대 권장`
                               : sec.diffPct < 0
-                              ? `${sec.diffPct}%p 축소 권장`
+                              ? `${Math.round(sec.diffPct)}%p 축소 권장`
                               : '목표 비중 일치'}
                           </span>
                         </div>
@@ -1073,6 +1073,9 @@ export default function AssetAllocationDashboard() {
     </div>
   );
 }
+
+
+
 
 
 
