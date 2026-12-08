@@ -1,49 +1,57 @@
-﻿import React from "react";
-
-export default function PolicyView({ theme, onGoDashboard }) {
+﻿export default function PolicyView() {
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      <div className={`rounded-2xl border p-5 flex flex-wrap items-center justify-between gap-4 ${theme.subCardBg}`}>
-        <div>
-          <h1 className={`text-xl font-extrabold ${theme.strongText}`}>
-            사이트 소개 & 이용·개인정보·면책 정책
-          </h1>
-          <p className={`text-xs sm:text-sm mt-1 ${theme.mutedText}`}>
-            애드센스 정책 준수 및 투명한 정보 제공을 위한 운영 기준 안내입니다.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onGoDashboard}
-          className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-500 transition"
-        >
-          대시보드로 돌아가기
-        </button>
-      </div>
-
-      <section className={`rounded-2xl border p-5 space-y-4 text-xs sm:text-sm ${theme.subCardBg}`}>
-        <div>
-          <h2 className={`text-base font-extrabold ${theme.strongText}`}>투자 유의사항(면책)</h2>
-          <p className={`mt-1 leading-relaxed ${theme.mutedText}`}>
-            본 대시보드와 가이드에서 제공하는 지표, 시나리오 및 섹터 요약은 학습 및 자산배분 참고용 정보이며,
-            특정 금융투자상품의 매수·매도를 권유하지 않습니다. 최종 투자 판단과 책임은 투자자 본인에게 있습니다.
-          </p>
-        </div>
-        <div>
-          <h2 className={`text-base font-extrabold ${theme.strongText}`}>데이터 출처 및 갱신</h2>
-          <p className={`mt-1 leading-relaxed ${theme.mutedText}`}>
-            시장 지표·거시경제 데이터·공시 및 뉴스 요약은 공개 시장 데이터와 외부 자료를 기반으로 구성되며,
-            네트워크 환경이나 데이터 제공 주기에 따라 실시간 시세와 차이가 발생할 수 있습니다.
-          </p>
-        </div>
-        <div>
-          <h2 className={`text-base font-extrabold ${theme.strongText}`}>개인정보 및 쿠키 안내</h2>
-          <p className={`mt-1 leading-relaxed ${theme.mutedText}`}>
-            별도 회원가입 없이 이용 가능하며, 화면 테마·설정값 등은 브라우저 로컬 저장소 등을 활용할 수 있습니다.
-            향후 광고 서비스(Google AdSense 등) 게재 시 관련 쿠키 및 광고 설정 정책이 적용됩니다.
-          </p>
-        </div>
+    <div className="space-y-8 text-slate-100">
+      <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+          About & Policies
+        </p>
+        <h1 className="mt-2 text-2xl font-bold text-white">
+          사이트 소개·운영 정책·면책조항
+        </h1>
+        <p className="mt-3 text-sm leading-relaxed text-slate-300">
+          본 사이트는 주식 시장 지표, 거시경제 변수 및 주요 산업 테마를
+          시각화하고 정리해 제공하는 정보 안내용 웹 대시보드입니다.
+        </p>
       </section>
-    </main>
+
+      <section className="rounded-2xl border border-amber-500/30 bg-amber-950/20 p-6">
+        <h2 className="text-lg font-semibold text-amber-300">
+          투자 유의 및 면책조항 (Disclaimer)
+        </h2>
+        <p className="mt-3 text-sm leading-relaxed text-slate-200">
+          본 사이트에서 제공하는 차트, 지표 해석, 섹터 요약 및 시장 정보는
+          학습과 참고를 목적으로 작성된 것이며, 특정 종목의 매수·매도를
+          권유하거나 투자 결과를 보장하지 않습니다. 모든 투자의 최종 판단과
+          책임은 투자자 본인에게 있습니다.
+        </p>
+      </section>
+
+      <section className="grid gap-6 md:grid-cols-2">
+        <article className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
+          <h2 className="text-lg font-semibold text-white">
+            개인정보처리방침 안내
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-slate-300">
+            본 사이트는 별도의 회원가입 없이 이용할 수 있으며, 기본 서비스
+            제공 과정에서 불필요한 개인정보를 직접 수집·저장하지 않습니다.
+            향후 분석 도구 또는 광고 서비스(예: Google AdSense)가 적용될 경우,
+            쿠키(Cookie) 및 브라우저 식별자를 통한 맞춤형/비맞춤형 광고 제공
+            방식과 관련 정책을 본 페이지에 명시합니다.
+          </p>
+        </article>
+
+        <article className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
+          <h2 className="text-lg font-semibold text-white">
+            콘텐츠 이용 및 문의 안내
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-slate-300">
+            제공되는 텍스트와 구성 요소는 무단 복제·재배포를 지양하며,
+            데이터 시점이나 시장 상황에 따라 일부 수치는 예시·참고용으로
+            표시될 수 있습니다. 오류 제보 및 정책 관련 문의는 GitHub 저장소
+            이슈 또는 안내된 연락 채널을 통해 접수할 수 있습니다.
+          </p>
+        </article>
+      </section>
+    </div>
   );
 }
