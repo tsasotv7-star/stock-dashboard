@@ -1,4 +1,6 @@
 ﻿import React, { useState, useMemo, useEffect } from 'react';
+import GuideView from './GuideView';
+import PolicyView from './PolicyView';
 import { UI_THEMES, SCENARIOS, POLICY_DEFINITIONS } from './data/marketConfig';
 import {
   calculateAllocation,
