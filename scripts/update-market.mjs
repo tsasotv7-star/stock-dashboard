@@ -1,6 +1,7 @@
 ﻿import fs from "node:fs";
 import path from "node:path";
 
+const forceRefresh = process.argv.includes("--force");
 const outPath = path.resolve("public/latest-market.json");
 
 let existing = null;
@@ -48,7 +49,6 @@ function roundNum(val, digits = 2) {
   return Number(val.toFixed(digits));
 }
 
-// https://yagan.picjjang.com/api/quotes.php?action=nightfutures JSON 파싱
 async function fetchKospiNightFuture() {
   const url = "https://yagan.picjjang.com/api/quotes.php?action=nightfutures";
   try {
@@ -63,7 +63,6 @@ async function fetchKospiNightFuture() {
     if (!res.ok) return null;
     const json = await res.json();
 
-    // 1) 시계열 배열 추출 (루트 배열 또는 data/points/series/chart 내부 배열 지원)
     const series = Array.isArray(json)
       ? json
       : Array.isArray(json?.data)
@@ -90,7 +89,6 @@ async function fetchKospiNightFuture() {
           ? json.current
           : lastPoint?.v ?? null;
 
-    // 기준가(주간종가/전일종가/시가) 탐색 후 등락률 계산
     const basePrice =
       typeof json?.prevClose === "number" && Number.isFinite(json.prevClose) && json.prevClose > 0
         ? json.prevClose
@@ -204,38 +202,36 @@ try {
   console.warn("VIX fetch skipped:", e.message);
 }
 
-const prevAux = existing?.auxiliaryIndicators ?? {
-  kospiNightFuture: {
-    price: 825.5,
-    valuePct: 0.45,
-    updatedAt: displayTime,
-    intervalLabel: "10분 단위 갱신",
-    sourceNote: "기준값",
-  },
-  adrRatio: {
-    valuePct: 102.5,
-    settledDate: kstDateStr,
-    intervalLabel: "장 마감 후 갱신",
-    sourceNote: "장마감 기준",
-  },
-  creditRatio: {
-    valuePct: 34.2,
-    settledDate: kstDateStr,
-    intervalLabel: "장 마감 후 갱신",
-    sourceNote: "장마감 기준",
-  },
-};
+const prevAux = existing?.auxiliaryIndicators ?? {};
 
 const nextAux = {
-  kospiNightFuture: { ...prevAux.kospiNightFuture },
-  adrRatio: { ...prevAux.adrRatio },
-  creditRatio: { ...prevAux.creditRatio },
+  kospiNightFuture: {
+    price: prevAux.kospiNightFuture?.price ?? 825.5,
+    valuePct: prevAux.kospiNightFuture?.valuePct ?? 0.45,
+    updatedAt: prevAux.kospiNightFuture?.updatedAt ?? displayTime,
+    updatedAtMs: prevAux.kospiNightFuture?.updatedAtMs ?? 0,
+    intervalLabel: "10분 단위 갱신",
+    sourceNote: prevAux.kospiNightFuture?.sourceNote ?? "기준값",
+  },
+  adrRatio: {
+    valuePct: prevAux.adrRatio?.valuePct ?? 102.5,
+    settledDate: prevAux.adrRatio?.settledDate ?? kstDateStr,
+    updatedAt: prevAux.adrRatio?.updatedAt ?? `${kstDateStr} 15:30 KST`,
+    intervalLabel: "장 마감 후 갱신",
+    sourceNote: prevAux.adrRatio?.sourceNote ?? "장마감 기준",
+  },
+  creditRatio: {
+    valuePct: prevAux.creditRatio?.valuePct ?? 34.2,
+    settledDate: prevAux.creditRatio?.settledDate ?? kstDateStr,
+    updatedAt: prevAux.creditRatio?.updatedAt ?? `${kstDateStr} 15:30 KST`,
+    intervalLabel: "장 마감 후 갱신",
+    sourceNote: prevAux.creditRatio?.sourceNote ?? "장마감 기준",
+  },
 };
 
-// 1) 코스피200 야간선물: 10분 단위 갱신 시도
-const prevNightMs = prevAux.kospiNightFuture?.updatedAtMs || 0;
+const prevNightMs = nextAux.kospiNightFuture?.updatedAtMs || 0;
 const tenMinMs = 10 * 60 * 1000;
-if (!prevNightMs || now.getTime() - prevNightMs >= tenMinMs) {
+if (forceRefresh || !prevNightMs || now.getTime() - prevNightMs >= tenMinMs) {
   const fetchedNight = await fetchKospiNightFuture();
   if (fetchedNight && typeof fetchedNight.valuePct === "number") {
     nextAux.kospiNightFuture = {
@@ -244,7 +240,7 @@ if (!prevNightMs || now.getTime() - prevNightMs >= tenMinMs) {
       updatedAt: displayTime,
       updatedAtMs: now.getTime(),
       intervalLabel: "10분 단위 갱신",
-      sourceNote: "실시간 피드 반영",
+      sourceNote: forceRefresh ? "수동 강제 갱신" : "실시간 피드 반영",
     };
   } else {
     nextAux.kospiNightFuture = {
@@ -252,13 +248,12 @@ if (!prevNightMs || now.getTime() - prevNightMs >= tenMinMs) {
       updatedAt: displayTime,
       updatedAtMs: now.getTime(),
       intervalLabel: "10분 단위 갱신",
-      sourceNote: prevAux.kospiNightFuture?.sourceNote || "기준값 유지",
+      sourceNote: "직전값 유지",
     };
   }
 }
 
-// 2) ADR 등락비율 & 신용비율: 장 마감 후 일간 기준
-if (isAfterMarketClose && prevAux.adrRatio?.settledDate !== kstDateStr) {
+if (isAfterMarketClose && nextAux.adrRatio?.settledDate !== kstDateStr) {
   nextAux.adrRatio = {
     ...nextAux.adrRatio,
     settledDate: kstDateStr,
@@ -267,7 +262,7 @@ if (isAfterMarketClose && prevAux.adrRatio?.settledDate !== kstDateStr) {
     sourceNote: "장마감 기준 반영",
   };
 }
-if (isAfterMarketClose && prevAux.creditRatio?.settledDate !== kstDateStr) {
+if (isAfterMarketClose && nextAux.creditRatio?.settledDate !== kstDateStr) {
   nextAux.creditRatio = {
     ...nextAux.creditRatio,
     settledDate: kstDateStr,
