@@ -325,22 +325,51 @@ export function buildAdvisorGuidance(arg1 = {}, arg2 = [], arg3 = 15) {
   const topSectors = Array.isArray(arg1?.topSectors) ? arg1.topSectors : (Array.isArray(arg2) ? arg2 : []);
   const currentCash = clampInt(arg1?.myCashPct ?? arg3 ?? 15, 0, 100);
   const targetCash = clampInt(allocation.recommendedCash ?? 25, 10, 60);
+  const targetEquity = 100 - targetCash;
   const cashGap = targetCash - currentCash;
-  const leaders = topSectors.slice(0, 3).map((s) => s.name + "(" + (s.recommendedPct ?? s.recommendedWeight ?? 0) + "%)").join(", ");
+  const regimeId = allocation.regime?.id || "flow_lead";
+  const tone = regimeId === "theme_defense" ? "danger" : regimeId === "catchup_rotation" ? "warning" : "positive";
+  const subline =
+    regimeId === "theme_defense"
+      ? "Defensive Cash Buffer · Volatility Watch"
+      : regimeId === "catchup_rotation"
+        ? "Broadening Rotation · Catch-up Balance"
+        : "Liquidity & Flow-Led Rebound";
+
+  const leaders = topSectors
+    .slice(0, 3)
+    .map((s) => s.name + "(" + (s.recommendedPct ?? s.recommendedWeight ?? 0) + "%)")
+    .join(", ");
 
   const reasons = [
-    "\uD604\uC7AC \uAD6D\uBA74(" + (allocation.regime?.badge || "\uC218\uAE09 \uC8FC\uB3C4 \uBC18\uB4F1 \uAD6D\uBA74") + ") \uAE30\uC900 \uAD8C\uC7A5 \uD604\uAE08 \uBE44\uC911\uC740 " + targetCash + "%\uC774\uBA70, \uC8FC\uC2DD \uBE44\uC911\uC740 " + (100 - targetCash) + "%\uC785\uB2C8\uB2E4.",
-    leaders ? "\uC6B0\uC120 \uC810\uAC80 \uC139\uD130 TOP 3: " + leaders : "\uC0C1\uC704 \uC139\uD130\uC758 240\uC77C\uC120 \uCD94\uC138\uC640 \uC218\uAE09 \uC720\uC785\uC744 \uD568\uAED8 \uD655\uC778\uD558\uC138\uC694.",
+    "\uD604\uC7AC \uAD6D\uBA74(" + (allocation.regime?.badge || "\uC218\uAE09 \uC8FC\uB3C4 \uBC18\uB4F1 \uAD6D\uBA74") + ") \uAE30\uC900 \uAD8C\uC7A5 \uD604\uAE08 " + targetCash + "% \u00B7 \uC8FC\uC2DD " + targetEquity + "%",
+    leaders ? "\uC6B0\uC120 \uC810\uAC80 \uC139\uD130 TOP 3: " + leaders : "\uC0C1\uC704 \uC139\uD130 240\uC77C\uC120 \uCD94\uC138\uC640 \uC218\uAE09 \uC720\uC785 \uC810\uAC80",
     cashGap >= 3
-      ? "\uD604\uAE08 \uBE44\uC911\uC774 \uAD8C\uC7A5\uCE58\uBCF4\uB2E4 " + cashGap + "%p \uBD80\uC871\uD569\uB2C8\uB2E4. \uBC18\uB4F1 \uC2DC \uC77C\uBD80 \uBE44\uC911\uC744 \uB098\uB204\uC5B4 \uD604\uAE08 \uBC84\uD37C\uB97C \uD655\uBCF4\uD558\uB294 \uD3B8\uC774 \uC548\uC804\uD569\uB2C8\uB2E4."
+      ? "\uD604\uAE08 \uBE44\uC911 \uAD8C\uC7A5\uCE58 \uB300\uBE44 -" + cashGap + "%p \uBD80\uC871 (\uBC18\uB4F1 \uC2DC \uBD84\uD560 \uD604\uAE08\uD654 \uAD8C\uC7A5)"
       : cashGap <= -3
-        ? "\uD604\uAE08 \uBE44\uC911\uC774 \uAD8C\uC7A5\uCE58\uBCF4\uB2E4 " + Math.abs(cashGap) + "%p \uB9CE\uC2B5\uB2C8\uB2E4. \uAE09\uD558\uAC8C \uC804\uC561 \uB9E4\uC218\uD558\uAE30\uBCF4\uB2E4 1% \uC815\uC218 \uB2E8\uC704\uB85C \uBD84\uD560 \uC9C4\uC785\uD558\uC138\uC694."
-        : "\uD608\uAE08 \uBE44\uC911\uC774 \uAD8C\uC7A5 \uBC94\uC704 \uC548\uC5D0 \uC788\uC2B5\uB2C8\uB2E4. \u00B13%p \uC774\uC0C1 \uBC8C\uC5B4\uC9C4 \uC139\uD130\uB9CC \uC6B0\uC120 \uC810\uAC80\uD558\uC138\uC694.",
+        ? "\uD604\uAE08 \uBE44\uC911 \uAD8C\uC7A5\uCE58 \uB300\uBE44 +" + Math.abs(cashGap) + "%p \uC5EC\uC720 (1% \uB2E8\uC704 \uBD84\uD560 \uB9E4\uC218 \uAC00\uB2A5)"
+        : "\uD604\uAE08 \uBE44\uC911 \uAD8C\uC7A5 \uBC94\uC704 \uC548\uC815 (\uC139\uD130 \uD3B8\uCC28 \u00B13%p\uB9CC \uC870\uC808)",
   ];
+
+  const holderMsg =
+    regimeId === "theme_defense"
+      ? "\uBCC0\uB3D9\uC131 \uACBD\uACC4 \uAD6C\uAC04\uC785\uB2C8\uB2E4. 240\uC77C\uC120 \uD558\uD68C \uC139\uD130\uC640 \uACFC\uB300 \uBCF4\uC720 \uC885\uBAA9\uC740 \uBC18\uB4F1 \uC2DC \uBD84\uD560 \uCD95\uC18C\uD574 \uD604\uAE08 " + targetCash + "% \uBC84\uD37C\uB97C \uBA3C\uC800 \uD655\uBCF4\uD558\uC138\uC694."
+      : regimeId === "catchup_rotation"
+        ? "\uAE09\uB4F1\uD55C \uC8FC\uB3C4 \uC139\uD130\uB294 \uBAA9\uD45C \uBE44\uC911 \uCD08\uACFC\uBD84(+3%p \uC774\uC0C1)\uB9CC \uC77C\uBD80 \uCC28\uC775 \uC2E4\uD604\uD558\uACE0, 240\uC77C\uC120 \uC9C0\uC9C0\uAC00 \uD655\uC778\uB418\uB294 \uD0A4\uB9DE\uCD94\uAE30 \uC139\uD130\uB85C \uADE0\uD615\uC744 \uB9DE\uCD94\uC138\uC694."
+        : "\uC218\uAE09\u00B7\uC2E4\uC801 \uC8FC\uB3C4 \uC139\uD130(" + (leaders || "TOP 3") + ") \uC911\uC2EC \uBCF4\uC720\uB97C \uC720\uC9C0\uD558\uB418, \uBAA9\uD45C \uBE44\uC911\uBCF4\uB2E4 \uD06C\uAC8C \uBC8C\uC5B4\uC9C4 \uC139\uD130\uB9CC 1~2% \uB2E8\uC704\uB85C \uB9AC\uBC38\uB7F0\uC2F1\uD558\uC138\uC694.";
+
+  const waiterMsg =
+    cashGap <= -3
+      ? "\uAD8C\uC7A5 \uD604\uAE08(" + targetCash + "%)\uBCF4\uB2E4 \uB300\uAE30 \uD604\uAE08\uC774 " + Math.abs(cashGap) + "%p \uB9CE\uC2B5\uB2C8\uB2E4. \uCD94\uACA9 \uB9E4\uC218\uB294 \uD53C\uD558\uACE0 240\uC77C\uC120 \uC0C1\uD68C \uC0C1\uC704 \uC139\uD130\uBD80\uD130 2~3\uD68C\uC5D0 \uB098\uB220 \uBD84\uD560 \uC9C4\uC785\uD558\uC138\uC694."
+      : "\uD604\uC7AC \uD604\uAE08(" + currentCash + "%) \uC218\uC900\uC5D0\uC11C\uB294 \uBB34\uB9AC\uD55C \uCD94\uAC00 \uB9E4\uC218\uBCF4\uB2E4 \uC8FC\uC694 \uAC70\uC2DC \uC77C\uC815(CPI\u00B7FOMC) \uD1B5\uACFC\uC640 \uC678\uAD6D\uC778\u00B7\uAE30\uAD00 \uC218급 \uC5F0\uC18D\uC131\uC744 \uD655\uC778\uD55C \uB4A4 \uC9C4\uC785\uD558\uC138\uC694.";
 
   return {
     headline: allocation.regime?.badge || "\uB370\uC774\uD130 \uAE30\uBC18 \uD3EC\uD2B8\uD3F4\uB9AC\uC624 \uAC00\uC774\uB4DC",
-    summary: allocation.regime?.summary || "\uC7A5\uC804 \uB9E4\uD06C\uB85C \uC9C0\uD45C\uC640 \uAD6D\uB0B4 \uC139\uD130 \uCD94\uC138\uB97C \uD568\uAED8 \uBC18\uC601\uD55C \uBC30\uBD84 \uAE30\uC900\uC785\uB2C8\uB2E4.",
+    subline,
+    tone,
+    summary: allocation.regime?.summary || "\uC7A5\uC804 \uB9E4\uD06C\uB85C \uC9C0\uD45C\uC640 \uAD6D\uB0B4 \uC139\uD130 \uCD94\uC138\uB97C \uBC18\uC601\uD55C \uBC30\uBD84 \uAE30\uC900\uC785\uB2C8\uB2E4.",
+    holderMsg,
+    waiterMsg,
     actions: reasons,
     reasons,
   };
