@@ -964,8 +964,8 @@ loadChart();
                   </div>
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-extrabold">
-                      <span className="text-amber-500">← 현금비중 증가</span>
-                      <span className="text-cyan-500">주식비중 증가 →</span>
+                      <span className="text-amber-500"><><span className="inline-block text-2xl leading-none font-black align-middle mr-1">←</span>현금비중 증가</></span>
+                      <span className="text-cyan-500"><>주식비중 증가<span className="inline-block text-2xl leading-none font-black align-middle ml-1">→</span></></span>
                     </div>
                     <input
                       type="range"
