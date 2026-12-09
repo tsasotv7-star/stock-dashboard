@@ -188,7 +188,8 @@ export default function AssetAllocationDashboard() {
     pinnedSectors,
     mySectorWeights,
     activePolicies,
-    calendarEvents,
+    calendarEvents,,
+    baseCashBaseline
   ]);
 
   const handleResetPrefs = () => {
