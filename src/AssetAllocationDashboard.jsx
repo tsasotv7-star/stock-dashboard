@@ -8,6 +8,7 @@ import {
   buildIndicatorCards,
   calculateSectorRotation,
   buildRebalancingGuide,
+  stabilizeAllocationWithHysteresis,
 } from './utils/allocationEngine';
 import { buildMetricSeries, buildSectorRsSeries } from './utils/seriesGenerator';
 import {
