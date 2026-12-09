@@ -156,7 +156,7 @@ export function buildIndicatorCards(metrics = {}, liveMacro = {}) {
   const kospiObj = liveMacro?.kospi || {};
   const kosdaqObj = liveMacro?.kosdaq || {};
   const nqObj = liveMacro?.nasdaqFut || {};
-  const spObj = liveMacro?.sp500Fut || liveMacro?.sp500 || {};
+  const spObj = liveMacro?.sp500 || liveMacro?.sp500Fut || {};
   const soxObj = liveMacro?.sox || liveMacro?.semiconductor || {};
   const vixObj = liveMacro?.vix || {};
   const tnObj = liveMacro?.us10y || {};
@@ -227,8 +227,8 @@ export function buildIndicatorCards(metrics = {}, liveMacro = {}) {
     },
     {
       key: "sp500Futures",
-      symbol: spObj.symbol || "ES=F",
-      title: "S&P 500 \uC120\uBB3C",
+      symbol: spObj.symbol || "^GSPC",
+      title: "S&P 500 \uC9C0\uC218",
       subtitle: "\uBBF8\uAD6D \uB300\uD615\uC9C0\uC218 \u00B7 \uB9E4\uD06C\uB85C \uD3EC\uC9C0\uC158",
       value: Number(spPct.toFixed(2)),
       valueText: fmtPriceAndPct(spPrice, spPct, { dec: 2 }),

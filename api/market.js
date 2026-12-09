@@ -1,5 +1,5 @@
-﻿export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
 
   const fetchYahoo = async (symbol, range = '5d', interval = '1d') => {
     const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}`;
@@ -13,8 +13,25 @@
 
     const meta = result.meta || {};
     const closes = (result.indicators?.quote?.[0]?.close || []).filter((v) => typeof v === 'number');
-    const lastClose = meta.regularMarketPrice ?? closes[closes.length - 1];
-    const prevClose = meta.chartPreviousClose ?? closes[closes.length - 2] ?? lastClose;
+    const lastClose = typeof meta.regularMarketPrice === 'number' ? meta.regularMarketPrice : closes[closes.length - 1];
+
+    // range='1y'일 때 meta.chartPreviousClose는 1년 전 종가이므로 직전 거래일 종가를 우선 사용
+    let prevClose = null;
+    if (closes.length >= 2) {
+      const lastBar = closes[closes.length - 1];
+      if (Math.abs(lastClose - lastBar) / (lastBar || 1) < 0.0001) {
+        prevClose = closes[closes.length - 2];
+      } else {
+        prevClose = lastBar;
+      }
+    } else if (typeof meta.previousClose === 'number') {
+      prevClose = meta.previousClose;
+    } else if (typeof meta.chartPreviousClose === 'number') {
+      prevClose = meta.chartPreviousClose;
+    } else {
+      prevClose = lastClose;
+    }
+
     const changePct = prevClose ? ((lastClose - prevClose) / prevClose) * 100 : 0;
 
     let ma240 = null;
@@ -34,59 +51,70 @@
     };
   };
 
-  try {
-    const [
-      nasdaqFut,
-      sp500,
-      dow,
-      vix,
-      us10y,
-      usdkrw,
-      wti,
-      kospi,
-      secSemi,
-      secPower,
-      secFinance,
-      secAuto,
-      secBattery,
-      secDefense
-    ] = await Promise.all([
-      fetchYahoo('NQ=F', '5d'),
-      fetchYahoo('^GSPC', '5d'),
-      fetchYahoo('^DJI', '5d'),
-      fetchYahoo('^VIX', '5d'),
-      fetchYahoo('^TNX', '5d'),
-      fetchYahoo('KRW=X', '5d'),
-      fetchYahoo('CL=F', '5d'),
-      fetchYahoo('^KS11', '1y'),
-      fetchYahoo('091160.KS', '1y'),
-      fetchYahoo('487240.KS', '1y'),
-      fetchYahoo('140700.KS', '1y'),
-      fetchYahoo('091180.KS', '1y'),
-      fetchYahoo('305720.KS', '1y'),
-      fetchYahoo('463250.KS', '1y')
-    ]);
+  const entries = [
+    ['kospi', '^KS11', '1y'],
+    ['kosdaq', '^KQ11', '1y'],
+    ['nasdaqFut', 'NQ=F', '5d'],
+    ['sp500', '^GSPC', '5d'],
+    ['sox', '^SOX', '5d'],
+    ['vix', '^VIX', '5d'],
+    ['us10y', '^TNX', '5d'],
+    ['usdkrw', 'KRW=X', '5d'],
+    ['wti', 'CL=F', '5d'],
+    ['gold', 'GC=F', '5d'],
+    ['secSemi', '091160.KS', '1y'],
+    ['secPower', '487240.KS', '1y'],
+    ['secFinance', '140700.KS', '1y'],
+    ['secAuto', '091180.KS', '1y'],
+    ['secBattery', '305720.KS', '1y'],
+    ['secDefense', '463250.KS', '1y'],
+  ];
 
-    return res.status(200).json({
-      isLive: true,
-      updatedAt: new Date().toISOString(),
-      source: 'Yahoo Finance Market Feed',
-      macro: { nasdaqFut, sp500, dow, vix, us10y, usdkrw, wti, kospi },
-      sectors: {
-        semiconductor: secSemi,
-        power: secPower,
-        finance: secFinance,
-        auto: secAuto,
-        battery: secBattery,
-        defense: secDefense
-      }
-    });
-  } catch (error) {
+  const settled = await Promise.allSettled(
+    entries.map(([, sym, rng]) => fetchYahoo(sym, rng))
+  );
+
+  const map = {};
+  let successCount = 0;
+  entries.forEach(([key], idx) => {
+    if (settled[idx].status === 'fulfilled') {
+      map[key] = settled[idx].value;
+      successCount += 1;
+    }
+  });
+
+  if (successCount === 0) {
     return res.status(200).json({
       isLive: false,
       updatedAt: new Date().toISOString(),
       source: 'Simulation / Baseline Mode',
-      error: error.message
+      error: 'All Yahoo endpoints unavailable',
     });
   }
+
+  return res.status(200).json({
+    isLive: true,
+    updatedAt: new Date().toISOString(),
+    source: 'Yahoo Finance Market Feed (10m Sync)',
+    macro: {
+      kospi: map.kospi || null,
+      kosdaq: map.kosdaq || null,
+      nasdaqFut: map.nasdaqFut || null,
+      sp500: map.sp500 || null,
+      sox: map.sox || null,
+      vix: map.vix || null,
+      us10y: map.us10y || null,
+      usdkrw: map.usdkrw || null,
+      wti: map.wti || null,
+      gold: map.gold || null,
+    },
+    sectors: {
+      semiconductor: map.secSemi || null,
+      power: map.secPower || null,
+      finance: map.secFinance || null,
+      auto: map.secAuto || null,
+      battery: map.secBattery || null,
+      defense: map.secDefense || null,
+    },
+  });
 }
