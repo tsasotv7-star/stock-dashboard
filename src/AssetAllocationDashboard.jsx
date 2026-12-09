@@ -881,9 +881,9 @@ export default function AssetAllocationDashboard() {
                       내 계좌의 현재 현금 비중 조절 (자동 저장):
                     </label>
                     <div className="flex items-center gap-3 text-xs font-extrabold">
-                      <span className="text-cyan-500">내 주식 {100 - myCashPct}%</span>
-                      <span>:</span>
                       <span className="text-amber-500">내 현금 {myCashPct}%</span>
+                      <span>:</span>
+                      <span className="text-cyan-500">내 주식 {100 - myCashPct}%</span>
                     </div>
                   </div>
                   <div className="space-y-1.5">
