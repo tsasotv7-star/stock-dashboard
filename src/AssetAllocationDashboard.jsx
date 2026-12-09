@@ -941,7 +941,7 @@ loadChart();
             </div>
             <span className="text-[11px] text-slate-400">
               {typeof adjustedAllocation?.reboundAddedPct === "number" && adjustedAllocation.reboundAddedPct > 0
-                ? `현금 -${adjustedAllocation.reboundAddedPct}%p 전환 반영`
+                ? `주식 +${adjustedAllocation.reboundAddedPct}%p (현금 -${adjustedAllocation.reboundAddedPct}%p)`
                 : "기준 배분 유지 중"}
             </span>
           </div>
