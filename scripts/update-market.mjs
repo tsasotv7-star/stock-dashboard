@@ -49,6 +49,13 @@ function roundNum(val, digits = 2) {
   return Number(val.toFixed(digits));
 }
 
+function parseKstTimestampMs(kstStr) {
+  if (typeof kstStr !== "string" || !kstStr.trim()) return null;
+  const isoLike = kstStr.trim().replace(" ", "T") + "+09:00";
+  const ms = Date.parse(isoLike);
+  return Number.isFinite(ms) ? ms : null;
+}
+
 async function fetchKospiNightFuture() {
   const url = "https://yagan.picjjang.com/api/quotes.php?action=nightfutures";
   try {
@@ -63,56 +70,21 @@ async function fetchKospiNightFuture() {
     if (!res.ok) return null;
     const json = await res.json();
 
-    const series = Array.isArray(json)
-      ? json
-      : Array.isArray(json?.data)
-        ? json.data
-        : Array.isArray(json?.points)
-          ? json.points
-          : Array.isArray(json?.series)
-            ? json.series
-            : Array.isArray(json?.chart)
-              ? json.chart
-              : [];
-
-    const validPoints = series.filter(
-      (pt) => pt && typeof pt.v === "number" && Number.isFinite(pt.v) && pt.v > 0
-    );
-
-    const lastPoint = validPoints.at(-1);
-    const firstPoint = validPoints[0];
-
-    const currentPrice =
+    const price =
       typeof json?.price === "number" && Number.isFinite(json.price)
-        ? json.price
-        : typeof json?.current === "number" && Number.isFinite(json.current)
-          ? json.current
-          : lastPoint?.v ?? null;
+        ? Number(json.price.toFixed(2))
+        : null;
+    const changePct =
+      typeof json?.changePct === "number" && Number.isFinite(json.changePct)
+        ? Number(json.changePct.toFixed(2))
+        : null;
 
-    const basePrice =
-      typeof json?.prevClose === "number" && Number.isFinite(json.prevClose) && json.prevClose > 0
-        ? json.prevClose
-        : typeof json?.basePrice === "number" && Number.isFinite(json.basePrice) && json.basePrice > 0
-          ? json.basePrice
-          : typeof json?.open === "number" && Number.isFinite(json.open) && json.open > 0
-            ? json.open
-            : firstPoint?.v ?? null;
-
-    let changePct = null;
-    for (const key of ["changePct", "changePercent", "pct", "rate", "fluctuationRate"]) {
-      if (typeof json?.[key] === "number" && Number.isFinite(json[key])) {
-        changePct = Number(json[key].toFixed(2));
-        break;
-      }
-    }
-    if (changePct === null && typeof currentPrice === "number" && typeof basePrice === "number" && basePrice > 0) {
-      changePct = Number((((currentPrice - basePrice) / basePrice) * 100).toFixed(2));
-    }
-
-    if (typeof changePct === "number" && Math.abs(changePct) < 25) {
+    if (changePct !== null && Math.abs(changePct) < 30) {
       return {
-        price: typeof currentPrice === "number" ? Number(currentPrice.toFixed(2)) : null,
+        price,
         valuePct: changePct,
+        sourceUpdated: typeof json?.updated === "string" ? json.updated : null,
+        sessionDate: typeof json?.sessionDate === "string" ? json.sessionDate : null,
       };
     }
   } catch (e) {
@@ -206,9 +178,10 @@ const prevAux = existing?.auxiliaryIndicators ?? {};
 
 const nextAux = {
   kospiNightFuture: {
-    price: prevAux.kospiNightFuture?.price ?? 825.5,
-    valuePct: prevAux.kospiNightFuture?.valuePct ?? 0.45,
+    price: prevAux.kospiNightFuture?.price ?? 827.1,
+    valuePct: prevAux.kospiNightFuture?.valuePct ?? 2.27,
     updatedAt: prevAux.kospiNightFuture?.updatedAt ?? displayTime,
+    sourceUpdatedAtMs: prevAux.kospiNightFuture?.sourceUpdatedAtMs ?? 0,
     updatedAtMs: prevAux.kospiNightFuture?.updatedAtMs ?? 0,
     intervalLabel: "10분 단위 갱신",
     sourceNote: prevAux.kospiNightFuture?.sourceNote ?? "기준값",
@@ -229,28 +202,32 @@ const nextAux = {
   },
 };
 
-const prevNightMs = nextAux.kospiNightFuture?.updatedAtMs || 0;
+const fetchedNight = await fetchKospiNightFuture();
 const tenMinMs = 10 * 60 * 1000;
-if (forceRefresh || !prevNightMs || now.getTime() - prevNightMs >= tenMinMs) {
-  const fetchedNight = await fetchKospiNightFuture();
-  if (fetchedNight && typeof fetchedNight.valuePct === "number") {
-    nextAux.kospiNightFuture = {
-      price: fetchedNight.price ?? nextAux.kospiNightFuture.price ?? null,
-      valuePct: fetchedNight.valuePct,
-      updatedAt: displayTime,
-      updatedAtMs: now.getTime(),
-      intervalLabel: "10분 단위 갱신",
-      sourceNote: forceRefresh ? "수동 강제 갱신" : "실시간 피드 반영",
-    };
-  } else {
-    nextAux.kospiNightFuture = {
-      ...nextAux.kospiNightFuture,
-      updatedAt: displayTime,
-      updatedAtMs: now.getTime(),
-      intervalLabel: "10분 단위 갱신",
-      sourceNote: "직전값 유지",
-    };
-  }
+const prevSourceMs = nextAux.kospiNightFuture?.sourceUpdatedAtMs || 0;
+const prevRunMs = nextAux.kospiNightFuture?.updatedAtMs || 0;
+const nextSourceMs = fetchedNight?.sourceUpdated ? parseKstTimestampMs(fetchedNight.sourceUpdated) : null;
+
+const elapsedBySource = nextSourceMs && prevSourceMs ? nextSourceMs - prevSourceMs >= tenMinMs : false;
+const elapsedByRun = prevRunMs ? now.getTime() - prevRunMs >= tenMinMs : true;
+
+if (fetchedNight && typeof fetchedNight.valuePct === "number" && (forceRefresh || !prevSourceMs || elapsedBySource || elapsedByRun)) {
+  nextAux.kospiNightFuture = {
+    price: fetchedNight.price ?? nextAux.kospiNightFuture.price,
+    valuePct: fetchedNight.valuePct,
+    updatedAt: fetchedNight.sourceUpdated ? `${fetchedNight.sourceUpdated} KST` : displayTime,
+    sourceUpdatedAtMs: nextSourceMs || now.getTime(),
+    updatedAtMs: now.getTime(),
+    intervalLabel: "10분 단위 갱신",
+    sourceNote: forceRefresh ? "수동 강제 갱신" : "실시간 피드 반영",
+  };
+} else {
+  nextAux.kospiNightFuture = {
+    ...nextAux.kospiNightFuture,
+    updatedAtMs: now.getTime(),
+    intervalLabel: "10분 단위 갱신",
+    sourceNote: nextAux.kospiNightFuture?.sourceNote || "직전값 유지",
+  };
 }
 
 if (isAfterMarketClose && nextAux.adrRatio?.settledDate !== kstDateStr) {
