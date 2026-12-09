@@ -65,9 +65,16 @@ function loadSavedPrefs() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_PREFS;
     const parsed = JSON.parse(raw);
+    const allowedBaselines = [10, 20, 30, 40, 50];
+    const parsedBaseline = Number(parsed?.baseCashBaseline);
+    const safeBaseline = allowedBaselines.includes(parsedBaseline)
+      ? parsedBaseline
+      : DEFAULT_PREFS.baseCashBaseline;
+
     return {
       ...DEFAULT_PREFS,
       ...parsed,
+      baseCashBaseline: safeBaseline,
       mySectorWeights: { ...DEFAULT_PREFS.mySectorWeights, ...(parsed.mySectorWeights || {}) },
       activePolicies: { ...DEFAULT_PREFS.activePolicies, ...(parsed.activePolicies || {}) },
       calendarEvents: { ...DEFAULT_PREFS.calendarEvents, ...(parsed.calendarEvents || {}) },
