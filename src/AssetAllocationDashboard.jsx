@@ -297,6 +297,76 @@ export default function AssetAllocationDashboard() {
 
   const allocationResult = stabilizedAllocation || rawAllocationCandidate;
 
+  const reboundBoostInfo = useMemo(() => {
+    const nf = typeof marketFeed !== "undefined" ? marketFeed?.auxiliaryIndicators?.kospiNightFuture : null;
+    const adr = typeof marketFeed !== "undefined" ? marketFeed?.auxiliaryIndicators?.adrRatio : null;
+    const credit = typeof marketFeed !== "undefined" ? marketFeed?.auxiliaryIndicators?.creditRatio : null;
+    const metrics = typeof activeMetrics !== "undefined" ? activeMetrics : null;
+
+    const disp240 = typeof metrics?.kospi240Disparity === "number" ? metrics.kospi240Disparity : 84.7;
+    const vixVal = typeof metrics?.vix === "number" ? metrics.vix : 21.6;
+    const nfPct = typeof nf?.valuePct === "number" ? nf.valuePct : null;
+    const adrVal = typeof adr?.valuePct === "number" ? adr.valuePct : null;
+    const creditVal = typeof credit?.valuePct === "number" ? credit.valuePct : null;
+
+    const isOversold = disp240 <= 92;
+    const reasons = [];
+    let rawBonus = 0;
+
+    if (isOversold && nfPct !== null && nfPct >= 0.5) {
+      rawBonus += 2;
+      reasons.push("야간선물 반등 (" + (nfPct >= 0 ? "+" : "") + nfPct.toFixed(2) + "%)");
+    }
+    if (isOversold && adrVal !== null && adrVal <= 90) {
+      rawBonus += 2;
+      reasons.push("ADR 과매도권 (" + adrVal.toFixed(1) + "%)");
+    }
+    if (isOversold && creditVal !== null && creditVal <= 36) {
+      rawBonus += 1;
+      reasons.push("신용비율 부담 완화 (" + creditVal.toFixed(1) + "%)");
+    }
+
+    if (rawBonus > 0 && vixVal >= 32) {
+      rawBonus = Math.max(1, Math.floor(rawBonus / 2));
+      reasons.push("VIX 경계로 가산 일부 조절");
+    }
+
+    const boostPct = isOversold ? Math.min(5, rawBonus) : 0;
+    const summaryText = isOversold
+      ? reasons.length > 0
+        ? "근거: 240일 이격 " + disp240.toFixed(1) + "% (낙폭과대) · " + reasons.join(" · ")
+        : "근거: 240일 이격 " + disp240.toFixed(1) + "% (낙폭과대) · 반등 신호 확인 중 (현금 완충 유지)"
+      : "근거: 240일 이격 " + disp240.toFixed(1) + "% (일반 구간 · 반등 가산 미적용)";
+
+    return {
+      isOversold,
+      boostPct,
+      reasons,
+      summaryText,
+      disp240,
+      nfPct,
+      adrVal,
+      creditVal,
+    };
+  }, [activeMetrics, marketFeed]);
+
+  const adjustedAllocation = useMemo(() => {
+    const base = typeof allocationResult !== "undefined" ? allocationResult : null;
+    if (!base || !reboundBoostInfo || reboundBoostInfo.boostPct <= 0) {
+      return base;
+    }
+    const bonus = reboundBoostInfo.boostPct;
+    const nextEquity = Math.min(95, Number((base.recommendedEquity + bonus).toFixed(1)));
+    const actualAdded = Math.max(0, Number((nextEquity - base.recommendedEquity).toFixed(1)));
+    const nextCash = Math.max(0, Number(((base.recommendedCash ?? 0) - actualAdded).toFixed(1)));
+    return {
+      ...base,
+      recommendedEquity: nextEquity,
+      recommendedCash: nextCash,
+      reboundAddedPct: actualAdded,
+    };
+  }, [allocationResult, reboundBoostInfo]);
+
   const indicatorCards = useMemo(
     () => buildIndicatorCards(activeMetrics, liveSyncEnabled ? marketFeed.macro : {}),
     [activeMetrics, liveSyncEnabled, marketFeed.macro]
@@ -415,75 +485,7 @@ loadChart();
 
 
 
-  const reboundBoostInfo = useMemo(() => {
-    const nf = typeof marketFeed !== "undefined" ? marketFeed?.auxiliaryIndicators?.kospiNightFuture : null;
-    const adr = typeof marketFeed !== "undefined" ? marketFeed?.auxiliaryIndicators?.adrRatio : null;
-    const credit = typeof marketFeed !== "undefined" ? marketFeed?.auxiliaryIndicators?.creditRatio : null;
-    const metrics = typeof activeMetrics !== "undefined" ? activeMetrics : null;
 
-    const disp240 = typeof metrics?.kospi240Disparity === "number" ? metrics.kospi240Disparity : 84.7;
-    const vixVal = typeof metrics?.vix === "number" ? metrics.vix : 21.6;
-    const nfPct = typeof nf?.valuePct === "number" ? nf.valuePct : null;
-    const adrVal = typeof adr?.valuePct === "number" ? adr.valuePct : null;
-    const creditVal = typeof credit?.valuePct === "number" ? credit.valuePct : null;
-
-    const isOversold = disp240 <= 92;
-    const reasons = [];
-    let rawBonus = 0;
-
-    if (isOversold && nfPct !== null && nfPct >= 0.5) {
-      rawBonus += 2;
-      reasons.push("야간선물 반등 (" + (nfPct >= 0 ? "+" : "") + nfPct.toFixed(2) + "%)");
-    }
-    if (isOversold && adrVal !== null && adrVal <= 90) {
-      rawBonus += 2;
-      reasons.push("ADR 과매도권 (" + adrVal.toFixed(1) + "%)");
-    }
-    if (isOversold && creditVal !== null && creditVal <= 36) {
-      rawBonus += 1;
-      reasons.push("신용비율 부담 완화 (" + creditVal.toFixed(1) + "%)");
-    }
-
-    if (rawBonus > 0 && vixVal >= 32) {
-      rawBonus = Math.max(1, Math.floor(rawBonus / 2));
-      reasons.push("VIX 경계로 가산 일부 조절");
-    }
-
-    const boostPct = isOversold ? Math.min(5, rawBonus) : 0;
-    const summaryText = isOversold
-      ? reasons.length > 0
-        ? "근거: 240일 이격 " + disp240.toFixed(1) + "% (낙폭과대) · " + reasons.join(" · ")
-        : "근거: 240일 이격 " + disp240.toFixed(1) + "% (낙폭과대) · 반등 신호 확인 중 (현금 완충 유지)"
-      : "근거: 240일 이격 " + disp240.toFixed(1) + "% (일반 구간 · 반등 가산 미적용)";
-
-    return {
-      isOversold,
-      boostPct,
-      reasons,
-      summaryText,
-      disp240,
-      nfPct,
-      adrVal,
-      creditVal,
-    };
-  }, [activeMetrics, marketFeed]);
-
-  const adjustedAllocation = useMemo(() => {
-    const base = typeof allocationResult !== "undefined" ? allocationResult : null;
-    if (!base || !reboundBoostInfo || reboundBoostInfo.boostPct <= 0) {
-      return base;
-    }
-    const bonus = reboundBoostInfo.boostPct;
-    const nextEquity = Math.min(95, Number((base.recommendedEquity + bonus).toFixed(1)));
-    const actualAdded = Math.max(0, Number((nextEquity - base.recommendedEquity).toFixed(1)));
-    const nextCash = Math.max(0, Number(((base.recommendedCash ?? 0) - actualAdded).toFixed(1)));
-    return {
-      ...base,
-      recommendedEquity: nextEquity,
-      recommendedCash: nextCash,
-      reboundAddedPct: actualAdded,
-    };
-  }, [allocationResult, reboundBoostInfo]);
 
   return (
     <div className={`min-h-screen transition-colors duration-200 ${theme.pageBg}`}>
