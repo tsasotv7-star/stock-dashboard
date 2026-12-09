@@ -30,6 +30,7 @@ const STORAGE_KEY = 'macro_dashboard_prefs_v1';
 const DEFAULT_PREFS = {
   themeKey: 'darkNavy',
   myCashPct: 15,
+  baseCashBaseline: 20,
   sectorCalcMode: 'total',
   pinnedSectors: ['semi', 'solid_battery'],
   mySectorWeights: {
@@ -145,7 +146,7 @@ export default function AssetAllocationDashboard() {
   const [calendarEvents, setCalendarEvents] = useState(initialPrefs.calendarEvents);
   const [activePolicies, setActivePolicies] = useState(initialPrefs.activePolicies);
   const [myCashPct, setMyCashPct] = useState(initialPrefs.myCashPct);
-  const [baseCashBaseline, setBaseCashBaseline] = useState(20);
+  const [baseCashBaseline, setBaseCashBaseline] = useState(initialPrefs.baseCashBaseline ?? 20);
 
   const [selectedMetricKey, setSelectedMetricKey] = useState(null);
   const [chartTimeframe, setChartTimeframe] = useState('daily');
@@ -162,6 +163,7 @@ export default function AssetAllocationDashboard() {
       const payload = {
         themeKey,
         myCashPct,
+        baseCashBaseline,
         sectorCalcMode,
         pinnedSectors,
         mySectorWeights,
