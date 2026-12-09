@@ -170,6 +170,61 @@ export default function AssetAllocationDashboard() {
     return patch;
   }, [marketFeed]);
 
+  const reboundBoostInfo = useMemo(() => {
+    const nf = marketFeed?.auxiliaryIndicators?.kospiNightFuture;
+    const adr = marketFeed?.auxiliaryIndicators?.adrRatio;
+    const credit = marketFeed?.auxiliaryIndicators?.creditRatio;
+
+    const disp240 = typeof activeMetrics?.kospi240Disparity === "number" ? activeMetrics.kospi240Disparity : 84.7;
+    const vixVal = typeof activeMetrics?.vix === "number" ? activeMetrics.vix : 21.6;
+    const nfPct = typeof nf?.valuePct === "number" ? nf.valuePct : null;
+    const adrVal = typeof adr?.valuePct === "number" ? adr.valuePct : null;
+    const creditVal = typeof credit?.valuePct === "number" ? credit.valuePct : null;
+
+    // 고점 대비 큰 낙폭(240일 이격도 92% 이하)을 낙폭과대 전제로 판별
+    const isOversold = disp240 <= 92;
+
+    const reasons = [];
+    let rawBonus = 0;
+
+    if (isOversold && nfPct !== null && nfPct >= 0.5) {
+      rawBonus += 2;
+      reasons.push(`야간선물 반등 (${nfPct >= 0 ? "+" : ""}${nfPct.toFixed(2)}%)`);
+    }
+    if (isOversold && adrVal !== null && adrVal <= 90) {
+      rawBonus += 2;
+      reasons.push(`ADR 과매도권 (${adrVal.toFixed(1)}%)`);
+    }
+    if (isOversold && creditVal !== null && creditVal <= 36) {
+      rawBonus += 1;
+      reasons.push(`신용비율 부담 완화 (${creditVal.toFixed(1)}%)`);
+    }
+
+    // VIX가 32 이상 극단적 공포일 때는 과도한 상향 억제
+    if (rawBonus > 0 && vixVal >= 32) {
+      rawBonus = Math.max(1, Math.floor(rawBonus / 2));
+      reasons.push("VIX 경계로 가산 일부 조절");
+    }
+
+    const boostPct = isOversold ? Math.min(5, rawBonus) : 0;
+    const summaryText = isOversold
+      ? reasons.length > 0
+        ? `근거: 240일 이격 ${disp240.toFixed(1)}% (낙폭과대) · ${reasons.join(" · ")}`
+        : `근거: 240일 이격 ${disp240.toFixed(1)}% (낙폭과대) · 반등 신호 확인 중 (현금 완충 유지)`
+      : `근거: 240일 이격 ${disp240.toFixed(1)}% (일반 구간 · 반등 가산 미적용)`;
+
+    return {
+      isOversold,
+      boostPct,
+      reasons,
+      summaryText,
+      disp240,
+      nfPct,
+      adrVal,
+      creditVal,
+    };
+  }, [activeMetrics, marketFeed]);
+
   const [activeTab, setActiveTab] = useState('macro');
   const [pageView, setPageView] = useState('dashboard');
   const [themeKey, setThemeKey] = useState(initialPrefs.themeKey);
