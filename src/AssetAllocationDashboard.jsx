@@ -108,12 +108,23 @@ export default function AssetAllocationDashboard() {
         if (!res.ok) return;
         const data = await res.json();
         if (alive && data) {
+          let aux = data.auxiliaryIndicators || null;
+          if (!aux) {
+            try {
+              const jsonRes = await fetch("./latest-market.json", { cache: "no-store" });
+              if (jsonRes.ok) {
+                const jsonData = await jsonRes.json();
+                aux = jsonData?.auxiliaryIndicators || null;
+              }
+            } catch (_) {}
+          }
           setMarketFeed({
             isLive: Boolean(data.isLive),
             source: data.source || (data.isLive ? "Yahoo Finance Market Feed" : "Simulation / Baseline Mode"),
             updatedAt: data.updatedAt || new Date().toISOString(),
             macro: data.macro || {},
             sectors: data.sectors || {},
+            auxiliaryIndicators: aux,
           });
         }
       } catch (_) {}
