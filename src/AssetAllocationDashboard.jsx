@@ -918,63 +918,69 @@ export default function AssetAllocationDashboard() {
                   투자자 보조 지표 (참고용)
                 </span>
                 <span className={`text-[11px] ${theme.mutedText}`}>
-                  야간 파생 방향 · 시장 폭(ADR) · 레버리지/신용 과열도 보조 확인
+                  야간선물 10분 단위 갱신 · ADR/신용비율 장 마감 후 일간 갱신
                 </span>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {/* 1) 코스피200 야간선물 */}
+              {/* 1) 코스피200 야간선물 (10분 단위 갱신) */}
               <div className={`rounded-xl border p-3.5 space-y-1.5 ${theme.subCardBg}`}>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className={`text-xs font-extrabold ${theme.strongText}`}>코스피200 야간선물</span>
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                    야간 파생 참고
+                    {marketFeed?.auxiliaryIndicators?.kospiNightFuture?.intervalLabel || "10분 단위 갱신"}
                   </span>
                 </div>
                 <div className="text-base font-black text-cyan-400">
-                  {typeof activeMetrics?.kospiNightFuture === "number"
+                  {typeof marketFeed?.auxiliaryIndicators?.kospiNightFuture?.valuePct === "number"
+                    ? `${marketFeed.auxiliaryIndicators.kospiNightFuture.valuePct >= 0 ? "+" : ""}${marketFeed.auxiliaryIndicators.kospiNightFuture.valuePct.toFixed(2)}%`
+                    : typeof activeMetrics?.kospiNightFuture === "number"
                     ? `${activeMetrics.kospiNightFuture >= 0 ? "+" : ""}${activeMetrics.kospiNightFuture.toFixed(2)}%`
                     : "+0.45% (기준)"}
                 </div>
                 <p className={`text-[11px] leading-snug ${theme.mutedText}`}>
-                  장 마감 후 해외·야간 수급 흐름 참고용 보조 지표입니다.
+                  10분 간격 갱신 시도 · {marketFeed?.auxiliaryIndicators?.kospiNightFuture?.sourceNote || "기준값"} ({marketFeed?.auxiliaryIndicators?.kospiNightFuture?.updatedAt || "초기 기준"})
                 </p>
               </div>
 
-              {/* 2) 시장 ADR 등락비율 */}
+              {/* 2) 시장 ADR 등락비율 (장 마감 후 갱신) */}
               <div className={`rounded-xl border p-3.5 space-y-1.5 ${theme.subCardBg}`}>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className={`text-xs font-extrabold ${theme.strongText}`}>시장 ADR 등락비율</span>
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                    시장 체력(폭)
+                    {marketFeed?.auxiliaryIndicators?.adrRatio?.intervalLabel || "장 마감 후 갱신"}
                   </span>
                 </div>
                 <div className="text-base font-black text-emerald-400">
-                  {typeof activeMetrics?.adrRatio === "number"
+                  {typeof marketFeed?.auxiliaryIndicators?.adrRatio?.valuePct === "number"
+                    ? `${marketFeed.auxiliaryIndicators.adrRatio.valuePct.toFixed(1)}%`
+                    : typeof activeMetrics?.adrRatio === "number"
                     ? `${activeMetrics.adrRatio.toFixed(1)}%`
                     : "102.5% (균형·우호)"}
                 </div>
                 <p className={`text-[11px] leading-snug ${theme.mutedText}`}>
-                  상승·하락 종목 비율 기준(100%↑ 상승 우위 · 120%↑ 단기 과열 경계 · 75%↓ 과매도).
+                  장 마감 기준 일간 반영 · {marketFeed?.auxiliaryIndicators?.adrRatio?.settledDate || "기준일"} ({marketFeed?.auxiliaryIndicators?.adrRatio?.sourceNote || "장마감 기준"})
                 </p>
               </div>
 
-              {/* 3) 신용비율 (신용잔고 과열도) */}
+              {/* 3) 신용비율 (장 마감 후 갱신) */}
               <div className={`rounded-xl border p-3.5 space-y-1.5 ${theme.subCardBg}`}>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className={`text-xs font-extrabold ${theme.strongText}`}>신용비율 (신용잔고 과열도)</span>
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                    레버리지 경계
+                    {marketFeed?.auxiliaryIndicators?.creditRatio?.intervalLabel || "장 마감 후 갱신"}
                   </span>
                 </div>
                 <div className="text-base font-black text-amber-400">
-                  {typeof activeMetrics?.creditRatio === "number"
+                  {typeof marketFeed?.auxiliaryIndicators?.creditRatio?.valuePct === "number"
+                    ? `${marketFeed.auxiliaryIndicators.creditRatio.valuePct.toFixed(1)}%`
+                    : typeof activeMetrics?.creditRatio === "number"
                     ? `${activeMetrics.creditRatio.toFixed(1)}%`
                     : "34.2% (보통·관망)"}
                 </div>
                 <p className={`text-[11px] leading-snug ${theme.mutedText}`}>
-                  신용·레버리지 물량 누적 수준 확인용(과열 시 변동성·반대매매 주의).
+                  장 마감 기준 일간 반영 · {marketFeed?.auxiliaryIndicators?.creditRatio?.settledDate || "기준일"} ({marketFeed?.auxiliaryIndicators?.creditRatio?.sourceNote || "장마감 기준"})
                 </p>
               </div>
             </div>

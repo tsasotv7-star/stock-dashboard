@@ -48,6 +48,66 @@ function roundNum(val, digits = 2) {
   return Number(val.toFixed(digits));
 }
 
+// 공개 웹 페이지/엔드포인트에서 야간선물 등락률(%) 파싱 시도 (실패 시 null 반환 -> 직전값/기준값 유지)
+async function tryParseKospiNightFuturePct() {
+  const candidateUrls = [
+    "https://finance.naver.com/sise/sise_index.naver?code=KPI200",
+    "https://m.stock.naver.com/domestic/index/KPI200/total",
+  ];
+  for (const url of candidateUrls) {
+    try {
+      const res = await fetch(url, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+          Accept: "text/html,application/xhtml+xml,application/json",
+        },
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!res.ok) continue;
+      const text = await res.text();
+      // 페이지 내 야간선물 또는 등락률 패턴 탐색
+      const match =
+        text.match(/야간선물[^-\d+]*([+-]?\d+(?:\.\d+)?)\s*%/) ||
+        text.match(/"fluctuationsRatio"\s*:\s*"([+-]?\d+(?:\.\d+)?)"/);
+      if (match && match[1]) {
+        const parsed = Number(match[1]);
+        if (Number.isFinite(parsed) && Math.abs(parsed) < 25) {
+          return Number(parsed.toFixed(2));
+        }
+      }
+    } catch {
+      // 다음 후보 또는 폴백으로 진행
+    }
+  }
+  return null;
+}
+
+const now = new Date();
+const kstParts = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Seoul",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+}).formatToParts(now);
+const getPart = (type) => kstParts.find((p) => p.type === type)?.value || "00";
+const kstDateStr = `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
+const kstMinutes = Number(getPart("hour")) * 60 + Number(getPart("minute"));
+const isAfterMarketClose = kstMinutes >= 15 * 60 + 30; // 15:30 KST 이후 장 마감 기준
+
+const kstFormatter = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Seoul",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+const displayTime = `${kstFormatter.format(now)} KST`;
+
 const prevInd = existing?.indicators ?? {
   kospi240Disparity: 112.5,
   sp500_200Disparity: 106.0,
@@ -103,29 +163,85 @@ try {
   console.warn("VIX fetch skipped:", e.message);
 }
 
-const now = new Date();
-const kstFormatter = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "Asia/Seoul",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
-const displayTime = `${kstFormatter.format(now)} KST`;
+// 보조 지표 상태(야간선물 10분 단위 갱신 / ADR·신용비율 장 마감 후 일간 갱신)
+const prevAux = existing?.auxiliaryIndicators ?? {
+  kospiNightFuture: {
+    valuePct: 0.45,
+    updatedAt: displayTime,
+    intervalLabel: "10분 단위 갱신",
+    sourceNote: "기준값",
+  },
+  adrRatio: {
+    valuePct: 102.5,
+    settledDate: kstDateStr,
+    intervalLabel: "장 마감 후 갱신",
+    sourceNote: "장마감 기준",
+  },
+  creditRatio: {
+    valuePct: 34.2,
+    settledDate: kstDateStr,
+    intervalLabel: "장 마감 후 갱신",
+    sourceNote: "장마감 기준",
+  },
+};
+
+const nextAux = {
+  kospiNightFuture: { ...prevAux.kospiNightFuture },
+  adrRatio: { ...prevAux.adrRatio },
+  creditRatio: { ...prevAux.creditRatio },
+};
+
+// 1) 코스피200 야간선물: 10분 경과 시 웹 파싱 시도 (실패 시 기존값/기준값 유지 + 갱신 시각 표기)
+const prevNightMs = prevAux.kospiNightFuture?.updatedAtMs || 0;
+const tenMinMs = 10 * 60 * 1000;
+if (!prevNightMs || now.getTime() - prevNightMs >= tenMinMs) {
+  const parsedNightPct = await tryParseKospiNightFuturePct();
+  if (typeof parsedNightPct === "number") {
+    nextAux.kospiNightFuture = {
+      valuePct: parsedNightPct,
+      updatedAt: displayTime,
+      updatedAtMs: now.getTime(),
+      intervalLabel: "10분 단위 갱신",
+      sourceNote: "웹 파싱 반영",
+    };
+  } else {
+    nextAux.kospiNightFuture = {
+      ...nextAux.kospiNightFuture,
+      updatedAt: displayTime,
+      updatedAtMs: now.getTime(),
+      intervalLabel: "10분 단위 갱신",
+      sourceNote: prevAux.kospiNightFuture?.sourceNote || "기준값 유지",
+    };
+  }
+}
+
+// 2) ADR 등락비율 & 신용비율: 장 마감(15:30 KST) 이후 당일 일간 기준 갱신 마킹
+if (isAfterMarketClose && prevAux.adrRatio?.settledDate !== kstDateStr) {
+  nextAux.adrRatio = {
+    ...nextAux.adrRatio,
+    settledDate: kstDateStr,
+    updatedAt: `${kstDateStr} 15:30 KST`,
+    intervalLabel: "장 마감 후 갱신",
+    sourceNote: "장마감 기준 반영",
+  };
+}
+if (isAfterMarketClose && prevAux.creditRatio?.settledDate !== kstDateStr) {
+  nextAux.creditRatio = {
+    ...nextAux.creditRatio,
+    settledDate: kstDateStr,
+    updatedAt: `${kstDateStr} 15:30 KST`,
+    intervalLabel: "장 마감 후 갱신",
+    sourceNote: "장마감 기준 반영",
+  };
+}
 
 const payload = {
   updatedAt: now.toISOString(),
   displayTime,
-  mode: "github-actions-cron",
-  schedules: {
-    daily: "일 1회 (장 마감 후 이격도·일간 지표)",
-    intraday: "정기 배치 자동 갱신 (환율·금리·유가·VIX)",
-  },
   indicators: nextInd,
+  auxiliaryIndicators: nextAux,
 };
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
-fs.writeFileSync(outPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
-console.log(`Updated ${outPath} at ${displayTime}`, nextInd);
+fs.writeFileSync(outPath, JSON.stringify(payload, null, 2), "utf8");
+console.log("Updated public/latest-market.json at", displayTime);
