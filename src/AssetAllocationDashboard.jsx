@@ -298,7 +298,10 @@ export default function AssetAllocationDashboard() {
     if (!selectedMetricKey) return null;
     const meta = indicatorCards.find((c) => c.key === selectedMetricKey);
     if (!meta) return null;
-    const currentVal = activeMetrics[selectedMetricKey];
+    const rawVal = typeof meta.value === "number" && Number.isFinite(meta.value)
+      ? meta.value
+      : activeMetrics[selectedMetricKey];
+    const currentVal = typeof rawVal === "number" && Number.isFinite(rawVal) ? rawVal : 0;
     return {
       meta,
       currentVal,
