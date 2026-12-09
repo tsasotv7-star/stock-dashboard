@@ -964,8 +964,8 @@ loadChart();
                   </div>
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-extrabold">
-                      <span className="text-amber-500"><><span className="inline-block text-2xl leading-none font-black align-middle mr-1">←</span>현금비중 증가</></span>
-                      <span className="text-cyan-500"><>주식비중 증가<span className="inline-block text-2xl leading-none font-black align-middle ml-1">→</span></></span>
+                      <span className="text-amber-500"><span className="inline-flex items-center gap-1.5 align-middle"><svg className="w-4 h-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg><span>현금비중 증가</span></span></span>
+                      <span className="text-cyan-500"><span className="inline-flex items-center gap-1.5 align-middle"><span>주식비중 증가</span><svg className="w-4 h-4 shrink-0 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg></span></span>
                     </div>
                     <input
                       type="range"
