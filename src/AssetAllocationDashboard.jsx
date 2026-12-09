@@ -445,13 +445,9 @@ export default function AssetAllocationDashboard() {
       <div id="trust-regime-bar" className="max-w-7xl mx-auto px-4 sm:px-6 pt-3">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-700/70 bg-slate-900/65 px-3.5 py-2 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setLiveSyncEnabled((v) => !v)}
-              className={`px-2 py-0.5 rounded font-semibold transition ${liveSyncEnabled && marketFeed.isLive ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" : "bg-amber-500/15 text-amber-300 border border-amber-500/30"}`}
-            >
-              {liveSyncEnabled && marketFeed.isLive ? "실제 시세 연동" : "시뮬레이션 모드"} · 전환
-            </button>
+            <span className={`px-2 py-0.5 rounded font-semibold ${liveSyncEnabled && marketFeed.isLive ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" : "bg-sky-500/15 text-sky-300 border border-sky-500/30"}`}>
+              {liveSyncEnabled && marketFeed.isLive ? "실제 시세 연동 중" : "기준 시세 반영 중"}
+            </span>
             <span className="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-semibold">
               {allocationResult?.regime?.badge || "수급 주도 반등 국면"}
             </span>
@@ -862,6 +858,19 @@ export default function AssetAllocationDashboard() {
             >
               자산배분 대시보드
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPageView("dashboard");
+                setTimeout(() => {
+                  document.getElementById("sector-allocation-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 50);
+              }}
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold transition hover:bg-slate-700/40"
+            >
+              섹터 배분
+            </button>
+
             <button
               type="button"
               onClick={() => setPageView("guide")}
