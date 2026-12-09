@@ -221,6 +221,7 @@ if (fetchedNight && typeof fetchedNight.valuePct === "number" && (forceRefresh |
   nextAux.kospiNightFuture = {
     price: fetchedNight.price ?? nextAux.kospiNightFuture.price,
     change: fetchedNight.change ?? nextAux.kospiNightFuture.change ?? null,
+    valuePct: fetchedNight.valuePct,
     updatedAt: fetchedNight.sourceUpdated ? `${fetchedNight.sourceUpdated} KST` : displayTime,
     sourceUpdatedAtMs: nextSourceMs || now.getTime(),
     updatedAtMs: now.getTime(),
