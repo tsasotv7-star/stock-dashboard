@@ -543,7 +543,7 @@ loadChart();
                     100% 비율 전용 · 자동저장 ON
                   </span>
                 </div>
-                <p className={`text-[11px] ${theme.mutedText}`}>
+                <p className={`text-sm ${theme.mutedText}`}>
                   글로벌 지표 · 이격도 · 매크로 · 국내외 정책 기반 동적 현금 & 섹터 배분
                 </p>
               </div>
@@ -964,8 +964,8 @@ loadChart();
                   </div>
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-extrabold">
-                      <span className="text-amber-500">← 현금 (왼쪽 이동 시 현금 비중 ↑)</span>
-                      <span className="text-cyan-500">주식 (오른쪽 이동 시 주식 비중 ↑) →</span>
+                      <span className="text-amber-500">← 현금비중 증가</span>
+                      <span className="text-cyan-500">주식비중 증가 →</span>
                     </div>
                     <input
                       type="range"
