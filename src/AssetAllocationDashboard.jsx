@@ -934,7 +934,7 @@ export default function AssetAllocationDashboard() {
                 </div>
                 <div className="text-base font-black text-cyan-400">
                   {typeof marketFeed?.auxiliaryIndicators?.kospiNightFuture?.valuePct === "number"
-                    ? `${marketFeed.auxiliaryIndicators.kospiNightFuture.valuePct >= 0 ? "+" : ""}${marketFeed.auxiliaryIndicators.kospiNightFuture.valuePct.toFixed(2)}%`
+                    ? `${marketFeed.auxiliaryIndicators.kospiNightFuture.price ? `${Number(marketFeed.auxiliaryIndicators.kospiNightFuture.price).toFixed(2)}pt (` : ""}${marketFeed.auxiliaryIndicators.kospiNightFuture.valuePct >= 0 ? "+" : ""}${marketFeed.auxiliaryIndicators.kospiNightFuture.valuePct.toFixed(2)}%${marketFeed.auxiliaryIndicators.kospiNightFuture.price ? ")" : ""}`
                     : typeof activeMetrics?.kospiNightFuture === "number"
                     ? `${activeMetrics.kospiNightFuture >= 0 ? "+" : ""}${activeMetrics.kospiNightFuture.toFixed(2)}%`
                     : "+0.45% (기준)"}
