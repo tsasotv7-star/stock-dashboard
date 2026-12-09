@@ -101,6 +101,7 @@ async function fetchKospiNightFuture() {
 const now = new Date();
 const kstParts = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Seoul",
+  weekday: "short",
   year: "numeric",
   month: "2-digit",
   day: "2-digit",
@@ -109,9 +110,13 @@ const kstParts = new Intl.DateTimeFormat("en-CA", {
   hour12: false,
 }).formatToParts(now);
 const getPart = (type) => kstParts.find((p) => p.type === type)?.value || "00";
+const weekdayShort = getPart("weekday");
+const isWeekend = weekdayShort === "Sat" || weekdayShort === "Sun";
 const kstDateStr = `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
 const kstMinutes = Number(getPart("hour")) * 60 + Number(getPart("minute"));
 const isAfterMarketClose = kstMinutes >= 15 * 60 + 30;
+// 평일 장중/야간·미장 시간대 (08:00~익일 06:30 KST)
+const isActiveSession = !isWeekend && (kstMinutes >= 8 * 60 || kstMinutes <= 6 * 60 + 30);
 
 const kstFormatter = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Asia/Seoul",
@@ -135,48 +140,50 @@ const prevInd = existing?.indicators ?? {
 
 const nextInd = { ...prevInd };
 
-try {
-  const kospi = await fetchChartCloses("^KS11", "2y");
-  const disp240 = calcDisparity(kospi.closes, kospi.price, 240);
-  if (disp240 !== null) nextInd.kospi240Disparity = disp240;
-} catch (e) {
-  console.warn("KOSPI fetch skipped:", e.message);
-}
+if (forceRefresh || isActiveSession) {
+  try {
+    const kospi = await fetchChartCloses("^KS11", "2y");
+    const disp240 = calcDisparity(kospi.closes, kospi.price, 240);
+    if (disp240 !== null) nextInd.kospi240Disparity = disp240;
+  } catch (e) {
+    console.warn("KOSPI fetch skipped:", e.message);
+  }
 
-try {
-  const sp500 = await fetchChartCloses("^GSPC", "1y");
-  const disp200 = calcDisparity(sp500.closes, sp500.price, 200);
-  if (disp200 !== null) nextInd.sp500_200Disparity = disp200;
-} catch (e) {
-  console.warn("S&P 500 fetch skipped:", e.message);
-}
+  try {
+    const sp500 = await fetchChartCloses("^GSPC", "1y");
+    const disp200 = calcDisparity(sp500.closes, sp500.price, 200);
+    if (disp200 !== null) nextInd.sp500_200Disparity = disp200;
+  } catch (e) {
+    console.warn("S&P 500 fetch skipped:", e.message);
+  }
 
-try {
-  const fx = await fetchChartCloses("KRW=X", "5d");
-  if (typeof fx.price === "number") nextInd.usdKrw = roundNum(fx.price, 1);
-} catch (e) {
-  console.warn("USD/KRW fetch skipped:", e.message);
-}
+  try {
+    const fx = await fetchChartCloses("KRW=X", "5d");
+    if (typeof fx.price === "number") nextInd.usdKrw = roundNum(fx.price, 1);
+  } catch (e) {
+    console.warn("USD/KRW fetch skipped:", e.message);
+  }
 
-try {
-  const tnx = await fetchChartCloses("^TNX", "5d");
-  if (typeof tnx.price === "number") nextInd.us10yYield = roundNum(tnx.price, 2);
-} catch (e) {
-  console.warn("US 10Y fetch skipped:", e.message);
-}
+  try {
+    const tnx = await fetchChartCloses("^TNX", "5d");
+    if (typeof tnx.price === "number") nextInd.us10yYield = roundNum(tnx.price, 2);
+  } catch (e) {
+    console.warn("US 10Y fetch skipped:", e.message);
+  }
 
-try {
-  const wti = await fetchChartCloses("CL=F", "5d");
-  if (typeof wti.price === "number") nextInd.wtiOil = roundNum(wti.price, 2);
-} catch (e) {
-  console.warn("WTI fetch skipped:", e.message);
-}
+  try {
+    const wti = await fetchChartCloses("CL=F", "5d");
+    if (typeof wti.price === "number") nextInd.wtiOil = roundNum(wti.price, 2);
+  } catch (e) {
+    console.warn("WTI fetch skipped:", e.message);
+  }
 
-try {
-  const vix = await fetchChartCloses("^VIX", "5d");
-  if (typeof vix.price === "number") nextInd.vix = roundNum(vix.price, 1);
-} catch (e) {
-  console.warn("VIX fetch skipped:", e.message);
+  try {
+    const vix = await fetchChartCloses("^VIX", "5d");
+    if (typeof vix.price === "number") nextInd.vix = roundNum(vix.price, 1);
+  } catch (e) {
+    console.warn("VIX fetch skipped:", e.message);
+  }
 }
 
 const prevAux = existing?.auxiliaryIndicators ?? {};
@@ -189,7 +196,7 @@ const nextAux = {
     updatedAt: prevAux.kospiNightFuture?.updatedAt ?? displayTime,
     sourceUpdatedAtMs: prevAux.kospiNightFuture?.sourceUpdatedAtMs ?? 0,
     updatedAtMs: prevAux.kospiNightFuture?.updatedAtMs ?? 0,
-    intervalLabel: "10분 단위 갱신",
+    intervalLabel: "5분 단위 갱신",
     sourceNote: prevAux.kospiNightFuture?.sourceNote ?? "기준값",
   },
   adrRatio: {
@@ -208,14 +215,14 @@ const nextAux = {
   },
 };
 
-const fetchedNight = await fetchKospiNightFuture();
-const tenMinMs = 10 * 60 * 1000;
+const fetchedNight = forceRefresh || isActiveSession ? await fetchKospiNightFuture() : null;
+const fiveMinMs = 5 * 60 * 1000;
 const prevSourceMs = nextAux.kospiNightFuture?.sourceUpdatedAtMs || 0;
 const prevRunMs = nextAux.kospiNightFuture?.updatedAtMs || 0;
 const nextSourceMs = fetchedNight?.sourceUpdated ? parseKstTimestampMs(fetchedNight.sourceUpdated) : null;
 
-const elapsedBySource = nextSourceMs && prevSourceMs ? nextSourceMs - prevSourceMs >= tenMinMs : false;
-const elapsedByRun = prevRunMs ? now.getTime() - prevRunMs >= tenMinMs : true;
+const elapsedBySource = nextSourceMs && prevSourceMs ? nextSourceMs - prevSourceMs >= fiveMinMs : false;
+const elapsedByRun = prevRunMs ? now.getTime() - prevRunMs >= fiveMinMs : true;
 
 if (fetchedNight && typeof fetchedNight.valuePct === "number" && (forceRefresh || !prevSourceMs || elapsedBySource || elapsedByRun)) {
   nextAux.kospiNightFuture = {
@@ -225,14 +232,14 @@ if (fetchedNight && typeof fetchedNight.valuePct === "number" && (forceRefresh |
     updatedAt: fetchedNight.sourceUpdated ? `${fetchedNight.sourceUpdated} KST` : displayTime,
     sourceUpdatedAtMs: nextSourceMs || now.getTime(),
     updatedAtMs: now.getTime(),
-    intervalLabel: "10분 단위 갱신",
+    intervalLabel: "5분 단위 갱신",
     sourceNote: forceRefresh ? "최신 시세 반영" : "실시간 반영",
   };
 } else {
   nextAux.kospiNightFuture = {
     ...nextAux.kospiNightFuture,
     updatedAtMs: now.getTime(),
-    intervalLabel: "10분 단위 갱신",
+    intervalLabel: "5분 단위 갱신",
     sourceNote: nextAux.kospiNightFuture?.sourceNote || "직전값 유지",
   };
 }
