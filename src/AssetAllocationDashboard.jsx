@@ -141,7 +141,6 @@ export default function AssetAllocationDashboard() {
   const [pageView, setPageView] = useState('dashboard');
   const [themeKey, setThemeKey] = useState(initialPrefs.themeKey);
   const [showThemeMenu, setShowThemeMenu] = useState(false);
-  const [showSimulator, setShowSimulator] = useState(false);
 
   const [activeScenario, setActiveScenario] = useState('neutral');
   const [metrics, setMetrics] = useState(SCENARIOS.neutral.metrics);
@@ -386,103 +385,14 @@ export default function AssetAllocationDashboard() {
               <IconActivity className="w-5 h-5" />
             </div>
             <div>
-              <nav className="flex items-center gap-1.5 bg-slate-800/40 p-1 rounded-xl border border-slate-700/50">
-            <button
-              type="button"
-              onClick={() => setPageView("dashboard")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                pageView === "dashboard"
-                  ? "bg-emerald-600 text-white"
-                  : "hover:bg-slate-700/40"
-              }`}
-            >
-              자산배분 대시보드
-            </button>
-            <button
-              type="button"
-              onClick={() => setPageView("guide")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                pageView === "guide"
-                  ? "bg-emerald-600 text-white"
-                  : "hover:bg-slate-700/40"
-              }`}
-            >
-              지표 해설·가이드
-            </button>
-            <button
-              type="button"
-              onClick={() => setPageView("policy")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                pageView === "policy"
-                  ? "bg-emerald-600 text-white"
-                  : "hover:bg-slate-700/40"
-              }`}
-            >
-              사이트 소개·정책
-            </button>
-          </nav>
-          <div className="flex items-center gap-2">
-                <h1 className={`text-base sm:text-lg font-extrabold tracking-tight ${theme.strongText}`}>
-                  매크로 비중관리 프로
-                </h1>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-500 border border-cyan-500/30">
-                  100% 비율 전용 · 자동저장 ON
-                </span>
-              </div>
-              <p className={`text-xs ${theme.mutedText}`}>
-                야간선물 · 이격도 · 매크로 · 국내외 정책 기반 동적 현금 & 섹터 배분
+              <h1 className={`text-base sm:text-lg font-extrabold tracking-tight ${theme.strongText}`}>
+                실시간 매크로 · 자산배분 대시보드
+              </h1>
+              <p className={`text-[11px] ${theme.mutedText}`}>
+                글로벌 지표 · 정책 · 섹터 수급 기반 비중 가이드
               </p>
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className={`inline-flex rounded-xl p-1 border ${theme.subCardBg}`}>
-              <button
-                type="button"
-                onClick={() => setActiveTab('macro')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                  activeTab === 'macro'
-                    ? 'bg-cyan-500 text-white shadow-xs'
-                    : `${theme.mutedText} hover:opacity-80`
-                }`}
-              >
-                매크로 & 현금비중
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('sector')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
-                  activeTab === 'sector'
-                    ? 'bg-cyan-500 text-white shadow-xs'
-                    : `${theme.mutedText} hover:opacity-80`
-                }`}
-              >
-                <span>주요 섹터별 비중조절</span>
-                <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                    activeTab === 'sector'
-                      ? 'bg-white/25 text-white'
-                      : 'bg-cyan-500/20 text-cyan-500'
-                  }`}
-                >
-                  TOP 6
-                </span>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowSimulator((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition ${
-                showSimulator
-                  ? 'bg-amber-500 text-slate-950 border-amber-400'
-                  : theme.chipIdle
-              }`}
-            >
-              <IconSliders className="w-3.5 h-3.5" />
-              <span>지표 직접 조절</span>
-            </button>
-
             <div className="relative">
               <button
                 type="button"
@@ -531,7 +441,6 @@ export default function AssetAllocationDashboard() {
               )}
             </div>
           </div>
-        </div>
       </header>
       <div id="trust-regime-bar" className="max-w-7xl mx-auto px-4 sm:px-6 pt-3">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-700/70 bg-slate-900/65 px-3.5 py-2 text-xs">
@@ -586,64 +495,6 @@ export default function AssetAllocationDashboard() {
             데이터 기준: <strong>2026-12-09 01:30 KST 자동 갱신</strong> · 일간/정기 기준 반영 (개인 설정 브라우저 자동 저장)
           </div>
         </div>
-
-        {showSimulator && (
-          <section className={`rounded-2xl border p-4 sm:p-5 space-y-4 ${theme.cardBg}`}>
-            <div className="flex items-center justify-between">
-              <h2 className={`text-sm font-extrabold ${theme.strongText}`}>
-                실시간 매크로 · 수급 변수 시뮬레이터 (슬라이더 조절)
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowSimulator(false)}
-                className={`text-xs font-semibold px-2.5 py-1 rounded-lg border ${theme.chipIdle}`}
-              >
-                접기
-              </button>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 text-xs">
-              {[
-                { key: 'kospiNight', label: '코스피200 야간선물', min: -3, max: 3, step: 0.05, unit: '%' },
-                { key: 'nasdaqFutures', label: '나스닥100 선물', min: -3, max: 3, step: 0.05, unit: '%' },
-                { key: 'kospiDisparity', label: '코스피 240일 이격도', min: 88, max: 128, step: 0.5, unit: '%' },
-                { key: 'sp500Disparity', label: 'S&P500 200일 이격도', min: 88, max: 128, step: 0.5, unit: '%' },
-                { key: 'wtiOil', label: '국제유가 (WTI)', min: 50, max: 105, step: 0.5, unit: '$' },
-                { key: 'us10y', label: '미 국채 10년물 금리', min: 3.0, max: 5.5, step: 0.02, unit: '%' },
-                { key: 'usdkrwChange', label: '원/달러 환율 변동', min: -1.5, max: 2.0, step: 0.05, unit: '%' },
-                { key: 'vix', label: 'VIX 공포지수', min: 10, max: 40, step: 0.5, unit: 'pt' },
-                { key: 'creditRatio', label: '신용잔고 과열도', min: 25, max: 45, step: 0.2, unit: '%' },
-                { key: 'adrRatio', label: '시장 ADR 등락비율', min: 65, max: 140, step: 0.5, unit: '%' },
-              ].map((item) => (
-                <div key={item.key} className={`p-3 rounded-xl border space-y-1.5 ${theme.subCardBg}`}>
-                  <div className="flex justify-between font-bold">
-                    <span className={theme.mutedText}>{item.label}</span>
-                    <span className="text-cyan-500">
-                      {item.unit === '$' ? `$${metrics[item.key]}` : `${metrics[item.key]}${item.unit}`}
-                    </span>
-                  </div>
-                  <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-extrabold">
-                    <span className="text-amber-400">← 현금 (왼쪽 이동 시 현금 비중 ↑)</span>
-                    <span className="text-sky-400">주식 (오른쪽 이동 시 주식 비중 ↑) →</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={100 - myCashPct}
-                    onChange={(e) => {
-                      const nextEquity = Math.max(0, Math.min(100, Number(e.target.value)));
-                      setMyCashPct(100 - nextEquity);
-                      setManualTick((n) => n + 1);
-                    }}
-                    className="w-full accent-cyan-400 cursor-pointer"
-                  />
-                </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
 
         <section
           className={`rounded-2xl border p-4 sm:p-5 space-y-4 transition-colors ${
@@ -1302,19 +1153,5 @@ export default function AssetAllocationDashboard() {
       />
     </div>
   );
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
