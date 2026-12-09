@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-09T00:27:30.782Z",
-  "displayTime": "2026-12-09 09:27 KST",
+  "updatedAt": "2026-12-09T08:41:07.590Z",
+  "displayTime": "2026-12-09 17:41 KST",
   "mode": "github-actions-cron",
   "schedules": {
     "daily": "일 1회 (장 마감 후 이격도·일간 지표)",
     "intraday": "정기 배치 자동 갱신 (환율·금리·유가·VIX)"
   },
   "indicators": {
-    "kospi240Disparity": 84.3,
+    "kospi240Disparity": 84.6,
     "sp500_200Disparity": 98.5,
-    "usdKrw": 1323.6,
+    "usdKrw": 1320.5,
     "us10yYield": 5,
-    "wtiOil": 82.15,
-    "vix": 21.8
+    "wtiOil": 82.71,
+    "vix": 22.8
   }
 }
