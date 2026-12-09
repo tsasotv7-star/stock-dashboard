@@ -65,7 +65,7 @@ function loadSavedPrefs() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_PREFS;
     const parsed = JSON.parse(raw);
-    const allowedBaselines = [10, 20, 30, 40, 50];
+    const allowedBaselines = [5, 10, 20, 30, 40, 50];
     const parsedBaseline = Number(parsed?.baseCashBaseline);
     const safeBaseline = allowedBaselines.includes(parsedBaseline)
       ? parsedBaseline
@@ -889,7 +889,7 @@ loadChart();
                     }}
                     className={`rounded-lg border px-2.5 py-1 text-xs font-bold outline-none cursor-pointer ${theme.subCardBg} ${theme.strongText}`}
                   >
-                    {[10, 20, 30, 40, 50].map((opt) => (
+                    {[5, 10, 20, 30, 40, 50].map((opt) => (
                       <option key={opt} value={opt}>
                         {opt === 20 ? "기본 20%" : `${opt}%`}
                       </option>
