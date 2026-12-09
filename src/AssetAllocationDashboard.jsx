@@ -612,7 +612,7 @@ export default function AssetAllocationDashboard() {
                     </span>
                   </div>
                   <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] font-bold">
+                  <div className="flex items-center justify-between text-xs font-extrabold">
                     <span className="text-amber-400">← 현금 (왼쪽 이동 시 현금 비중 ↑)</span>
                     <span className="text-sky-400">주식 (오른쪽 이동 시 주식 비중 ↑) →</span>
                   </div>
@@ -839,10 +839,9 @@ export default function AssetAllocationDashboard() {
                     }}
                     className={`rounded-lg border px-2.5 py-1 text-xs font-bold outline-none cursor-pointer ${theme.subCardBg} ${theme.strongText}`}
                   >
-                    <option value={20}>기본 20%</option>
-                    {[50, 60, 70, 80, 90, 100].map((opt) => (
+                    {[10, 20, 30, 40, 50].map((opt) => (
                       <option key={opt} value={opt}>
-                        {opt}%
+                        {opt === 20 ? "기본 20%" : `${opt}%`}
                       </option>
                     ))}
                   </select>
