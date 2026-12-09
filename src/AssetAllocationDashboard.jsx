@@ -533,38 +533,6 @@ loadChart();
                 <IconActivity className="w-5 h-5" />
               </div>
 
-      {/* REBOUND_BASIS_BANNER_START */}
-      {typeof reboundBoostInfo !== "undefined" && (
-        <div className="w-full mt-3 rounded-xl border border-slate-700/70 bg-slate-900/60 px-3.5 py-2.5 text-xs flex flex-col gap-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-bold text-slate-100">낙폭과대 반등 반영</span>
-              <span
-                className={
-                  reboundBoostInfo.boostPct > 0
-                    ? "px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40"
-                    : "px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700/70 text-slate-300 border border-slate-600/60"
-                }
-              >
-                {reboundBoostInfo.boostPct > 0
-                  ? `주식 +${reboundBoostInfo.boostPct}%p 자동 가산`
-                  : reboundBoostInfo.isOversold
-                    ? "낙폭과대 구간 · 가산 +0%p (신호 대기)"
-                    : "가산 +0%p (일반 구간)"}
-              </span>
-            </div>
-            <span className="text-[11px] text-slate-400">
-              {typeof adjustedAllocation?.reboundAddedPct === "number" && adjustedAllocation.reboundAddedPct > 0
-                ? `현금 -${adjustedAllocation.reboundAddedPct}%p 전환 반영`
-                : "기준 배분 유지 중"}
-            </span>
-          </div>
-          <div className="text-[11px] text-slate-300 leading-relaxed">
-            {reboundBoostInfo.summaryText}
-          </div>
-        </div>
-      )}
-      {/* REBOUND_BASIS_BANNER_END */}
 
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -950,6 +918,40 @@ loadChart();
                 </div>
 
                 <div className={`rounded-xl border p-4 space-y-3 ${theme.subCardBg}`}>
+
+      {/* REBOUND_BASIS_BANNER_START */}
+      {typeof reboundBoostInfo !== "undefined" && (
+        <div className="w-full mt-3 rounded-xl border border-slate-700/70 bg-slate-900/60 px-3.5 py-2.5 text-xs flex flex-col gap-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-bold text-slate-100">낙폭과대 반등 반영</span>
+              <span
+                className={
+                  reboundBoostInfo.boostPct > 0
+                    ? "px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                    : "px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700/70 text-slate-300 border border-slate-600/60"
+                }
+              >
+                {reboundBoostInfo.boostPct > 0
+                  ? `주식 +${reboundBoostInfo.boostPct}%p 자동 가산`
+                  : reboundBoostInfo.isOversold
+                    ? "낙폭과대 구간 · 가산 +0%p (신호 대기)"
+                    : "가산 +0%p (일반 구간)"}
+              </span>
+            </div>
+            <span className="text-[11px] text-slate-400">
+              {typeof adjustedAllocation?.reboundAddedPct === "number" && adjustedAllocation.reboundAddedPct > 0
+                ? `현금 -${adjustedAllocation.reboundAddedPct}%p 전환 반영`
+                : "기준 배분 유지 중"}
+            </span>
+          </div>
+          <div className="text-[11px] text-slate-300 leading-relaxed">
+            {reboundBoostInfo.summaryText}
+          </div>
+        </div>
+      )}
+      {/* REBOUND_BASIS_BANNER_END */}
+
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <label className={`text-xs font-extrabold ${theme.strongText}`}>
                       내 계좌의 현재 현금 비중 조절 (자동 저장):
