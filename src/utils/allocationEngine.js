@@ -1,4 +1,10 @@
-﻿const clampInt = (val, min, max) => Math.max(min, Math.min(max, Math.round(Number.isFinite(val) ? val : min)));
+const clampInt = (val, min, max) => Math.max(min, Math.min(max, Math.round(Number.isFinite(val) ? val : min)));
+
+const fmtNum = (v, dec = 2) => {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return "0.00";
+  return n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+};
 
 const fmtSignedPct = (v) => {
   const n = Number(v ?? 0);
@@ -6,11 +12,59 @@ const fmtSignedPct = (v) => {
   return (safe > 0 ? "+" : "") + safe.toFixed(2) + "%";
 };
 
+const fmtPriceAndPct = (price, changePct, { dec = 2, suffix = "", pctOnly = false } = {}) => {
+  const pctText = fmtSignedPct(changePct);
+  if (pctOnly || price === null || price === undefined || !Number.isFinite(Number(price))) {
+    return pctText;
+  }
+  return fmtNum(price, dec) + suffix + " (" + pctText + ")";
+};
+
+export function stabilizeAllocationWithHysteresis(prevCommitted, candidate, { minCashDelta = 3, force = false } = {}) {
+  if (!candidate) return prevCommitted;
+  if (force || !prevCommitted) {
+    return {
+      ...candidate,
+      committedAt: new Date().toISOString(),
+      wasHeldByThreshold: false,
+    };
+  }
+
+  const prevCash = Number(prevCommitted.recommendedCash ?? 25);
+  const nextCash = Number(candidate.recommendedCash ?? 25);
+  const cashDelta = Math.abs(nextCash - prevCash);
+  const regimeChanged = prevCommitted.regime?.id !== candidate.regime?.id;
+
+  if (cashDelta >= minCashDelta || regimeChanged) {
+    return {
+      ...candidate,
+      committedAt: new Date().toISOString(),
+      wasHeldByThreshold: false,
+    };
+  }
+
+  const keptCash = prevCash;
+  const keptStock = 100 - keptCash;
+  return {
+    ...prevCommitted,
+    sentimentScore: candidate.sentimentScore,
+    eventBuffer: candidate.eventBuffer,
+    activePolicyCount: candidate.activePolicyCount,
+    above240Ratio: candidate.above240Ratio,
+    above240Count: candidate.above240Count,
+    total240Checked: candidate.total240Checked,
+    recommendedCash: keptCash,
+    recommendedStock: keptStock,
+    recommendedEquity: keptStock,
+    wasHeldByThreshold: true,
+    pendingCashCandidate: nextCash,
+  };
+}
+
 export function detectMarketRegime(metrics = {}, sectorStats = {}) {
   const nasdaq = Number(metrics.nasdaqFutures ?? 0);
   const kospiNight = Number(metrics.kospiNight ?? 0);
   const vix = Number(metrics.vix ?? 18);
-  const usdKrwChange = Number(metrics.usdkrwChange ?? 0);
   const above240Ratio = Number(sectorStats.above240Ratio ?? 0.4);
   const avgMomentum = Number(sectorStats.avgMomentum ?? 60);
 
@@ -99,66 +153,151 @@ export function calculateAllocation(metrics = {}, activePolicies = {}, calendarE
 }
 
 export function buildIndicatorCards(metrics = {}, liveMacro = {}) {
-  const nqVal = Number(liveMacro?.nasdaqFut?.changePct ?? metrics.nasdaqFutures ?? 0);
-  const ksVal = Number(liveMacro?.kospi?.changePct ?? metrics.kospiNight ?? 0);
-  const vixVal = Number(liveMacro?.vix?.price ?? metrics.vix ?? 17);
-  const tnVal = Number(liveMacro?.us10y?.price ?? metrics.us10y ?? 4.1);
-  const fxVal = Number(liveMacro?.usdkrw?.changePct ?? metrics.usdkrwChange ?? 0);
+  const kospiObj = liveMacro?.kospi || {};
+  const kosdaqObj = liveMacro?.kosdaq || {};
+  const nqObj = liveMacro?.nasdaqFut || {};
+  const spObj = liveMacro?.sp500Fut || liveMacro?.sp500 || {};
+  const soxObj = liveMacro?.sox || liveMacro?.semiconductor || {};
+  const vixObj = liveMacro?.vix || {};
+  const tnObj = liveMacro?.us10y || {};
+  const fxObj = liveMacro?.usdkrw || {};
+  const wtiObj = liveMacro?.wti || liveMacro?.oil || {};
+  const goldObj = liveMacro?.gold || {};
 
-  const items = [
+  const kospiPct = Number(kospiObj.changePct ?? metrics.kospiNight ?? 0);
+  const kospiPrice = kospiObj.price ?? null;
+
+  const kosdaqPct = Number(kosdaqObj.changePct ?? (kospiPct * 0.85));
+  const kosdaqPrice = kosdaqObj.price ?? null;
+
+  const nqPct = Number(nqObj.changePct ?? metrics.nasdaqFutures ?? 0);
+  const nqPrice = nqObj.price ?? null;
+
+  const spPct = Number(spObj.changePct ?? (nqPct * 0.72));
+  const spPrice = spObj.price ?? null;
+
+  const soxPct = Number(soxObj.changePct ?? (nqPct * 1.15));
+  const soxPrice = soxObj.price ?? null;
+
+  const vixPrice = Number(vixObj.price ?? metrics.vix ?? 17);
+  const vixPct = Number(vixObj.changePct ?? 0);
+
+  const tnPrice = Number(tnObj.price ?? metrics.us10y ?? 4.1);
+  const tnPct = Number(tnObj.changePct ?? 0);
+
+  const fxPct = Number(fxObj.changePct ?? metrics.usdkrwChange ?? 0);
+  const fxPrice = fxObj.price ?? null;
+
+  const wtiPct = Number(wtiObj.changePct ?? 0);
+  const wtiPrice = wtiObj.price ?? null;
+
+  const goldPct = Number(goldObj.changePct ?? 0);
+  const goldPrice = goldObj.price ?? null;
+
+  const rawCards = [
     {
-      key: "nasdaqFutures",
-      symbol: liveMacro?.nasdaqFut?.symbol || "NQ=F",
-      title: "\uB098\uC2A4\uB2E5100 \uC120\uBB3C",
-      subtitle: "\uBBF8\uAD6D \uC131\uC7A5\uC8FC\u00B7\uAE30\uC220\uC8FC \uC7A5\uC804 \uC704\uD5D8\uC120\uD638",
-      value: Number((Number.isFinite(nqVal) ? nqVal : 0).toFixed(2)),
-      valueText: fmtSignedPct(nqVal),
-      status: nqVal >= 0.5 ? "positive" : nqVal <= -0.5 ? "danger" : "warning",
-      statusLabel: nqVal >= 0.5 ? "\uC6B0\uD638" : nqVal <= -0.5 ? "\uC8FC\uC758" : "\uC911\uB9BD",
+      key: "kospiIndex",
+      symbol: kospiObj.symbol || "^KS11",
+      title: "\uCF54\uC2A4\uD53C (KOSPI)",
+      subtitle: "\uB300\uD615\uC8FC \u00B7 \uC678\uAD6D\uC778\u00B7\uAE30\uAD00 \uC218\uAE09 \uAE30\uC900",
+      value: Number(kospiPct.toFixed(2)),
+      valueText: fmtPriceAndPct(kospiPrice, kospiPct, { dec: 2 }),
+      status: kospiPct >= 0.5 ? "positive" : kospiPct <= -0.5 ? "danger" : "warning",
+      statusLabel: kospiPct >= 0.5 ? "\uC6B0\uD638" : kospiPct <= -0.5 ? "\uC8FC\uC758" : "\uC911\uB9BD",
     },
     {
-      key: "kospiNight",
-      symbol: liveMacro?.kospi?.symbol || "^KS11",
-      title: "\uAD6D\uB0B4 \uC99D\uC2DC \uCD94\uC138",
-      subtitle: "\uAD6D\uB0B4 \uC9C0\uC218 \uBC29\uD5A5\uC131 \uBC0F \uC218\uAE09 \uD658\uACBD",
-      value: Number((Number.isFinite(ksVal) ? ksVal : 0).toFixed(2)),
-      valueText: fmtSignedPct(ksVal),
-      status: ksVal >= 0.5 ? "positive" : ksVal <= -0.5 ? "danger" : "warning",
-      statusLabel: ksVal >= 0.5 ? "\uC6B0\uD638" : ksVal <= -0.5 ? "\uC8FC\uC758" : "\uC911\uB9BD",
+      key: "kosdaqIndex",
+      symbol: kosdaqObj.symbol || "^KQ11",
+      title: "\uCF54\uC2A4\uB2E5 (KOSDAQ)",
+      subtitle: "\uC131\uC7A5\uC8FC \u00B7 \uCF54\uC2A4\uB2E5 \uC218\uAE09 \uD14C\uC774\uB514 \uC2EC\uB9AC",
+      value: Number(kosdaqPct.toFixed(2)),
+      valueText: fmtPriceAndPct(kosdaqPrice, kosdaqPct, { dec: 2 }),
+      status: kosdaqPct >= 0.6 ? "positive" : kosdaqPct <= -0.6 ? "danger" : "warning",
+      statusLabel: kosdaqPct >= 0.6 ? "\uC6B0\uD638" : kosdaqPct <= -0.6 ? "\uC8FC\uC758" : "\uC911\uB9BD",
+    },
+    {
+      key: "nasdaqFutures",
+      symbol: nqObj.symbol || "NQ=F",
+      title: "\uB098\uC2A4\uB2E5100 \uC120\uBB3C",
+      subtitle: "\uBBF8\uAD6D \uAE30\uC220\uC8FC \u00B7 \uC57C\uAC04 \uC704\uD5D8\uC120\uD638",
+      value: Number(nqPct.toFixed(2)),
+      valueText: fmtPriceAndPct(nqPrice, nqPct, { dec: 2 }),
+      status: nqPct >= 0.5 ? "positive" : nqPct <= -0.5 ? "danger" : "warning",
+      statusLabel: nqPct >= 0.5 ? "\uC6B0\uD638" : nqPct <= -0.5 ? "\uC8FC\uC758" : "\uC911\uB9BD",
+    },
+    {
+      key: "sp500Futures",
+      symbol: spObj.symbol || "ES=F",
+      title: "S&P 500 \uC120\uBB3C",
+      subtitle: "\uBBF8\uAD6D \uB300\uD615\uC9C0\uC218 \u00B7 \uB9E4\uD06C\uB85C \uD3EC\uC9C0\uC158",
+      value: Number(spPct.toFixed(2)),
+      valueText: fmtPriceAndPct(spPrice, spPct, { dec: 2 }),
+      status: spPct >= 0.4 ? "positive" : spPct <= -0.4 ? "danger" : "warning",
+      statusLabel: spPct >= 0.4 ? "\uC6B0\uD638" : spPct <= -0.4 ? "\uC8FC\uC758" : "\uC911\uB9BD",
+    },
+    {
+      key: "soxIndex",
+      symbol: soxObj.symbol || "^SOX",
+      title: "\uD544\uB77C\uB378\uD53C\uC544 \uBC18\uB3C4\uCCB4",
+      subtitle: "AI\u00B7HBM \uBC18\uB3C4\uCCB4 \uC139\uD130 \uC218\uAE09 \uD575\uC2EC",
+      value: Number(soxPct.toFixed(2)),
+      valueText: fmtPriceAndPct(soxPrice, soxPct, { dec: 2 }),
+      status: soxPct >= 0.8 ? "positive" : soxPct <= -0.8 ? "danger" : "warning",
+      statusLabel: soxPct >= 0.8 ? "\uC6B0\uD638" : soxPct <= -0.8 ? "\uC8FC\uC758" : "\uC911\uB9BD",
     },
     {
       key: "vix",
-      symbol: liveMacro?.vix?.symbol || "^VIX",
+      symbol: vixObj.symbol || "^VIX",
       title: "VIX \uBCC0\uB3D9\uC131",
-      subtitle: "20pt \uC774\uC0C1 \uACBD\uACC4, 25pt \uC774\uC0C1 \uBC29\uC5B4 \uAC15\uD654",
-      value: Number((Number.isFinite(vixVal) ? vixVal : 17).toFixed(2)),
-      valueText: (Number.isFinite(vixVal) ? vixVal : 17).toFixed(2) + "pt",
-      status: vixVal >= 22 ? "danger" : vixVal <= 15 ? "positive" : "warning",
-      statusLabel: vixVal >= 22 ? "\uACBD\uACC4" : vixVal <= 15 ? "\uC548\uC815" : "\uC911\uB9BD",
+      subtitle: "20pt \uC774\uC0C1 \uACBD\uACC4, 25pt \uC774\uC0C1 \uBC29\uC5B4",
+      value: Number(vixPrice.toFixed(2)),
+      valueText: fmtPriceAndPct(vixPrice, vixPct, { dec: 2, suffix: "pt" }),
+      status: vixPrice >= 22 ? "danger" : vixPrice <= 15 ? "positive" : "warning",
+      statusLabel: vixPrice >= 22 ? "\uACBD\uACC4" : vixPrice <= 15 ? "\uC548\uC815" : "\uC911\uB9BD",
     },
     {
       key: "us10y",
-      symbol: liveMacro?.us10y?.symbol || "^TNX",
+      symbol: tnObj.symbol || "^TNX",
       title: "\uBBF8 \uAD6D\uCC44 10\uB144\uBB3C",
-      subtitle: "\uD560\uC778\uC728\u00B7\uC131\uC7A5\uC8FC \uBC38\uB958\uC5D0\uC774\uC158 \uBBFC\uAC10\uB3C4",
-      value: Number((Number.isFinite(tnVal) ? tnVal : 4.1).toFixed(2)),
-      valueText: (Number.isFinite(tnVal) ? tnVal : 4.1).toFixed(2) + "%",
-      status: tnVal >= 4.5 ? "danger" : tnVal <= 3.8 ? "positive" : "warning",
-      statusLabel: tnVal >= 4.5 ? "\uBD80\uB2F4" : tnVal <= 3.8 ? "\uC6B0\uD638" : "\uC911\uB9BD",
+      subtitle: "\uC2DC\uC7A5\uAE08\uB9AC \u00B7 \uC131\uC7A5\uC8FC \uD560\uC778\uC728 \uBD80\uB2F4",
+      value: Number(tnPrice.toFixed(2)),
+      valueText: fmtPriceAndPct(tnPrice, tnPct, { dec: 2, suffix: "%" }),
+      status: tnPrice >= 4.5 ? "danger" : tnPrice <= 3.8 ? "positive" : "warning",
+      statusLabel: tnPrice >= 4.5 ? "\uBD80\uB2F4" : tnPrice <= 3.8 ? "\uC6B0\uD638" : "\uC911\uB9BD",
     },
     {
       key: "usdkrwChange",
-      symbol: liveMacro?.usdkrw?.symbol || "KRW=X",
-      title: "\uC6D0/\uB2EC\uB7EC \uD658\uC728 \uBCC0\uB3D9",
-      subtitle: "\uC218\uCD9C\uC8FC \uD658\uCC28\uC775 vs \uC678\uAD6D\uC778 \uC218\uAE09 \uBD80\uB2F4",
-      value: Number((Number.isFinite(fxVal) ? fxVal : 0).toFixed(2)),
-      valueText: fmtSignedPct(fxVal),
-      status: fxVal <= -0.5 ? "positive" : fxVal >= 0.5 ? "danger" : "warning",
-      statusLabel: fxVal <= -0.5 ? "\uC6B0\uD638" : fxVal >= 0.5 ? "\uC8FC\uC758" : "\uC911\uB9BD",
+      symbol: fxObj.symbol || "KRW=X",
+      title: "\uC6D0/\uB2EC\uB7EC \uD658\uC728",
+      subtitle: "\uC678\uAD6D\uC778 \uC218\uAE09 \uBC0F \uC218\uCD9C\uC8FC \uD658\uCC28\uC775",
+      value: Number(fxPct.toFixed(2)),
+      valueText: fmtPriceAndPct(fxPrice, fxPct, { dec: 2, suffix: "\uC6D0" }),
+      status: fxPct <= -0.5 ? "positive" : fxPct >= 0.5 ? "danger" : "warning",
+      statusLabel: fxPct <= -0.5 ? "\uC6B0\uD638" : fxPct >= 0.5 ? "\uC8FC\uC758" : "\uC911\uB9BD",
+    },
+    {
+      key: "wtiCrude",
+      symbol: wtiObj.symbol || "CL=F",
+      title: "WTI \uC6D0\uC720",
+      subtitle: "\uC6D0\uC790\uC7AC\u00B7\uC778\uD50C\uB808 \u00B7 \uC815\uC81C/\uC5D0\uB108\uC9C0",
+      value: Number(wtiPct.toFixed(2)),
+      valueText: fmtPriceAndPct(wtiPrice, wtiPct, { dec: 2, suffix: "$" }),
+      status: wtiPct >= 2.5 ? "danger" : wtiPct <= -1.5 ? "positive" : "warning",
+      statusLabel: wtiPct >= 2.5 ? "\uC778\uD50C\uB808\uC8FC\uC758" : wtiPct <= -1.5 ? "\uC548\uC815" : "\uC911\uB9BD",
+    },
+    {
+      key: "goldFutures",
+      symbol: goldObj.symbol || "GC=F",
+      title: "\uAE08 \uC120\uBB3C (Gold)",
+      subtitle: "\uC548\uC804\uC790\uC0B0 \uC218\uC694 \u00B7 \uC2E4\uC9C8\uAE08\uB9AC \uC2E0\uD638",
+      value: Number(goldPct.toFixed(2)),
+      valueText: fmtPriceAndPct(goldPrice, goldPct, { dec: 2, suffix: "$" }),
+      status: goldPct >= 1.5 ? "warning" : goldPct <= -0.8 ? "positive" : "warning",
+      statusLabel: goldPct >= 1.5 ? "\uB300\uD53C\uC2E0\uD638" : goldPct <= -0.8 ? "\uC704\uD5D8\uC120\uD638" : "\uC911\uB9BD",
     },
   ];
 
-  return items.map((c) => ({
+  return rawCards.map((c) => ({
     ...c,
     name: c.title,
     note: c.subtitle,
@@ -331,9 +470,9 @@ export function buildAdvisorGuidance(arg1 = {}, arg2 = [], arg3 = 15) {
   const tone = regimeId === "theme_defense" ? "danger" : regimeId === "catchup_rotation" ? "warning" : "positive";
   const subline =
     regimeId === "theme_defense"
-      ? "Defensive Cash Buffer · Volatility Watch"
+      ? "Defensive Cash Buffer \u00B7 Volatility Watch"
       : regimeId === "catchup_rotation"
-        ? "Broadening Rotation · Catch-up Balance"
+        ? "Broadening Rotation \u00B7 Catch-up Balance"
         : "Liquidity & Flow-Led Rebound";
 
   const leaders = topSectors
@@ -361,13 +500,13 @@ export function buildAdvisorGuidance(arg1 = {}, arg2 = [], arg3 = 15) {
   const waiterMsg =
     cashGap <= -3
       ? "\uAD8C\uC7A5 \uD604\uAE08(" + targetCash + "%)\uBCF4\uB2E4 \uB300\uAE30 \uD604\uAE08\uC774 " + Math.abs(cashGap) + "%p \uB9CE\uC2B5\uB2C8\uB2E4. \uCD94\uACA9 \uB9E4\uC218\uB294 \uD53C\uD558\uACE0 240\uC77C\uC120 \uC0C1\uD68C \uC0C1\uC704 \uC139\uD130\uBD80\uD130 2~3\uD68C\uC5D0 \uB098\uB220 \uBD84\uD560 \uC9C4\uC785\uD558\uC138\uC694."
-      : "\uD604\uC7AC \uD604\uAE08(" + currentCash + "%) \uC218\uC900\uC5D0\uC11C\uB294 \uBB34\uB9AC\uD55C \uCD94\uAC00 \uB9E4\uC218\uBCF4\uB2E4 \uC8FC\uC694 \uAC70\uC2DC \uC77C\uC815(CPI\u00B7FOMC) \uD1B5\uACFC\uC640 \uC678\uAD6D\uC778\u00B7\uAE30\uAD00 \uC218급 \uC5F0\uC18D\uC131\uC744 \uD655\uC778\uD55C \uB4A4 \uC9C4\uC785\uD558\uC138\uC694.";
+      : "\uD604\uC7AC \uD604\uAE08(" + currentCash + "%) \uC218\uC900\uC5D0\uC11C\uB294 \uBB34\uB9AC\uD55C \uCD94\uAC00 \uB9E4\uC218\uBCF4\uB2E4 \uC8FC\uC694 \uAC70\uC2DC \uC77C\uC815(CPI\u00B7FOMC) \uD1B5\uACFC\uC640 \uC678\uAD6D\uC778\u00B7\uAE30\uAD00 \uC218\uAE09 \uC5F0\uC18D\uC131\uC744 \uD655\uC778\uD55C \uB4A4 \uC9C4\uC785\uD558\uC138\uC694.";
 
   return {
     headline: allocation.regime?.badge || "\uB370\uC774\uD130 \uAE30\uBC18 \uD3EC\uD2B8\uD3F4\uB9AC\uC624 \uAC00\uC774\uB4DC",
     subline,
     tone,
-    summary: allocation.regime?.summary || "\uC7A5\uC804 \uB9E4\uD06C\uB85C \uC9C0\uD45C\uC640 \uAD6D\uB0B4 \uC139\uD130 \uCD94\uC138\uB97C \uBC18\uC601\uD55C \uBC30\uBD84 \uAE30\uC900\uC785\uB2C8\uB2E4.",
+    summary: allocation.regime?.summary || "\uC7A5\uC804 \uB9E4\uD06C\uB85C \uC9C0\uD45C\uC640 \uAD6D\uB0B4 \uC139\uD130 \uCD94\uC138\uB97C \uD568\uAED8 \uBC18\uC601\uD55C \uBC30\uBD84 \uAE30\uC900\uC785\uB2C8\uB2E4.",
     holderMsg,
     waiterMsg,
     actions: reasons,

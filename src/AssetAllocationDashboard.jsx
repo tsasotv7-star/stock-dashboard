@@ -110,7 +110,7 @@ export default function AssetAllocationDashboard() {
       } catch (_) {}
     };
     fetchMarketFeed();
-    const timer = setInterval(fetchMarketFeed, 60000);
+    const timer = setInterval(fetchMarketFeed, 600000);
     return () => {
       alive = false;
       clearInterval(timer);
@@ -218,31 +218,74 @@ export default function AssetAllocationDashboard() {
     setPinnedSectors((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   };
 
-  const allocationResult = useMemo(
-    () => calculateAllocation(metrics, activePolicies, calendarEvents),
-    [metrics, activePolicies, calendarEvents]
+  const [manualTick, setManualTick] = useState(0);
+  const [hourlyTick, setHourlyTick] = useState(0);
+  const [stabilizedAllocation, setStabilizedAllocation] = useState(null);
+
+  useEffect(() => {
+    const hTimer = setInterval(() => {
+      setHourlyTick((t) => t + 1);
+    }, 3600000);
+    return () => clearInterval(hTimer);
+  }, []);
+
+  const rawAllocationCandidate = useMemo(
+    () =>
+      calculateAllocation(
+        activeMetrics,
+        activePolicies,
+        calendarEvents,
+        liveSyncEnabled ? marketFeed.sectors : {}
+      ),
+    [activeMetrics, activePolicies, calendarEvents, liveSyncEnabled, marketFeed.sectors]
   );
 
-  const advisorGuidance = useMemo(
-    () => buildAdvisorGuidance(allocationResult),
-    [allocationResult]
-  );
+  useEffect(() => {
+    const forceUpdate = manualTick > 0 || stabilizedAllocation === null;
+    setStabilizedAllocation((prev) =>
+      stabilizeAllocationWithHysteresis(prev, rawAllocationCandidate, {
+        minCashDelta: 3,
+        force: forceUpdate,
+      })
+    );
+  }, [rawAllocationCandidate, hourlyTick, manualTick]);
+
+  const allocationResult = stabilizedAllocation || rawAllocationCandidate;
 
   const indicatorCards = useMemo(
-    () => buildIndicatorCards(metrics),
-    [metrics]
+    () => buildIndicatorCards(activeMetrics, liveSyncEnabled ? marketFeed.macro : {}),
+    [activeMetrics, liveSyncEnabled, marketFeed.macro]
   );
 
   const sectorAnalysis = useMemo(
     () =>
       calculateSectorRotation({
-        metrics,
+        metrics: activeMetrics,
+        liveSectors: liveSyncEnabled ? marketFeed.sectors : {},
+        regimeId: allocationResult?.regime?.id,
         activePolicies,
+        pinnedSectors,
         recommendedEquity: allocationResult.recommendedEquity,
         sectorCalcMode,
         mySectorWeights,
       }),
-    [activeMetrics, activePolicies, allocationResult.recommendedEquity, allocationResult.recommendedCash, sectorCalcMode, mySectorWeights, pinnedSectors, liveSyncEnabled, marketFeed.sectors, allocationResult?.regime?.id]
+    [
+      activeMetrics,
+      activePolicies,
+      allocationResult.recommendedEquity,
+      allocationResult.recommendedCash,
+      allocationResult?.regime?.id,
+      sectorCalcMode,
+      mySectorWeights,
+      pinnedSectors,
+      liveSyncEnabled,
+      marketFeed.sectors,
+    ]
+  );
+
+  const advisorGuidance = useMemo(
+    () => buildAdvisorGuidance(allocationResult, sectorAnalysis?.top6 || [], myCashPct),
+    [allocationResult, sectorAnalysis, myCashPct]
   );
 
   const rebalancingGuide = useMemo(
