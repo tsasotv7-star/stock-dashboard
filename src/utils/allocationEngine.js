@@ -1,490 +1,315 @@
-﻿import { POLICY_DEFINITIONS, SECTOR_UNIVERSE } from '../data/marketConfig';
+﻿const clampInt = (val, min, max) => Math.max(min, Math.min(max, Math.round(Number.isFinite(val) ? val : min)));
 
-export function calculateAllocation(metrics, activePolicies, calendarEvents) {
-  const {
-    kospiNight,
-    nasdaqFutures,
-    kospiDisparity,
-    sp500Disparity,
-    wtiOil,
-    us10y,
-    usdkrwChange,
-    vix,
-    creditRatio,
-    adrRatio,
-  } = metrics;
+export function detectMarketRegime(metrics = {}, sectorStats = {}) {
+  const nasdaq = Number(metrics.nasdaqFutures ?? 0);
+  const kospiNight = Number(metrics.kospiNight ?? 0);
+  const vix = Number(metrics.vix ?? 18);
+  const usdKrwChange = Number(metrics.usdkrwChange ?? 0);
+  const above240Ratio = Number(sectorStats.above240Ratio ?? 0.4);
+  const avgMomentum = Number(sectorStats.avgMomentum ?? 60);
 
-  let cashPct = 20;
-  let sentimentScore = 55;
-  const reasons = [];
-
-  const avgFutures = (kospiNight + nasdaqFutures) / 2;
-  if (avgFutures <= -1.2) {
-    cashPct += 8;
-    sentimentScore -= 16;
-    reasons.push('야간선물 급락 방어');
-  } else if (avgFutures >= 1.0) {
-    cashPct -= 4;
-    sentimentScore += 12;
-    reasons.push('야간선물 강세 모멘텀');
-  } else if (avgFutures >= 0.3) {
-    sentimentScore += 5;
+  if (vix >= 23 || (nasdaq < -1.0 && kospiNight < -0.8) || above240Ratio < 0.3) {
+    return {
+      id: "theme_defense",
+      badge: "\uB2E8\uAE30 \uD14C\uB9C8\u00B7\uBC29\uC5B4 \uAD6D\uBA74",
+      summary: "\uC9C0\uC218\u00B7240\uC77C\uC120 \uD558\uD68C \uBE44\uC911\uC774 \uB192\uAC70\uB098 \uBCC0\uB3D9\uC131 \uACBD\uACC4 \uAD6C\uAC04\uC785\uB2C8\uB2E4. \uD604\uAE08 \uBC84\uD37C\uB97C \uD655\uBCF4\uD558\uC138\uC694.",
+      cashBias: 10,
+      roleFocus: "\uD604\uAE08 \uBC29\uC5B4 \u00B7 \uC218\uAE09 \uD655\uC778 \uC885\uBAA9 \uC120\uBCC4",
+    };
   }
 
-  const avgDisparity = (kospiDisparity + sp500Disparity) / 2;
-  if (avgDisparity >= 116) {
-    cashPct += 12;
-    sentimentScore -= 8;
-    reasons.push('지수 이격도 과열 차익실현');
-  } else if (avgDisparity >= 111) {
-    cashPct += 5;
-    reasons.push('지수 이격도 단기 과열 부담');
-  } else if (avgDisparity <= 95) {
-    cashPct -= 6;
-    sentimentScore -= 6;
-    reasons.push('낙폭 과대 저점 분할매수 구간');
+  if (above240Ratio >= 0.65 && avgMomentum >= 72 && vix < 18) {
+    return {
+      id: "catchup_rotation",
+      badge: "\uD655\uC0B0\u00B7\uB099\uD3ED\uACFC\uB300 \uD0A4\uB9DE\uCD94\uAE30 \uAD6D\uBA74",
+      summary: "\uC8FC\uB3C4 \uC139\uD130 \uBC18\uB4F1 \uD6C4 \uD0A4\uB9DE\uCD94\uAE30 \uD750\uB984\uC774\uB2C8 \uBD84\uD560 \uC811\uADFC\uD558\uC138\uC694.",
+      cashBias: -2,
+      roleFocus: "\uC8FC\uB3C4\uC8FC \uCC28\uC775 \uC815\uB9AC \u00B7 \uB099\uD3ED\uACFC\uB300 \uBD84\uD560 \uB9E4\uC218",
+    };
   }
 
-  if (wtiOil >= 84) {
-    cashPct += 6;
-    sentimentScore -= 10;
-    reasons.push('고유가 인플레이션 경계');
-  } else if (wtiOil <= 60) {
-    cashPct += 4;
-    sentimentScore -= 8;
-    reasons.push('저유가 경기둔화 신호');
-  } else {
-    sentimentScore += 4;
-  }
+  return {
+    id: "flow_lead",
+    badge: "\uC218\uAE09 \uC8FC\uB3C4 \uBC18\uB4F1 \uAD6D\uBA74",
+    summary: "\uC9C0\uC218\u00B7\uC120\uBB3C \uD750\uB984\uACFC \uC218\uAE09 \uBAA8\uBA58\uD140\uC774 \uC0B4\uC544\uB098\uB294 \uAD6D\uAC04\uC785\uB2C8\uB2E4.",
+    cashBias: -5,
+    roleFocus: "\uC218\uAE09\u00B7\uC2E4\uC801 \uC8FC\uB3C4 \uC139\uD130 \uC911\uC2EC \uBC30\uBD84",
+  };
+}
 
-  if (us10y >= 4.5) {
-    cashPct += 6;
-    sentimentScore -= 10;
-    reasons.push('고금리 밸류에이션 부담');
-  } else if (us10y <= 3.85) {
-    cashPct -= 3;
-    sentimentScore += 8;
-  }
+export function calculateAllocation(metrics = {}, activePolicies = {}, calendarEvents = {}, sectorLiveMap = {}) {
+  const nasdaq = Number(metrics.nasdaqFutures ?? 0);
+  const kospiNight = Number(metrics.kospiNight ?? 0);
+  const vix = Number(metrics.vix ?? 18);
+  const us10y = Number(metrics.us10y ?? 4.1);
+  const usdKrwChange = Number(metrics.usdkrwChange ?? 0);
 
-  if (usdkrwChange >= 0.8) {
-    cashPct += 5;
-    sentimentScore -= 8;
-    reasons.push('원/달러 환율 급등 외인 이탈 경계');
-  } else if (usdkrwChange <= -0.4) {
-    cashPct -= 2;
-    sentimentScore += 5;
-  }
+  let rawScore = 55;
+  rawScore += nasdaq * 8;
+  rawScore += kospiNight * 7;
+  rawScore -= Math.max(0, vix - 16) * 2.2;
+  rawScore -= Math.max(0, us10y - 4.2) * 10;
+  rawScore -= Math.max(0, usdKrwChange) * 6;
 
-  if (vix >= 25) {
-    cashPct += 10;
-    sentimentScore -= 18;
-    reasons.push('VIX 공포지수 급등 방어');
-  } else if (vix <= 15) {
-    cashPct -= 3;
-    sentimentScore += 8;
-  }
-
-  if (creditRatio >= 38.5) {
-    cashPct += 6;
-    sentimentScore -= 6;
-    reasons.push('신용잔고 과열 반대매매 경계');
-  }
-  if (adrRatio >= 125) {
-    cashPct += 4;
-    reasons.push('ADR 전종목 단기 과열');
-  } else if (adrRatio <= 75) {
-    cashPct -= 5;
-    reasons.push('ADR 과매도 반등 임박');
-  }
-
+  let policyCashDelta = 0;
   let activePolicyCount = 0;
-  POLICY_DEFINITIONS.forEach((p) => {
-    if (activePolicies[p.id]) {
+  Object.values(activePolicies || {}).forEach((isOn) => {
+    if (isOn) {
+      rawScore += 3;
+      policyCashDelta -= 1;
       activePolicyCount += 1;
-      cashPct += p.cashDelta;
-      sentimentScore += p.cashDelta < 0 ? 3 : -2;
     }
   });
 
   let eventBuffer = 0;
-  if (calendarEvents.cpi) eventBuffer += 3;
-  if (calendarEvents.fomc) eventBuffer += 3;
-  if (calendarEvents.expiry) eventBuffer += 2;
-  if (eventBuffer > 0) {
-    cashPct += eventBuffer;
-    reasons.push(`주요 이벤트 임박(+${eventBuffer}%p 현금버퍼)`);
-  }
+  if (calendarEvents?.cpi) { rawScore -= 3; eventBuffer += 3; }
+  if (calendarEvents?.fomc) { rawScore -= 4; eventBuffer += 4; }
+  if (calendarEvents?.expiry) { rawScore -= 2; eventBuffer += 2; }
 
-  const recommendedCash = Math.max(5, Math.min(70, Math.round(cashPct)));
-  const recommendedEquity = 100 - recommendedCash;
-  const clampedScore = Math.max(5, Math.min(98, Math.round(sentimentScore)));
+  const sectorEntries = Object.values(sectorLiveMap || {});
+  const valid240 = sectorEntries.filter((s) => typeof s?.above240 === "boolean");
+  const above240Count = valid240.filter((s) => s.above240).length;
+  const above240Ratio = valid240.length > 0 ? above240Count / valid240.length : 0.45;
+  const regime = detectMarketRegime(metrics, { above240Ratio, avgMomentum: rawScore });
 
-  if (reasons.length === 0) {
-    reasons.push('거시·수급 지표 전반 안정적 균형');
-  }
+  const sentimentScore = clampInt(rawScore, 10, 95);
+  const baseCash = 42 - ((sentimentScore - 50) * 0.45) + policyCashDelta + regime.cashBias + eventBuffer;
+  const recommendedCash = clampInt(baseCash, 10, 60);
+  const recommendedStock = 100 - recommendedCash;
+  const recommendedEquity = recommendedStock;
 
   return {
+    sentimentScore,
     recommendedCash,
+    recommendedStock,
     recommendedEquity,
-    sentimentScore: clampedScore,
-    reasons: reasons.slice(0, 3),
-    activePolicyCount,
     eventBuffer,
+    activePolicyCount,
+    regime,
+    above240Ratio,
+    above240Count,
+    total240Checked: valid240.length,
   };
 }
 
-export function buildAdvisorGuidance(allocationResult) {
-  const { sentimentScore, recommendedCash, reasons, activePolicyCount } = allocationResult;
+export function buildIndicatorCards(metrics = {}, liveMacro = {}) {
+  const defs = [
+    { key: "nasdaqFutures", symbol: liveMacro?.nasdaqFut?.symbol || "NQ=F", name: "\uB098\uC2A4\uB2E5100 \uC120\uBB3C", unit: "%", value: liveMacro?.nasdaqFut?.changePct ?? metrics.nasdaqFutures ?? 0, price: liveMacro?.nasdaqFut?.price ?? null, note: "\uBBF8\uAD6D \uC131\uC7A5\uC8FC\u00B7\uAE30\uC220\uC8FC \uC7A5\uC804 \uC704\uD5D8\uC120\uD638" },
+    { key: "kospiNight", symbol: liveMacro?.kospi?.symbol || "^KS11", name: "\uAD6D\uB0B4 \uC99D\uC2DC \uCD94\uC138", unit: "%", value: liveMacro?.kospi?.changePct ?? metrics.kospiNight ?? 0, price: liveMacro?.kospi?.price ?? null, note: "\uAD6D\uB0B4 \uC9C0\uC218 \uBC29\uD5A5\uC131 \uBC0F \uC218\uAE09 \uD658\uACBD" },
+    { key: "vix", symbol: liveMacro?.vix?.symbol || "^VIX", name: "VIX \uBCC0\uB3D9\uC131", unit: "pt", value: liveMacro?.vix?.price ?? metrics.vix ?? 17, price: liveMacro?.vix?.price ?? null, note: "20pt \uC774\uC0C1 \uACBD\uACC4, 25pt \uC774\uC0C1 \uBC29\uC5B4 \uAC15\uD654" },
+    { key: "us10y", symbol: liveMacro?.us10y?.symbol || "^TNX", name: "\uBBF8 \uAD6D\uCC44 10\uB144\uBB3C", unit: "%", value: liveMacro?.us10y?.price ?? metrics.us10y ?? 4.1, price: liveMacro?.us10y?.price ?? null, note: "\uD560\uC778\uC728\u00B7\uC131\uC7A5\uC8FC \uBC38\uB958\uC5D0\uC774\uC158 \uBBFC\uAC10\uB3C4" },
+    { key: "usdkrwChange", symbol: liveMacro?.usdkrw?.symbol || "KRW=X", name: "\uC6D0/\uB2EC\uB7EC \uD658\uC728 \uBCC0\uB3D9", unit: "%", value: liveMacro?.usdkrw?.changePct ?? metrics.usdkrwChange ?? 0, price: liveMacro?.usdkrw?.price ?? null, note: "\uC218\uCD9C\uC8FC \uD658\uCC28\uC775 vs \uC678\uAD6D\uC778 \uC218\uAE09 \uBD80\uB2F4" },
+  ];
 
-  if (sentimentScore < 38 || recommendedCash >= 40) {
+  return defs.map((item) => {
+    const numVal = Number(Number(item.value).toFixed(2));
+    let signal = "\uC911\uB9BD";
+    if (item.key === "vix") signal = numVal >= 22 ? "\uACBD\uACC4" : numVal <= 15 ? "\uC548\uC815" : "\uC911\uB9BD";
+    else if (item.key === "us10y") signal = numVal >= 4.5 ? "\uBD80\uB2F4" : numVal <= 3.8 ? "\uC6B0\uD638" : "\uC911\uB9BD";
+    else signal = numVal >= 0.5 ? "\uC6B0\uD638" : numVal <= -0.5 ? "\uC8FC\uC758" : "\uC911\uB9BD";
+    return { ...item, value: numVal, signal };
+  });
+}
+
+const SECTOR_CATALOG = [
+  { id: "power", liveKey: "power", name: "\uC804\uB825\uAE30\uAE30\u00B7\uC804\uC120 \uC778\uD504\uB77C", tags: ["#\uCD08\uACE0\uC555\uBCC0\uC555\uAE30", "#\uC804\uB825\uB9DD\uAD50\uCCB4", "#AI\uC804\uB825\uC218\uC694"], policyKey: "us_grid", baseScore: 78, capBelow240: 14, watchMetrics: "\uBBF8\uAD6D \uBCC0\uC555\uAE30 \uB9AC\uB4DC\uD0C0\uC784\u00B7\uC218\uCD9C \uB2E8\uAC00", flowSignal: "\uAE30\uAD00\u00B7\uC678\uAD6D\uC778 \uC218\uAE09 \uC720\uC785" },
+  { id: "semi", liveKey: "semiconductor", name: "\uBC18\uB3C4\uCCB4\u00B7AI \uC778\uD504\uB77C", tags: ["#HBM\u00B7\uBA54\uBAA8\uB9AC", "#AI\uC11C\uBC84", "#\uC804\uB7B5\uC0B0\uC5C5"], policyKey: "k_chips", baseScore: 76, capBelow240: 16, watchMetrics: "HBM \uCD9C\uD558\u00B7\uD544\uB77C\uB378\uD53C\uC544 \uBC18\uB3C4\uCCB4", flowSignal: "\uC678\uAD6D\uC778 \uC21C\uB9E4\uC218 \uCD94\uC774" },
+  { id: "finance", liveKey: "finance", name: "\uAE08\uC735\u00B7\uC9C0\uC8FC\u00B7\uBC38\uB958\uC5C5", tags: ["#\uC8FC\uC8FC\uD658\uC6D0", "#\uC790\uC0AC\uC8FC\uC18C\uAC01", "#\uACE0\uBC30\uB2F9"], policyKey: "valueup", baseScore: 73, capBelow240: 15, watchMetrics: "\uBC30\uB2F9\uC131\uD5A5\u00B7\uC790\uC0AC\uC8FC \uC18C\uAC01 \uACF5\uC2DC", flowSignal: "\uC7A5\uAE30 \uAE30\uAD00\u00B7\uBC30\uB2F9 \uC218\uAE09" },
+  { id: "auto", liveKey: "auto", name: "\uC790\uB3D9\uCC28\u00B7\uC218\uCD9C \uBC38\uB958\uC5C5", tags: ["#\uC218\uCD9C\uBAA8\uBA58\uD140", "#\uD658\uC728\uD6A8\uACFC", "#\uC8FC\uC8FC\uD658\uC6D0"], policyKey: "valueup", baseScore: 69, capBelow240: 12, watchMetrics: "\uBBF8\uAD6D \uD310\uB9E4\u00B7\uD558\uC774\uBE0C\uB9AC\uB4DC \uB9AD\uC2A4", flowSignal: "\uC218\uCD9C\uC8FC \uC218\uAE09 \uB85C\uD14C\uC774\uC158" },
+  { id: "defense", liveKey: "defense", name: "\uBC29\uC0B0\u00B7\uC548\uBCF4 \uC218\uCD9C", tags: ["#\uC218\uC8FC\uC794\uACE0", "#\uAE00\uB85C\uBC8C\uBC29\uC0B0", "#\uC9C0\uC815\uD559"], policyKey: "defense_tariff", baseScore: 68, capBelow240: 12, watchMetrics: "\uC2E0\uADDC \uC218\uC8FC\u00B7\uC778\uB3C4 \uC77C\uC815", flowSignal: "\uD14C\uB9C8\u00B7\uC218\uC8FC \uBAA8\uBA58\uD140 \uC218\uAE09" },
+  { id: "solid_battery", liveKey: "battery", name: "2\uCC28\uC804\uC9C0\u00B7\uCC28\uC138\uB300 \uBC30\uD130\uB9AC", tags: ["#ESS\uC218\uC694", "#\uC804\uACE0\uCCB4\u00B7\uC18C\uC7AC", "#\uB099\uD3ED\uACFC\uB300\uC810\uAC80"], policyKey: "k_chips", baseScore: 64, capBelow240: 10, watchMetrics: "\uC591\uADF9\uC7AC \uC2A4\uD504\uB808\uB4DC\u00B7ESS \uBC1C\uC8FC", flowSignal: "\uB099\uD3ED\uACFC\uB300 \uB2E8\uAE30 \uC218\uAE09" },
+  { id: "robot", liveKey: "semiconductor", name: "\uB85C\uBD07\u00B7\uD53C\uC9C0\uCEEC AI", tags: ["#\uAD6C\uB3D9\uBD80\u00B7\uC561\uCD94\uC5D0\uC774\uD130", "#\uC790\uB3D9\uD654", "#\uC131\uC7A5\uD14C\uB9C8"], policyKey: "fed_cut", baseScore: 63, capBelow240: 9, watchMetrics: "\uD734\uBA38\uB178\uC774\uB4DC\u00B7\uC790\uB3D9\uD654 \uD22C\uC790", flowSignal: "\uC131\uC7A5 \uD14C\uB9C8 \uC218\uAE09" },
+  { id: "bio", liveKey: "finance", name: "\uC81C\uC57D\u00B7\uBC14\uC774\uC624", tags: ["#\uAE08\uB9AC\uBBFC\uAC10\uB3C4", "#\uAE30\uC220\uC218\uCD9C", "#\uD0A4\uB9DE\uCD94\uAE30\uD6C4\uBCF4"], policyKey: "fed_cut", baseScore: 61, capBelow240: 10, watchMetrics: "\uC784\uC0C1 \uB9C8\uC77C\uC2A4\uD1A4\u00B7\uAE08\uB9AC \uBC29\uD5A5", flowSignal: "\uC21C\uD658\uB9E4 \uC218\uAE09 \uC810\uAC80" },
+  { id: "foldable", liveKey: "semiconductor", name: "IT\uBD80\uD488\u00B7\uD3F4\uB354\uBE14 \uBC38\uB958\uCCB4\uC778", tags: ["#\uD78C\uC9C0\u00B7FPCB", "#\uC2E0\uC81C\uD488\uC0AC\uC774\uD074", "#\uC21C\uD658\uB9E4"], policyKey: "tax_abolish", baseScore: 59, capBelow240: 8, watchMetrics: "\uC2E0\uC81C\uD488 \uCD9C\uD558\u00B7\uBD80\uD488 \uB2E8\uAC00", flowSignal: "\uC911\uC18C\uD615 \uBD80\uD488 \uC218\uAE09" },
+  { id: "battery_ess", liveKey: "battery", name: "\uC5D0\uB108\uC9C0\uC800\uC7A5\u00B7\uADF8\uB9B0\uC804\uD658", tags: ["#ESS", "#\uC804\uB825\uACC4\uD1B5", "#\uC911\uC7A5\uAE30\uD14C\uB9C8"], policyKey: "us_grid", baseScore: 58, capBelow240: 8, watchMetrics: "\uC804\uB825\uACC4\uD1B5 \uC5F0\uACC4\u00B7ESS \uC218\uC694", flowSignal: "\uC911\uC7A5\uAE30 \uC218\uAE09 \uC810\uAC80" },
+];
+
+export function calculateSectorRotation({
+  metrics = {},
+  activePolicies = {},
+  mySectorWeights = {},
+  pinnedSectors = [],
+  sectorCalcMode = "total",
+  recommendedStock,
+  recommendedEquity,
+  liveSectors = {},
+  regimeId = "flow_lead",
+} = {}) {
+  const baseEquity = recommendedStock ?? recommendedEquity ?? 75;
+  const poolBudget = sectorCalcMode === "stockOnly" ? 100 : clampInt(baseEquity, 20, 90);
+
+  const scored = SECTOR_CATALOG.map((sec) => {
+    const live = liveSectors?.[sec.liveKey] || null;
+    const has240 = typeof live?.above240 === "boolean";
+    const above240 = has240 ? live.above240 : null;
+    const ma240Diff = typeof live?.ma240DiffPct === "number" ? live.ma240DiffPct : 0;
+    const changePct = typeof live?.changePct === "number" ? live.changePct : Number(metrics.kospiNight ?? 0);
+
+    let score = sec.baseScore + changePct * 4;
+    if (activePolicies?.[sec.policyKey]) score += 5;
+    if (activePolicies?.tax_abolish) score += 2;
+
+    const reasons = [];
+    if (has240) {
+      if (above240) {
+        score += 7;
+        reasons.push("240\uC77C\uC120 \uC0C1\uD68C(" + (ma240Diff >= 0 ? "+" : "") + ma240Diff.toFixed(1) + "%)\uB85C \uC7A5\uAE30 \uCD94\uC138 \uC9C0\uC9C0");
+      } else {
+        score -= 5;
+        reasons.push("240\uC77C\uC120 \uD558\uD68C(" + ma240Diff.toFixed(1) + "%)\uB85C \uCD94\uC138 \uD68C\uBCF5\u00B7\uC218\uAE09 \uD655\uC778 \uD544\uC694");
+      }
+    } else {
+      reasons.push("\uAE30\uC900 \uC9C0\uD45C \uCD94\uC138\u00B7\uC218\uAE09 \uC2E0\uD638 \uBC18\uC601");
+    }
+
+    if (activePolicies?.[sec.policyKey]) reasons.push("\uD65C\uC131\uD654 \uC815\uCC45 \uC218\uD61C \uBC18\uC601");
+    if (regimeId === "catchup_rotation" && has240 && !above240 && ma240Diff > -18) {
+      score += 4;
+      reasons.push("\uBC18\uB4F1 \uD655\uC0B0\uAE30 \uB099\uD3ED\uACFC\uB300 \uD0A4\uB9DE\uCD94\uAE30 \uD6C4\uBCF4 \uC810\uAC80");
+    }
+
+    const momentumScore = clampInt(score, 30, 99);
+    const isPinned = pinnedSectors.includes(sec.id);
+    const policyTags = activePolicies?.[sec.policyKey] ? [sec.policyKey] : [];
+
     return {
-      tone: 'danger',
-      headline: '변동성 경계 · 현금 비중 확대 및 리스크 관리 우선 구간',
-      subline: `활성 정책 ${activePolicyCount}건 반영 · 권장 현금 ${recommendedCash}%`,
-      holderMsg:
-        '지수 방어력이 약화된 구간입니다. 레버리지와 고베타 테마 비중을 줄여 현금 확보 목표치까지 단계적으로 리밸런싱하세요.',
-      waiterMsg:
-        '성급한 추격 매수나 물타기를 자제하세요. 야간선물 안정과 VIX 진정이 확인될 때까지 확보한 현금을 지키며 분할 매수 타이밍을 기다려야 합니다.',
-      reasons,
+      ...sec,
+      keywords: sec.tags,
+      policyTags,
+      momentumScore,
+      above240,
+      ma240DiffPct: Number(ma240Diff.toFixed(1)),
+      changePct: Number(changePct.toFixed(2)),
+      isPinned,
+      rationale: reasons.slice(0, 2).join(" \u00B7 "),
     };
+  });
+
+  scored.sort((a, b) => {
+    if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+    return b.momentumScore - a.momentumScore;
+  });
+
+  const top6Raw = scored.slice(0, 6);
+  const totalScore = top6Raw.reduce((sum, item) => sum + item.momentumScore, 0) || 1;
+
+  let rawWeights = top6Raw.map((item) => {
+    const exact = (item.momentumScore / totalScore) * poolBudget;
+    const capped = item.above240 === false ? Math.min(exact, item.capBelow240) : exact;
+    return clampInt(capped, 2, 35);
+  });
+
+  let diff = poolBudget - rawWeights.reduce((a, b) => a + b, 0);
+  let guard = 0;
+  while (diff !== 0 && guard < 100) {
+    for (let i = 0; i < rawWeights.length && diff !== 0; i++) {
+      const item = top6Raw[i];
+      if (diff > 0) {
+        const maxAllowed = item.above240 === false ? item.capBelow240 : 35;
+        if (rawWeights[i] < maxAllowed) { rawWeights[i] += 1; diff -= 1; }
+      } else if (diff < 0 && rawWeights[i] > 2) {
+        rawWeights[i] -= 1; diff += 1;
+      }
+    }
+    guard += 1;
   }
 
-  if (sentimentScore >= 66 && recommendedCash <= 25) {
+  const top6 = top6Raw.map((item, idx) => {
+    const recommendedWeight = rawWeights[idx];
+    const currentWeight = clampInt(mySectorWeights?.[item.id] ?? 0, 0, 100);
+    const gapPctp = recommendedWeight - currentWeight;
+    const actionLabel = gapPctp >= 3 ? "+" + gapPctp + "%p \uD655\uB300" : gapPctp <= -3 ? gapPctp + "%p \uCD95\uC18C" : (gapPctp >= 0 ? "+" : "") + gapPctp + "%p \uC720\uC9C0";
     return {
-      tone: 'positive',
-      headline: '긍정적 모멘텀 · 주식 비중 확대 유리',
-      subline: `활성 정책 ${activePolicyCount}건 반영 · 권장 현금 ${recommendedCash}%`,
-      holderMsg:
-        '매크로·야간선물·정책 환경이 우호적입니다. 섣부른 조기 익절로 주도주에서 내리기보다 추세를 끝까지 향유하며 수익을 극대화하세요.',
-      waiterMsg:
-        '변동성이 낮고 정책·유동성 뒷받침이 견고합니다. 현금을 너무 과도하게 쥐고 관망하기보다 주도 섹터 TOP 6 중심으로 단계적 비중 확대를 권장합니다.',
-      reasons,
+      ...item,
+      rank: idx + 1,
+      recommendedWeight,
+      currentWeight,
+      gapPctp,
+      actionLabel,
+      cappedBy240: item.above240 === false && recommendedWeight >= item.capBelow240,
     };
-  }
+  });
+
+  const outsideTop6 = scored.slice(6).map((item, idx) => ({
+    ...item,
+    rank: idx + 7,
+    recommendedWeight: 0,
+    currentWeight: clampInt(mySectorWeights?.[item.id] ?? 0, 0, 100),
+    gapPctp: -(clampInt(mySectorWeights?.[item.id] ?? 0, 0, 100)),
+    actionLabel: "\uD6C4\uC21C\uC704 \uAD00\uCC30",
+    cappedBy240: false,
+  }));
 
   return {
-    tone: 'neutral',
-    headline: '중립 · 종목별 차별화 및 주도 섹터 압축 대응 구간',
-    subline: `활성 정책 ${activePolicyCount}건 반영 · 권장 현금 ${recommendedCash}%`,
-    holderMsg:
-      '지수 전체의 급등보다 정책 수혜와 실적이 확실한 주도 섹터로 수급이 쏠리는 장세입니다. 소외 섹터 비중을 줄이고 TOP 6 주도 섹터로 압축하세요.',
-    waiterMsg:
-      '방향성 탐색 구간이므로 한 번에 전액 투입하기보다 권장 현금 비율을 유지한 채, 눌림목을 주는 주도 섹터 위주로 분할 진입하세요.',
+    top6,
+    outsideTop6,
+    allSectors: [...top6, ...outsideTop6],
+  };
+}
+
+export function buildAdvisorGuidance(arg1 = {}, arg2 = [], arg3 = 15) {
+  const hasAllocationObj = arg1 && typeof arg1 === "object" && "recommendedCash" in arg1;
+  const allocation = hasAllocationObj ? arg1 : (arg1?.allocation || {});
+  const topSectors = Array.isArray(arg1?.topSectors) ? arg1.topSectors : (Array.isArray(arg2) ? arg2 : []);
+  const currentCash = clampInt(arg1?.myCashPct ?? arg3 ?? 15, 0, 100);
+  const targetCash = clampInt(allocation.recommendedCash ?? 25, 10, 60);
+  const cashGap = targetCash - currentCash;
+  const leaders = topSectors.slice(0, 3).map((s) => s.name + "(" + s.recommendedWeight + "%)").join(", ");
+
+  const reasons = [
+    "\uD604\uC7AC \uAD6D\uBA74(" + (allocation.regime?.badge || "\uC218\uAE09 \uC8FC\uB3C4 \uBC18\uB4F1 \uAD6D\uBA74") + ") \uAE30\uC900 \uAD8C\uC7A5 \uD604\uAE08 \uBE44\uC911\uC740 " + targetCash + "%\uC774\uBA70, \uC8FC\uC2DD \uBE44\uC911\uC740 " + (100 - targetCash) + "%\uC785\uB2C8\uB2E4.",
+    leaders ? "\uC6B0\uC120 \uC810\uAC80 \uC139\uD130 TOP 3: " + leaders : "\uC0C1\uC704 \uC139\uD130\uC758 240\uC77C\uC120 \uCD94\uC138\uC640 \uC218\uAE09 \uC720\uC785\uC744 \uD568\uAED8 \uD655\uC778\uD558\uC138\uC694.",
+    cashGap >= 3
+      ? "\uD604\uAE08 \uBE44\uC911\uC774 \uAD8C\uC7A5\uCE58\uBCF4\uB2E4 " + cashGap + "%p \uBD80\uC871\uD569\uB2C8\uB2E4. \uBC18\uB4F1 \uC2DC \uC77C\uBD80 \uBE44\uC911\uC744 \uB098\uB204\uC5B4 \uD604\uAE08 \uBC84\uD37C\uB97C \uD655\uBCF4\uD558\uB294 \uD3B8\uC774 \uC548\uC804\uD569\uB2C8\uB2E4."
+      : cashGap <= -3
+        ? "\uD604\uAE08 \uBE44\uC911\uC774 \uAD8C\uC7A5\uCE58\uBCF4\uB2E4 " + Math.abs(cashGap) + "%p \uB9CE\uC2B5\uB2C8\uB2E4. \uAE09\uD558\uAC8C \uC804\uC561 \uB9E4\uC218\uD558\uAE30\uBCF4\uB2E4 1% \uC815\uC218 \uB2E8\uC704\uB85C \uBD84\uD560 \uC9C4\uC785\uD558\uC138\uC694."
+        : "\uD604\uAE08 \uBE44\uC911\uC774 \uAD8C\uC7A5 \uBC94\uC704 \uC548\uC5D0 \uC788\uC2B5\uB2C8\uB2E4. \u00B13%p \uC774\uC0C1 \uBC8C\uC5B4\uC9C4 \uC139\uD130\uB9CC \uC6B0\uC120 \uC810\uAC80\uD558\uC138\uC694.",
+  ];
+
+  return {
+    headline: allocation.regime?.badge || "\uB370\uC774\uD130 \uAE30\uBC18 \uD3EC\uD2B8\uD3F4\uB9AC\uC624 \uAC00\uC774\uB4DC",
+    summary: allocation.regime?.summary || "\uC7A5\uC804 \uB9E4\uD06C\uB85C \uC9C0\uD45C\uC640 \uAD6D\uB0B4 \uC139\uD130 \uCD94\uC138\uB97C \uD568\uAED8 \uBC18\uC601\uD55C \uBC30\uBD84 \uAE30\uC900\uC785\uB2C8\uB2E4.",
+    actions: reasons,
     reasons,
   };
 }
 
-export function buildIndicatorCards(metrics) {
-  const {
-    kospiNight,
-    nasdaqFutures,
-    kospiDisparity,
-    sp500Disparity,
-    wtiOil,
-    us10y,
-    usdkrwChange,
-    vix,
-    creditRatio,
-    adrRatio,
-  } = metrics;
-
-  return [
-    {
-      key: 'kospiNight',
-      title: '코스피200 야간선물',
-      subtitle: 'KRX 야간파생 시초가 선행지표',
-      valueText: `${kospiNight >= 0 ? '+' : ''}${kospiNight.toFixed(2)}%`,
-      status: kospiNight <= -1.0 ? 'danger' : kospiNight >= 0.5 ? 'positive' : 'neutral',
-      statusLabel: kospiNight <= -1.0 ? '위험/경계' : kospiNight >= 0.5 ? '긍정/강세' : '중립',
-      note: '시초가 갭상승·하락 방향성',
-      unit: '%',
-      color: '#06b6d4',
-      dangerLine: -1.0,
-      dangerLabel: '경계선 (-1.0%)',
-      safeLine: 0.8,
-      safeLabel: '강세선 (+0.8%)',
-      guide: '야간선물이 -1.0% 이하로 하락 마감 시 시초가 충격을 대비해 현금 비중을 상향 조정합니다.',
-    },
-    {
-      key: 'nasdaqFutures',
-      title: '나스닥100 선물',
-      subtitle: '글로벌 기술주·성장주 위험선호도',
-      valueText: `${nasdaqFutures >= 0 ? '+' : ''}${nasdaqFutures.toFixed(2)}%`,
-      status: nasdaqFutures <= -1.2 ? 'danger' : nasdaqFutures >= 0.6 ? 'positive' : 'neutral',
-      statusLabel: nasdaqFutures <= -1.2 ? '위험/경계' : nasdaqFutures >= 0.6 ? '긍정/강세' : '중립',
-      note: '반도체·로봇 섹터 직접 연동',
-      unit: '%',
-      color: '#3b82f6',
-      dangerLine: -1.2,
-      dangerLabel: '하락경계 (-1.2%)',
-      safeLine: 0.8,
-      safeLabel: '상승강세 (+0.8%)',
-      guide: '나스닥 선물 모멘텀은 국내 반도체/AI 및 로봇 섹터 비중 확대의 핵심 선행 변수입니다.',
-    },
-    {
-      key: 'kospiDisparity',
-      title: '코스피 240일 이격도',
-      subtitle: '국내 1년 평균 거래일선 대비 위치',
-      valueText: `${kospiDisparity.toFixed(1)}%`,
-      status: kospiDisparity >= 115 ? 'danger' : kospiDisparity <= 96 ? 'positive' : 'neutral',
-      statusLabel: kospiDisparity >= 115 ? '과열/경계' : kospiDisparity <= 96 ? '저점매력' : '적정추세',
-      note: '기준 100% (115%↑ 분할익절)',
-      unit: '%',
-      color: '#8b5cf6',
-      dangerLine: 115,
-      dangerLabel: '과열경계 (115%)',
-      safeLine: 96,
-      safeLabel: '과매도 (96%)',
-      guide: '국내 증시 1년 거래일(240일) 이동평균선 대비 +15% 이상 괴리 시 기계적 현금 확보를 권고합니다.',
-    },
-    {
-      key: 'sp500Disparity',
-      title: 'S&P500 200일 이격도',
-      subtitle: '글로벌 기관 대세 추세선 대비 위치',
-      valueText: `${sp500Disparity.toFixed(1)}%`,
-      status: sp500Disparity >= 114 ? 'danger' : sp500Disparity <= 96 ? 'positive' : 'neutral',
-      statusLabel: sp500Disparity >= 114 ? '과열/경계' : sp500Disparity <= 96 ? '저점매력' : '적정추세',
-      note: '월가 기관 패시브 수급 기준선',
-      unit: '%',
-      color: '#6366f1',
-      dangerLine: 114,
-      dangerLabel: '과열경계 (114%)',
-      safeLine: 96,
-      safeLabel: '과매도 (96%)',
-      guide: '월가 기관이 활용하는 200일선 이격도가 114%를 넘어가면 글로벌 차익실현 압력을 반영합니다.',
-    },
-    {
-      key: 'wtiOil',
-      title: '국제유가 (WTI)',
-      subtitle: '인플레이션 및 에너지 비용 압력',
-      valueText: `$${wtiOil.toFixed(1)}`,
-      status: wtiOil >= 84 || wtiOil <= 58 ? 'danger' : wtiOil <= 78 ? 'positive' : 'neutral',
-      statusLabel: wtiOil >= 84 ? '인플레경계' : wtiOil <= 58 ? '침체우려' : '골디락스',
-      note: '적정 안정 밴드 $62 ~ $78',
-      unit: '$',
-      color: '#f59e0b',
-      dangerLine: 84,
-      dangerLabel: '인플레 경계 ($84)',
-      safeLine: 72,
-      safeLabel: '안정구간 ($72)',
-      guide: '$84 이상 급등 시 인플레 경계로 현금 및 방산/조선 비중을 높이고, $65~$78 구간은 증시에 우호적입니다.',
-    },
-    {
-      key: 'us10y',
-      title: '미 국채 10년물 금리',
-      subtitle: '글로벌 자산 밸류에이션 할인율',
-      valueText: `${us10y.toFixed(2)}%`,
-      status: us10y >= 4.5 ? 'danger' : us10y <= 3.9 ? 'positive' : 'neutral',
-      statusLabel: us10y >= 4.5 ? '고금리부담' : us10y <= 3.9 ? '금리안정' : '중립',
-      note: '4.5%↑ 성장주 할인 압력',
-      unit: '%',
-      color: '#ec4899',
-      dangerLine: 4.5,
-      dangerLabel: '경계금리 (4.5%)',
-      safeLine: 3.85,
-      safeLabel: '완화금리 (3.85%)',
-      guide: '10년물 금리 4.5% 돌파 시 바이오·로봇 등 성장주 비중을 줄이고 현금 및 금융주 비중을 확대합니다.',
-    },
-    {
-      key: 'usdkrwChange',
-      title: '원/달러 환율 일간변동',
-      subtitle: '외국인 현·선물 수급 방향성',
-      valueText: `${usdkrwChange >= 0 ? '+' : ''}${usdkrwChange.toFixed(2)}%`,
-      status: usdkrwChange >= 0.8 ? 'danger' : usdkrwChange <= -0.3 ? 'positive' : 'neutral',
-      statusLabel: usdkrwChange >= 0.8 ? '환율급등' : usdkrwChange <= -0.3 ? '원화강세' : '보합안정',
-      note: '급등 시 외인 이탈 방어 가동',
-      unit: '%',
-      color: '#14b8a6',
-      dangerLine: 0.8,
-      dangerLabel: '이탈경계 (+0.8%)',
-      safeLine: -0.3,
-      safeLabel: '수급유입 (-0.3%)',
-      guide: '원/달러 환율이 하루 +0.8% 이상 급등하면 외국인 패시브 자금 이탈에 대비해 현금 비중을 늘립니다.',
-    },
-    {
-      key: 'vix',
-      title: 'VIX 변동성 (공포지수)',
-      subtitle: 'S&P500 옵션 내재변동성 경보',
-      valueText: `${vix.toFixed(1)}pt`,
-      status: vix >= 24 ? 'danger' : vix <= 16 ? 'positive' : 'neutral',
-      statusLabel: vix >= 24 ? '공포확대' : vix <= 16 ? '시장안정' : '경계관찰',
-      note: '25pt↑ 변동성 제어 매도 경계',
-      unit: 'pt',
-      color: '#f43f5e',
-      dangerLine: 25,
-      dangerLabel: '위기경보 (25pt)',
-      safeLine: 15,
-      safeLabel: '안정구간 (15pt)',
-      guide: 'VIX 25pt 돌파 시 글로벌 변동성 펀드의 기계적 매도 출회 가능성을 반영해 현금을 대폭 상향합니다.',
-    },
-    {
-      key: 'creditRatio',
-      title: '신용잔고 과열도',
-      subtitle: '고객예탁금 대비 신용융자 비율',
-      valueText: `${creditRatio.toFixed(1)}%`,
-      status: creditRatio >= 38 ? 'danger' : creditRatio <= 32 ? 'positive' : 'neutral',
-      statusLabel: creditRatio >= 38 ? '빚투과열' : creditRatio <= 32 ? '수급건전' : '보통',
-      note: '38%↑ 반대매매 리스크 경계',
-      unit: '%',
-      color: '#f97316',
-      dangerLine: 38,
-      dangerLabel: '과열임계 (38%)',
-      safeLine: 32,
-      safeLabel: '건전구간 (32%)',
-      guide: '예탁금 대비 신용잔고 비율이 38%를 넘어서면 하락 전환 시 반대매매 연쇄 출회 위험을 방어합니다.',
-    },
-    {
-      key: 'adrRatio',
-      title: '시장 ADR (등락비율)',
-      subtitle: '20일 상승종목수 / 하락종목수 비율',
-      valueText: `${adrRatio.toFixed(1)}%`,
-      status: adrRatio >= 125 ? 'danger' : adrRatio <= 78 ? 'positive' : 'neutral',
-      statusLabel: adrRatio >= 125 ? '전종목과열' : adrRatio <= 78 ? '과매도기회' : '균형수급',
-      note: '75%↓ 저점매수 / 125%↑ 과열',
-      unit: '%',
-      color: '#10b981',
-      dangerLine: 125,
-      dangerLabel: '단기과열 (125%)',
-      safeLine: 75,
-      safeLabel: '과매도바닥 (75%)',
-      guide: '지수와 달리 개별 종목 체력을 보여줍니다. 75% 이하는 저점 분할매수, 125% 이상은 단기 과열 신호입니다.',
-    },
-  ];
-}
-
-export function calculateSectorRotation({
-  metrics,
-  activePolicies,
-  recommendedEquity,
-  sectorCalcMode,
-  mySectorWeights,
-}) {
-  const {
-    kospiNight,
-    nasdaqFutures,
-    kospiDisparity,
-    sp500Disparity,
-    wtiOil,
-    us10y,
-    usdkrwChange,
-    vix,
-  } = metrics;
-
-  const avgDisparity = (kospiDisparity + sp500Disparity) / 2;
-
-  const scoredSectors = SECTOR_UNIVERSE.map((sec) => {
-    let score = 50;
-    const policyTags = [];
-
-    if (sec.id === 'semi') {
-      score += nasdaqFutures * 9 + (us10y < 4.1 ? 6 : -4) - (avgDisparity > 116 ? 10 : 0);
-    } else if (sec.id === 'power') {
-      score += nasdaqFutures * 5 + (wtiOil > 75 ? 6 : 0) + (us10y < 4.3 ? 4 : -3);
-    } else if (sec.id === 'solid_battery') {
-      score += (us10y < 4.1 ? 10 : -7) + nasdaqFutures * 5 - (vix > 22 ? 8 : 0);
-    } else if (sec.id === 'robot') {
-      score += nasdaqFutures * 8 + (vix < 18 ? 8 : -10) + (us10y < 4.1 ? 7 : -6);
-    } else if (sec.id === 'defense') {
-      score += (wtiOil > 78 ? 12 : 0) + usdkrwChange * 8 + (vix > 20 ? 10 : 0);
-    } else if (sec.id === 'finance') {
-      score += (us10y >= 4.1 ? 10 : 2) + (vix > 20 ? 6 : 0) + (avgDisparity > 113 ? 6 : 0);
-    } else if (sec.id === 'auto') {
-      score += usdkrwChange * 7 + (us10y >= 4.0 ? 5 : 2);
-    } else if (sec.id === 'bio') {
-      score += (us10y < 4.05 ? 14 : -8) + (vix > 22 ? 4 : 0);
-    } else if (sec.id === 'foldable') {
-      score += kospiNight * 6 + (vix < 19 ? 5 : -6);
-    } else if (sec.id === 'battery_ess') {
-      score += (us10y < 4.0 ? 9 : -5) + (wtiOil > 76 ? 5 : 0);
-    }
-
-    POLICY_DEFINITIONS.forEach((p) => {
-      if (activePolicies[p.id] && p.sectorBoosts[sec.id]) {
-        score += p.sectorBoosts[sec.id];
-        if (p.sectorBoosts[sec.id] > 0) {
-          policyTags.push(p.label.split('·')[0].trim());
-        }
-      }
-    });
-
-    const clampedScore = Math.max(15, Math.min(98, Math.round(score)));
-    const rawWeight = Math.max(2, sec.baseWeight * (clampedScore / 55));
-
-    return {
-      ...sec,
-      score: clampedScore,
-      rawWeight,
-      policyTags,
-    };
-  });
-
-  const rankedAll = [...scoredSectors].sort((a, b) => b.score - a.score);
-  const top6 = rankedAll.slice(0, 6);
-  const top6RawSum = top6.reduce((acc, s) => acc + s.rawWeight, 0);
-
-  const normalizedTop6 = top6.map((sec, idx) => {
-    const equitySharePct = Math.round((sec.rawWeight / top6RawSum) * 100);
-    const totalPortfolioPct = Number(((equitySharePct * recommendedEquity) / 100).toFixed(1));
-    const recommendedPct = sectorCalcMode === 'total' ? totalPortfolioPct : equitySharePct;
-    const myPct = mySectorWeights[sec.id] ?? 0;
-    const diffPct = Number((recommendedPct - myPct).toFixed(1));
-
-    let action = '중립 유지';
-    if (sec.score >= 68) action = '비중 확대';
-    else if (sec.score < 48) action = '비중 축소';
-
-    return {
-      ...sec,
-      rank: idx + 1,
-      equitySharePct,
-      totalPortfolioPct,
-      recommendedPct,
-      myPct,
-      diffPct,
-      action,
-      isNewLeader: idx < 3 && sec.score >= 66,
-    };
-  });
-
-  if (sectorCalcMode === 'equity' && normalizedTop6.length > 0) {
-    const sum = normalizedTop6.reduce((a, b) => a + b.recommendedPct, 0);
-    normalizedTop6[0].recommendedPct += 100 - sum;
-    normalizedTop6[0].diffPct = Number((normalizedTop6[0].recommendedPct - normalizedTop6[0].myPct).toFixed(1));
+export function buildRebalancingGuide(arg1 = {}, arg2 = 15) {
+  let currentCash;
+  let targetCash;
+  if (typeof arg1 === "number") {
+    targetCash = clampInt(arg1, 10, 60);
+    currentCash = clampInt(arg2, 0, 100);
+  } else {
+    currentCash = clampInt(arg1?.myCashPct ?? 15, 0, 100);
+    targetCash = clampInt(arg1?.recommendedCash ?? 25, 10, 60);
   }
 
-  return {
-    top6: normalizedTop6,
-    outsideTop6: rankedAll.slice(6),
-    allRanked: rankedAll,
-  };
-}
-
-export function buildRebalancingGuide(targetCash, myCashPct) {
-  const diff = targetCash - myCashPct;
-  const currentEquity = 100 - myCashPct;
+  const targetEquity = Math.max(0, 100 - targetCash);
+  const currentEquity = Math.max(0, 100 - currentCash);
+  const diff = targetCash - currentCash;
 
   if (Math.abs(diff) < 3) {
     return {
-      status: 'optimal',
-      title: '현재 계좌 현금 비중이 권장 범위 내에 있습니다',
-      detail: `내 현금 비중(${myCashPct}%)과 알고리즘 권장 현금 비중(${targetCash}%)의 차이가 ${Math.abs(diff)}%p로 안정적입니다. 불필요한 매매 없이 주도 섹터 비율만 점검하세요.`,
+      status: "optimal",
+      title: "\uD604\uC7AC \uD604\uAE08 \uBE44\uC911\uC774 \uAD8C\uC7A5 \uBC94\uC704 \uB0B4\uC5D0 \uC788\uC2B5\uB2C8\uB2E4",
+      detail: "\uB0B4 \uD604\uAE08 \uBE44\uC911(" + currentCash + "%)\uACFC \uAD8C\uC7A5 \uD604\uAE08 \uBE44\uC911(" + targetCash + "%) \uCC28\uC774\uAC00 " + Math.abs(diff) + "%p\uB85C \uC548\uC815\uC801\uC785\uB2C8\uB2E4. \uC7A6\uC740 \uB9E4\uB9E4 \uB300\uC2E0 \uC139\uD130 \uD3B8\uCC28(\u00B13%p \uC774\uC0C1)\uB9CC \uD655\uC778\uD558\uC138\uC694.",
     };
   }
+
   if (diff > 0) {
     const sellStockShare = currentEquity > 0 ? Math.min(100, Math.round((diff / currentEquity) * 100)) : 0;
     return {
-      status: 'raise_cash',
-      title: `현금 비중을 +${diff}%p 확대하세요 (${myCashPct}% → ${targetCash}%)`,
-      detail: `현재 보유 중인 주식 물량의 약 ${sellStockShare}%를 분할 매도하여 현금화하면 권장 자산배분 비율에 도달합니다.`,
+      status: "raise_cash",
+      title: "\uD604\uAE08 \uBE44\uC911\uC744 +" + diff + "%p \uD655\uB300\uD558\uC138\uC694 (" + currentCash + "% \u2192 " + targetCash + "%)",
+      detail: "\uBCF4\uC720 \uC8FC\uC2DD\uC758 \uC57D " + sellStockShare + "% \uC218\uC900\uC4F0 \uBD84\uD560 \uD604\uAE08\uD654\uD574 \uBAA9\uD45C \uD604\uAE08(" + targetCash + "%)\u00B7\uC8FC\uC2DD(" + targetEquity + "%) \uAD6C\uC870\uC5D0 \uB9DE\uCD94\uB294 \uAE30\uC900\uC785\uB2C8\uB2E4.",
     };
   }
-  const deployCashShare = myCashPct > 0 ? Math.min(100, Math.round((Math.abs(diff) / myCashPct) * 100)) : 0;
+
+  const deployCashShare = currentCash > 0 ? Math.min(100, Math.round((Math.abs(diff) / currentCash) * 100)) : 0;
   return {
-    status: 'deploy_cash',
-    title: `대기 현금의 약 ${deployCashShare}%를 분할 투입할 수 있습니다 (${myCashPct}% → ${targetCash}%)`,
-    detail: `권장 현금 비중(${targetCash}%) 대비 현재 현금(${myCashPct}%)이 ${Math.abs(diff)}%p 여유 있습니다. 주도 섹터 TOP 6 중심으로 분할 매수를 검토하세요.`,
+    status: "deploy_cash",
+    title: "\uB300\uAE30 \uD604\uAE08\uC758 \uC57D " + deployCashShare + "%\uB97C \uBD84\uD560 \uD65C\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4 (" + currentCash + "% \u2192 " + targetCash + "%)",
+    detail: "\uAD8C\uC7A5 \uD604\uAE08(" + targetCash + "%) \uB300\uBE44 \uC5EC\uC720 \uD604\uAE08\uC774 " + Math.abs(diff) + "%p \uC788\uC2B5\uB2C8\uB2E4. 240\uC77C\uC120 \uC9C0\uC9C0\u00B7\uC218\uAE09 \uC720\uC785\uC774 \uD655\uC778\uB418\uB294 \uC0C1\uC704 \uC139\uD130\uBD80\uD130 1% \uB2E8\uC704\uB85C \uB098\uB204\uC5B4 \uAC80\uD1A0\uD558\uC138\uC694.",
   };
 }
-
-
-

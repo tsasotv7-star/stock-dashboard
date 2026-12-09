@@ -78,6 +78,56 @@ function loadSavedPrefs() {
 export default function AssetAllocationDashboard() {
   const initialPrefs = useMemo(() => loadSavedPrefs(), []);
 
+  const [marketFeed, setMarketFeed] = useState({
+    isLive: false,
+    source: "Simulation / Baseline Mode",
+    updatedAt: null,
+    macro: {},
+    sectors: {},
+  });
+  const [liveSyncEnabled, setLiveSyncEnabled] = useState(true);
+
+  useEffect(() => {
+    if (!liveSyncEnabled) {
+      setMarketFeed((prev) => ({ ...prev, isLive: false, source: "Simulation / Baseline Mode" }));
+      return;
+    }
+    let alive = true;
+    const fetchMarketFeed = async () => {
+      try {
+        const res = await fetch("/api/market");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (alive && data) {
+          setMarketFeed({
+            isLive: Boolean(data.isLive),
+            source: data.source || (data.isLive ? "Yahoo Finance Market Feed" : "Simulation / Baseline Mode"),
+            updatedAt: data.updatedAt || new Date().toISOString(),
+            macro: data.macro || {},
+            sectors: data.sectors || {},
+          });
+        }
+      } catch (_) {}
+    };
+    fetchMarketFeed();
+    const timer = setInterval(fetchMarketFeed, 60000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [liveSyncEnabled]);
+
+  const liveMetricsPatch = useMemo(() => {
+    const m = marketFeed.macro || {};
+    const patch = {};
+    if (typeof m.nasdaqFut?.changePct === "number") patch.nasdaqFutures = m.nasdaqFut.changePct;
+    if (typeof m.kospi?.changePct === "number") patch.kospiNight = m.kospi.changePct;
+    if (typeof m.vix?.price === "number") patch.vix = m.vix.price;
+    if (typeof m.us10y?.price === "number") patch.us10y = m.us10y.price;
+    if (typeof m.usdkrw?.changePct === "number") patch.usdkrwChange = m.usdkrw.changePct;
+    return patch;
+  }, [marketFeed]);
+
   const [activeTab, setActiveTab] = useState('macro');
   const [pageView, setPageView] = useState('dashboard');
   const [themeKey, setThemeKey] = useState(initialPrefs.themeKey);
@@ -86,6 +136,10 @@ export default function AssetAllocationDashboard() {
 
   const [activeScenario, setActiveScenario] = useState('neutral');
   const [metrics, setMetrics] = useState(SCENARIOS.neutral.metrics);
+  const activeMetrics = useMemo(
+    () => ({ ...metrics, ...(liveSyncEnabled ? liveMetricsPatch : {}) }),
+    [metrics, liveSyncEnabled, liveMetricsPatch]
+  );
 
   const [calendarEvents, setCalendarEvents] = useState(initialPrefs.calendarEvents);
   const [activePolicies, setActivePolicies] = useState(initialPrefs.activePolicies);
@@ -188,7 +242,7 @@ export default function AssetAllocationDashboard() {
         sectorCalcMode,
         mySectorWeights,
       }),
-    [metrics, activePolicies, allocationResult.recommendedEquity, sectorCalcMode, mySectorWeights]
+    [activeMetrics, activePolicies, allocationResult.recommendedEquity, allocationResult.recommendedCash, sectorCalcMode, mySectorWeights, pinnedSectors, liveSyncEnabled, marketFeed.sectors, allocationResult?.regime?.id]
   );
 
   const rebalancingGuide = useMemo(
@@ -200,13 +254,13 @@ export default function AssetAllocationDashboard() {
     if (!selectedMetricKey) return null;
     const meta = indicatorCards.find((c) => c.key === selectedMetricKey);
     if (!meta) return null;
-    const currentVal = metrics[selectedMetricKey];
+    const currentVal = activeMetrics[selectedMetricKey];
     return {
       meta,
       currentVal,
       series: buildMetricSeries(currentVal, chartTimeframe),
     };
-  }, [selectedMetricKey, indicatorCards, metrics, chartTimeframe]);
+  }, [selectedMetricKey, indicatorCards, activeMetrics, chartTimeframe]);
 
   const selectedSectorChart = useMemo(() => {
     if (!selectedSectorId) return null;
@@ -374,6 +428,28 @@ export default function AssetAllocationDashboard() {
           </div>
         </div>
       </header>
+      <div id="trust-regime-bar" className="max-w-7xl mx-auto px-4 sm:px-6 pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-700/70 bg-slate-900/65 px-3.5 py-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLiveSyncEnabled((v) => !v)}
+              className={`px-2 py-0.5 rounded font-semibold transition ${liveSyncEnabled && marketFeed.isLive ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" : "bg-amber-500/15 text-amber-300 border border-amber-500/30"}`}
+            >
+              {liveSyncEnabled && marketFeed.isLive ? "실제 시세 연동" : "시뮬레이션 모드"} · 전환
+            </button>
+            <span className="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-semibold">
+              {allocationResult?.regime?.badge || "수급 주도 반등 국면"}
+            </span>
+            <span className="text-slate-300">
+              {allocationResult?.regime?.roleFocus || "수급·실적 주도 섹터 중심 배분"}
+            </span>
+          </div>
+          <div className="text-[11px] text-slate-400">
+            기준: {marketFeed.updatedAt ? new Date(marketFeed.updatedAt).toLocaleTimeString("ko-KR", { hour12: false }) + " KST" : "초기 기준값"} · 1% 단위 · ±3%p 점검
+          </div>
+        </div>
+      </div>
 
       
         
@@ -916,7 +992,21 @@ export default function AssetAllocationDashboard() {
                         </div>
                       )}
                       <div className={`text-xs leading-relaxed ${theme.mutedText}`}>
-                        <span className="font-bold text-amber-500">지표:</span> {sec.watchMetrics}
+                        <span className="font-bold text-amber-500">지표:</span> {sec.watchMetrics}</div>
+                  <div className="mt-1.5 text-[11px] leading-relaxed text-slate-400 flex flex-wrap items-center gap-1.5">
+                    {typeof sec.above240 === "boolean" && (
+                      <span className={`px-1.5 py-0.5 rounded font-semibold ${sec.above240 ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}>
+                        240일선 {sec.above240 ? "상회" : "하회"} ({sec.ma240DiffPct >= 0 ? "+" : ""}{sec.ma240DiffPct}%)
+                      </span>
+                    )}
+                    {sec.cappedBy240 && (
+                      <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 font-medium">
+                        초보자 상한 적용
+                      </span>
+                    )}
+                    {sec.rationale && <span>{sec.rationale}</span>}
+                  </div>
+                  <div className="hidden">
                       </div>
                       <div className={`text-xs leading-relaxed ${theme.mutedText}`}>
                         <span className="font-bold text-emerald-500">수급:</span> {sec.flowSignal}
