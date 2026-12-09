@@ -74,6 +74,10 @@ async function fetchKospiNightFuture() {
       typeof json?.price === "number" && Number.isFinite(json.price)
         ? Number(json.price.toFixed(2))
         : null;
+    const change =
+      typeof json?.change === "number" && Number.isFinite(json.change)
+        ? Number(json.change.toFixed(2))
+        : null;
     const changePct =
       typeof json?.changePct === "number" && Number.isFinite(json.changePct)
         ? Number(json.changePct.toFixed(2))
@@ -82,6 +86,7 @@ async function fetchKospiNightFuture() {
     if (changePct !== null && Math.abs(changePct) < 30) {
       return {
         price,
+        change,
         valuePct: changePct,
         sourceUpdated: typeof json?.updated === "string" ? json.updated : null,
         sessionDate: typeof json?.sessionDate === "string" ? json.sessionDate : null,
@@ -179,6 +184,7 @@ const prevAux = existing?.auxiliaryIndicators ?? {};
 const nextAux = {
   kospiNightFuture: {
     price: prevAux.kospiNightFuture?.price ?? 827.1,
+    change: prevAux.kospiNightFuture?.change ?? 18.37,
     valuePct: prevAux.kospiNightFuture?.valuePct ?? 2.27,
     updatedAt: prevAux.kospiNightFuture?.updatedAt ?? displayTime,
     sourceUpdatedAtMs: prevAux.kospiNightFuture?.sourceUpdatedAtMs ?? 0,
@@ -214,7 +220,7 @@ const elapsedByRun = prevRunMs ? now.getTime() - prevRunMs >= tenMinMs : true;
 if (fetchedNight && typeof fetchedNight.valuePct === "number" && (forceRefresh || !prevSourceMs || elapsedBySource || elapsedByRun)) {
   nextAux.kospiNightFuture = {
     price: fetchedNight.price ?? nextAux.kospiNightFuture.price,
-    valuePct: fetchedNight.valuePct,
+    change: fetchedNight.change ?? nextAux.kospiNightFuture.change ?? null,
     updatedAt: fetchedNight.sourceUpdated ? `${fetchedNight.sourceUpdated} KST` : displayTime,
     sourceUpdatedAtMs: nextSourceMs || now.getTime(),
     updatedAtMs: now.getTime(),

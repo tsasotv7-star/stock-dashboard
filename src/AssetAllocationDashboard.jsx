@@ -943,15 +943,47 @@ export default function AssetAllocationDashboard() {
                     {marketFeed?.auxiliaryIndicators?.kospiNightFuture?.intervalLabel || "10분 단위 갱신"}
                   </span>
                 </div>
-                <div className="text-base font-black text-cyan-400">
-                  {typeof marketFeed?.auxiliaryIndicators?.kospiNightFuture?.valuePct === "number"
-                    ? `${marketFeed.auxiliaryIndicators.kospiNightFuture.price ? `${Number(marketFeed.auxiliaryIndicators.kospiNightFuture.price).toFixed(2)}pt (` : ""}${marketFeed.auxiliaryIndicators.kospiNightFuture.valuePct >= 0 ? "+" : ""}${marketFeed.auxiliaryIndicators.kospiNightFuture.valuePct.toFixed(2)}%${marketFeed.auxiliaryIndicators.kospiNightFuture.price ? ")" : ""}`
-                    : typeof activeMetrics?.kospiNightFuture === "number"
-                    ? `${activeMetrics.kospiNightFuture >= 0 ? "+" : ""}${activeMetrics.kospiNightFuture.toFixed(2)}%`
-                    : "+0.45% (기준)"}
+                <div className="flex flex-wrap items-baseline gap-1.5">
+                  {(() => {
+                    const nf = marketFeed?.auxiliaryIndicators?.kospiNightFuture;
+                    const pct = typeof nf?.valuePct === "number"
+                      ? nf.valuePct
+                      : typeof activeMetrics?.kospiNightFuture === "number"
+                        ? activeMetrics.kospiNightFuture
+                        : null;
+                    const prc = typeof nf?.price === "number" ? nf.price : null;
+                    const chg = typeof nf?.change === "number" ? nf.change : null;
+                    const isUp = pct !== null ? pct >= 0 : (chg !== null ? chg >= 0 : true);
+                    const arrow = isUp ? "▲" : "▼";
+                    const colorClass = isUp ? "text-rose-400" : "text-sky-400";
+
+                    if (prc !== null || pct !== null) {
+                      return (
+                        <>
+                          {prc !== null && (
+                            <span className={`text-lg font-black tracking-tight ${colorClass}`}>
+                              {prc.toFixed(2)}
+                            </span>
+                          )}
+                          <span className={`text-xs font-extrabold ${colorClass}`}>
+                            {arrow}
+                            {chg !== null ? ` ${chg >= 0 ? "+" : ""}${chg.toFixed(2)}` : ""}
+                            {pct !== null ? ` (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)` : ""}
+                          </span>
+                        </>
+                      );
+                    }
+                    return <span className="text-base font-black text-cyan-400">+0.45% (기준)</span>;
+                  })()}
                 </div>
                 <p className={`text-[11px] leading-snug ${theme.mutedText}`}>
-                  10분 간격 갱신 시도 · {marketFeed?.auxiliaryIndicators?.kospiNightFuture?.sourceNote || "기준값"} ({marketFeed?.auxiliaryIndicators?.kospiNightFuture?.updatedAt || "초기 기준"})
+                  {(() => {
+                    const nf = marketFeed?.auxiliaryIndicators?.kospiNightFuture;
+                    const shortTime = nf?.updatedAt
+                      ? nf.updatedAt.replace(/^\d{4}-/, "").replace(" KST", "")
+                      : "초기 기준";
+                    return `현재가 (${shortTime}) · ${nf?.sourceNote || "기준값"}`;
+                  })()}
                 </p>
               </div>
 
