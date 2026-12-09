@@ -876,15 +876,25 @@ export default function AssetAllocationDashboard() {
                       <span className="text-amber-500">내 현금 {myCashPct}%</span>
                     </div>
                   </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    step={1}
-                    value={myCashPct}
-                    onChange={(e) => setMyCashPct(Number(e.target.value))}
-                    className="w-full h-[9px] rounded-full accent-amber-500 cursor-pointer"
-                  />
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs font-extrabold">
+                      <span className="text-amber-500">← 현금 (왼쪽 이동 시 현금 비중 ↑)</span>
+                      <span className="text-cyan-500">주식 (오른쪽 이동 시 주식 비중 ↑) →</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={100 - myCashPct}
+                      onChange={(e) => {
+                        const nextEquity = Math.max(0, Math.min(100, Number(e.target.value)));
+                        setMyCashPct(100 - nextEquity);
+                        setManualTick((n) => n + 1);
+                      }}
+                      className="w-full h-[9px] rounded-full accent-amber-500 cursor-pointer"
+                    />
+                  </div>
 
                   <div
                     className={`rounded-xl p-3 border text-xs space-y-1 ${
