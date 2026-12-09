@@ -118,6 +118,28 @@ export default function AssetAllocationDashboard() {
               }
             } catch (_) {}
           }
+          try {
+            const nfRes = await fetch("https://yagan.picjjang.com/api/quotes.php?action=nightfutures", {
+              cache: "no-store",
+            });
+            if (nfRes.ok) {
+              const nfJson = await nfRes.json();
+              if (typeof nfJson?.changePct === "number" && Number.isFinite(nfJson.changePct)) {
+                aux = {
+                  ...(aux || {}),
+                  kospiNightFuture: {
+                    ...(aux?.kospiNightFuture || {}),
+                    price: typeof nfJson.price === "number" ? Number(nfJson.price.toFixed(2)) : aux?.kospiNightFuture?.price ?? null,
+                    change: typeof nfJson.change === "number" ? Number(nfJson.change.toFixed(2)) : aux?.kospiNightFuture?.change ?? null,
+                    valuePct: Number(nfJson.changePct.toFixed(2)),
+                    updatedAt: typeof nfJson.updated === "string" ? nfJson.updated + " KST" : aux?.kospiNightFuture?.updatedAt,
+                    intervalLabel: "10분 단위 갱신",
+                    sourceNote: "실시간 반영",
+                  },
+                };
+              }
+            }
+          } catch (_) {}
           setMarketFeed({
             isLive: Boolean(data.isLive),
             source: data.source || (data.isLive ? "Yahoo Finance Market Feed" : "Simulation / Baseline Mode"),
