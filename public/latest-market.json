@@ -18,7 +18,7 @@
       "sourceUpdatedAtMs": 1796842272000,
       "updatedAtMs": 1796842283057,
       "intervalLabel": "10분 단위 갱신",
-      "sourceNote": "수동 강제 갱신"
+      "sourceNote": "최신 시세 반영"
     },
     "adrRatio": {
       "valuePct": 102.5,

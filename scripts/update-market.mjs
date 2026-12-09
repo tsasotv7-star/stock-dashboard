@@ -226,7 +226,7 @@ if (fetchedNight && typeof fetchedNight.valuePct === "number" && (forceRefresh |
     sourceUpdatedAtMs: nextSourceMs || now.getTime(),
     updatedAtMs: now.getTime(),
     intervalLabel: "10분 단위 갱신",
-    sourceNote: forceRefresh ? "수동 강제 갱신" : "실시간 피드 반영",
+    sourceNote: forceRefresh ? "최신 시세 반영" : "실시간 반영",
   };
 } else {
   nextAux.kospiNightFuture = {
