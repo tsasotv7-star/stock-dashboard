@@ -366,57 +366,15 @@ export default function AssetAllocationDashboard() {
         if (alive) setRemoteChartState({ series: [], isLive: false });
       }
     };
-loadChart();
-    return () => {
-      alive = false;
-    };
-  }, [selectedMetricKey, chartTimeframe, indicatorCards]);
-
-  const selectedChartData = useMemo(() => {
-    if (!selectedMetricKey) return null;
-    const meta = indicatorCards.find((c) => c.key === selectedMetricKey);
-    if (!meta) return null;
-    const lastLiveClose =
-      remoteChartState.isLive && remoteChartState.series.length > 0
-        ? remoteChartState.series[remoteChartState.series.length - 1]?.close
-        : null;
-    const rawVal =
-      typeof lastLiveClose === "number" && Number.isFinite(lastLiveClose)
-        ? lastLiveClose
-        : typeof meta.chartValue === "number" && Number.isFinite(meta.chartValue)
-          ? meta.chartValue
-          : typeof meta.value === "number" && Number.isFinite(meta.value)
-            ? meta.value
-            : activeMetrics[selectedMetricKey];
-    const currentVal = typeof rawVal === "number" && Number.isFinite(rawVal) ? rawVal : 0;
-    return {
-      meta,
-      currentVal,
-      isLiveSeries: Boolean(remoteChartState.isLive && remoteChartState.series.length > 0),
-      series:
-        remoteChartState.isLive && remoteChartState.series.length > 0
-          ? remoteChartState.series
-          : buildMetricSeries(currentVal, chartTimeframe),
-    };
-  }, [selectedMetricKey, indicatorCards, activeMetrics, chartTimeframe, remoteChartState]);
-
-  const selectedSectorChart = useMemo(() => {
-    if (!selectedSectorId) return null;
-    const sec = sectorAnalysis.allRanked.find((s) => s.id === selectedSectorId);
-    if (!sec) return null;
-    return {
-      sector: sec,
-      series: buildSectorRsSeries(sec.score, sectorChartTimeframe),
-    };
-  }, [selectedSectorId, sectorAnalysis, sectorChartTimeframe]);
 
   const reboundBoostInfo = useMemo(() => {
-    const nf = marketFeed?.auxiliaryIndicators?.kospiNightFuture;
-    const adr = marketFeed?.auxiliaryIndicators?.adrRatio;
-    const credit = marketFeed?.auxiliaryIndicators?.creditRatio;
+    const nf = typeof marketFeed !== "undefined" ? marketFeed?.auxiliaryIndicators?.kospiNightFuture : null;
+    const adr = typeof marketFeed !== "undefined" ? marketFeed?.auxiliaryIndicators?.adrRatio : null;
+    const credit = typeof marketFeed !== "undefined" ? marketFeed?.auxiliaryIndicators?.creditRatio : null;
+    const metrics = typeof activeMetrics !== "undefined" ? activeMetrics : null;
 
-    const disp240 = typeof activeMetrics?.kospi240Disparity === "number" ? activeMetrics.kospi240Disparity : 84.7;
-    const vixVal = typeof activeMetrics?.vix === "number" ? activeMetrics.vix : 21.6;
+    const disp240 = typeof metrics?.kospi240Disparity === "number" ? metrics.kospi240Disparity : 84.7;
+    const vixVal = typeof metrics?.vix === "number" ? metrics.vix : 21.6;
     const nfPct = typeof nf?.valuePct === "number" ? nf.valuePct : null;
     const adrVal = typeof adr?.valuePct === "number" ? adr.valuePct : null;
     const creditVal = typeof credit?.valuePct === "number" ? credit.valuePct : null;
@@ -463,7 +421,7 @@ loadChart();
   }, [activeMetrics, marketFeed]);
 
   const adjustedAllocation = useMemo(() => {
-    const base = typeof allocationResult !== "undefined" ? allocationResult : null;
+    const base = allocationResult;
     if (!base || !reboundBoostInfo || reboundBoostInfo.boostPct <= 0) {
       return base;
     }
@@ -478,6 +436,50 @@ loadChart();
       reboundAddedPct: actualAdded,
     };
   }, [allocationResult, reboundBoostInfo]);
+
+loadChart();
+    return () => {
+      alive = false;
+    };
+  }, [selectedMetricKey, chartTimeframe, indicatorCards]);
+
+  const selectedChartData = useMemo(() => {
+    if (!selectedMetricKey) return null;
+    const meta = indicatorCards.find((c) => c.key === selectedMetricKey);
+    if (!meta) return null;
+    const lastLiveClose =
+      remoteChartState.isLive && remoteChartState.series.length > 0
+        ? remoteChartState.series[remoteChartState.series.length - 1]?.close
+        : null;
+    const rawVal =
+      typeof lastLiveClose === "number" && Number.isFinite(lastLiveClose)
+        ? lastLiveClose
+        : typeof meta.chartValue === "number" && Number.isFinite(meta.chartValue)
+          ? meta.chartValue
+          : typeof meta.value === "number" && Number.isFinite(meta.value)
+            ? meta.value
+            : activeMetrics[selectedMetricKey];
+    const currentVal = typeof rawVal === "number" && Number.isFinite(rawVal) ? rawVal : 0;
+    return {
+      meta,
+      currentVal,
+      isLiveSeries: Boolean(remoteChartState.isLive && remoteChartState.series.length > 0),
+      series:
+        remoteChartState.isLive && remoteChartState.series.length > 0
+          ? remoteChartState.series
+          : buildMetricSeries(currentVal, chartTimeframe),
+    };
+  }, [selectedMetricKey, indicatorCards, activeMetrics, chartTimeframe, remoteChartState]);
+
+  const selectedSectorChart = useMemo(() => {
+    if (!selectedSectorId) return null;
+    const sec = sectorAnalysis.allRanked.find((s) => s.id === selectedSectorId);
+    if (!sec) return null;
+    return {
+      sector: sec,
+      series: buildSectorRsSeries(sec.score, sectorChartTimeframe),
+    };
+  }, [selectedSectorId, sectorAnalysis, sectorChartTimeframe]);
 
 
   return (
