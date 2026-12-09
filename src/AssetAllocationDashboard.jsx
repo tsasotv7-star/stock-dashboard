@@ -380,19 +380,98 @@ export default function AssetAllocationDashboard() {
     <div className={`min-h-screen transition-colors duration-200 ${theme.pageBg}`}>
       <header className={`sticky top-0 z-30 border-b backdrop-blur-md ${theme.headerBg}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md">
-              <IconActivity className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className={`text-base sm:text-lg font-extrabold tracking-tight ${theme.strongText}`}>
-                실시간 매크로 · 자산배분 대시보드
-              </h1>
-              <p className={`text-[11px] ${theme.mutedText}`}>
-                글로벌 지표 · 정책 · 섹터 수급 기반 비중 가이드
-              </p>
+          <div className="space-y-1.5">
+            <nav className="inline-flex items-center gap-1 bg-slate-800/60 p-1 rounded-xl border border-slate-700/60">
+              <button
+                type="button"
+                onClick={() => setPageView("dashboard")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
+                  pageView === "dashboard"
+                    ? "bg-emerald-600 text-white shadow-xs"
+                    : `${theme.mutedText} hover:text-white`
+                }`}
+              >
+                자산배분 대시보드
+              </button>
+              <button
+                type="button"
+                onClick={() => setPageView("guide")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
+                  pageView === "guide"
+                    ? "bg-emerald-600 text-white shadow-xs"
+                    : `${theme.mutedText} hover:text-white`
+                }`}
+              >
+                지표 해설·가이드
+              </button>
+              <button
+                type="button"
+                onClick={() => setPageView("policy")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
+                  pageView === "policy"
+                    ? "bg-emerald-600 text-white shadow-xs"
+                    : `${theme.mutedText} hover:text-white`
+                }`}
+              >
+                사이트 소개·정책
+              </button>
+            </nav>
+
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md">
+                <IconActivity className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className={`text-base sm:text-lg font-extrabold tracking-tight ${theme.strongText}`}>
+                    매크로 비중관리 프로
+                  </h1>
+                  <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                    100% 비율 전용 · 자동저장 ON
+                  </span>
+                </div>
+                <p className={`text-[11px] ${theme.mutedText}`}>
+                  글로벌 지표 · 이격도 · 매크로 · 국내외 정책 기반 동적 현금 & 섹터 배분
+                </p>
+              </div>
             </div>
           </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1 bg-slate-800/60 p-1 rounded-xl border border-slate-700/60">
+              <button
+                type="button"
+                onClick={() => {
+                  setPageView("dashboard");
+                  setActiveTab("macro");
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
+                  pageView === "dashboard" && activeTab === "macro"
+                    ? "bg-cyan-500 text-slate-950 shadow-xs"
+                    : `${theme.mutedText} hover:text-white`
+                }`}
+              >
+                매크로 & 현금비중
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPageView("dashboard");
+                  setActiveTab("sector");
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
+                  pageView === "dashboard" && activeTab === "sector"
+                    ? "bg-cyan-500 text-slate-950 shadow-xs"
+                    : `${theme.mutedText} hover:text-white`
+                }`}
+              >
+                <span>주요 섹터별 비중조절</span>
+                <span className="px-1.5 py-0.2 rounded text-[10px] font-black bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                  TOP 6
+                </span>
+              </button>
+            </div>
+
             <div className="relative">
               <button
                 type="button"
@@ -420,7 +499,7 @@ export default function AssetAllocationDashboard() {
                       }}
                       className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition ${
                         themeKey === k
-                          ? 'bg-cyan-500/20 text-cyan-500 font-bold'
+                          ? "bg-cyan-500/20 text-cyan-500 font-bold"
                           : `${theme.mutedText} hover:bg-slate-500/10`
                       }`}
                     >
@@ -441,6 +520,7 @@ export default function AssetAllocationDashboard() {
               )}
             </div>
           </div>
+        </div>
       </header>
       <div id="trust-regime-bar" className="max-w-7xl mx-auto px-4 sm:px-6 pt-3">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-700/70 bg-slate-900/65 px-3.5 py-2 text-xs">
