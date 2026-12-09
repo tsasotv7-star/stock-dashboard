@@ -145,6 +145,7 @@ export default function AssetAllocationDashboard() {
   const [calendarEvents, setCalendarEvents] = useState(initialPrefs.calendarEvents);
   const [activePolicies, setActivePolicies] = useState(initialPrefs.activePolicies);
   const [myCashPct, setMyCashPct] = useState(initialPrefs.myCashPct);
+  const [baseCashBaseline, setBaseCashBaseline] = useState(20);
 
   const [selectedMetricKey, setSelectedMetricKey] = useState(null);
   const [chartTimeframe, setChartTimeframe] = useState('daily');
@@ -236,9 +237,10 @@ export default function AssetAllocationDashboard() {
         activeMetrics,
         activePolicies,
         calendarEvents,
-        liveSyncEnabled ? marketFeed.sectors : {}
+        liveSyncEnabled ? marketFeed.sectors : {},
+        baseCashBaseline
       ),
-    [activeMetrics, activePolicies, calendarEvents, liveSyncEnabled, marketFeed.sectors]
+    [activeMetrics, activePolicies, calendarEvents, liveSyncEnabled, marketFeed.sectors, baseCashBaseline]
   );
 
   useEffect(() => {
@@ -609,15 +611,24 @@ export default function AssetAllocationDashboard() {
                       {item.unit === '$' ? `$${metrics[item.key]}` : `${metrics[item.key]}${item.unit}`}
                     </span>
                   </div>
+                  <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] font-bold">
+                    <span className="text-amber-400">← 현금 (왼쪽 이동 시 현금 비중 ↑)</span>
+                    <span className="text-sky-400">주식 (오른쪽 이동 시 주식 비중 ↑) →</span>
+                  </div>
                   <input
                     type="range"
-                    min={item.min}
-                    max={item.max}
-                    step={item.step}
-                    value={metrics[item.key]}
-                    onChange={(e) => handleMetricChange(item.key, e.target.value)}
-                    className="w-full accent-cyan-500 cursor-pointer"
+                    min={0}
+                    max={100}
+                    value={100 - myCashPct}
+                    onChange={(e) => {
+                      const nextEquity = Math.max(0, Math.min(100, Number(e.target.value)));
+                      setMyCashPct(100 - nextEquity);
+                      setManualTick((n) => n + 1);
+                    }}
+                    className="w-full accent-cyan-400 cursor-pointer"
                   />
+                </div>
                 </div>
               ))}
             </div>
@@ -818,7 +829,24 @@ export default function AssetAllocationDashboard() {
                       가용 투자원금(100%) 대비 권장 자산배분 비율
                     </span>
                     <span className={`text-xs font-semibold ${theme.mutedText}`}>
-                      평상시 기본 현금 20% 기준 알고리즘 산출
+<div className="flex items-center gap-2 text-xs">
+                  <span className={theme.mutedText}>평상시 기본 현금 기준:</span>
+                  <select
+                    value={baseCashBaseline}
+                    onChange={(e) => {
+                      setBaseCashBaseline(Number(e.target.value));
+                      setManualTick((n) => n + 1);
+                    }}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-bold outline-none cursor-pointer ${theme.subCardBg} ${theme.strongText}`}
+                  >
+                    <option value={20}>기본 20%</option>
+                    {[50, 60, 70, 80, 90, 100].map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}%
+                      </option>
+                    ))}
+                  </select>
+                </div>
                     </span>
                   </div>
 

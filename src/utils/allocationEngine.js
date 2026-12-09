@@ -97,7 +97,7 @@ export function detectMarketRegime(metrics = {}, sectorStats = {}) {
   };
 }
 
-export function calculateAllocation(metrics = {}, activePolicies = {}, calendarEvents = {}, sectorLiveMap = {}) {
+export function calculateAllocation(metrics = {}, activePolicies = {}, calendarEvents = {}, sectorLiveMap = {}, baseCashAnchor = 20) {
   const nasdaq = Number(metrics.nasdaqFutures ?? 0);
   const kospiNight = Number(metrics.kospiNight ?? 0);
   const vix = Number(metrics.vix ?? 18);
@@ -133,7 +133,9 @@ export function calculateAllocation(metrics = {}, activePolicies = {}, calendarE
   const regime = detectMarketRegime(metrics, { above240Ratio, avgMomentum: rawScore });
 
   const sentimentScore = clampInt(rawScore, 10, 95);
-  const baseCash = 42 - ((sentimentScore - 50) * 0.45) + policyCashDelta + regime.cashBias + eventBuffer;
+  const safeAnchor = Number.isFinite(Number(baseCashAnchor)) ? Number(baseCashAnchor) : 20;
+  const anchorOffset = safeAnchor - 20;
+  const baseCash = (safeAnchor + 22) - ((sentimentScore - 50) * 0.45) + policyCashDelta + regime.cashBias + eventBuffer + anchorOffset * 0.25;
   const recommendedCash = clampInt(baseCash, 10, 60);
   const recommendedStock = 100 - recommendedCash;
   const recommendedEquity = recommendedStock;
