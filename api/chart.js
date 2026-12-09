@@ -1,55 +1,82 @@
-﻿export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
-  const { symbol = 'NQ=F', timeframe = '1d' } = req.query;
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
 
-  const rangeMap = {
-    '1d': { range: '1mo', interval: '1d', limit: 20 },
-    '1wk': { range: '6mo', interval: '1wk', limit: 16 },
-    '1mo': { range: '2y', interval: '1mo', limit: 12 }
-  };
-  const cfg = rangeMap[timeframe] || rangeMap['1d'];
+  const symbol = String(req.query?.symbol || "^KS11").trim();
+  const timeframe = String(req.query?.timeframe || "daily").trim();
+
+  const tfConfig =
+    timeframe === "weekly"
+      ? { range: "6mo", interval: "1wk", limit: 16 }
+      : timeframe === "monthly"
+        ? { range: "2y", interval: "1mo", limit: 12 }
+        : { range: "2mo", interval: "1d", limit: 20 };
 
   try {
-    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${cfg.range}&interval=${cfg.interval}`;
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${tfConfig.range}&interval=${tfConfig.interval}`;
     const response = await fetch(url, {
-      headers: { 'User-Agent': 'Mozilla/5.0' }
+      headers: { "User-Agent": "Mozilla/5.0" },
     });
-    if (!response.ok) throw new Error('Chart fetch failed');
-    const data = await response.json();
-    const result = data?.chart?.result?.[0];
-    if (!result) throw new Error('No chart result');
+    if (!response.ok) throw new Error("Yahoo chart request failed");
 
-    const timestamps = result.timestamp || [];
-    const quote = result.indicators?.quote?.[0] || {};
+    const json = await response.json();
+    const result = json?.chart?.result?.[0];
+    const timestamps = result?.timestamp || [];
+    const q = result?.indicators?.quote?.[0] || {};
+    const opens = q.open || [];
+    const highs = q.high || [];
+    const lows = q.low || [];
+    const closes = q.close || [];
 
-    const candles = timestamps
-      .map((ts, idx) => {
-        const open = quote.open?.[idx];
-        const high = quote.high?.[idx];
-        const low = quote.low?.[idx];
-        const close = quote.close?.[idx];
-        if ([open, high, low, close].some((v) => typeof v !== 'number')) return null;
+    const rows = [];
+    for (let i = 0; i < timestamps.length; i++) {
+      const c = closes[i];
+      if (typeof c !== "number" || !Number.isFinite(c)) continue;
+      const o = typeof opens[i] === "number" && Number.isFinite(opens[i]) ? opens[i] : c;
+      const h = typeof highs[i] === "number" && Number.isFinite(highs[i]) ? highs[i] : Math.max(o, c);
+      const l = typeof lows[i] === "number" && Number.isFinite(lows[i]) ? lows[i] : Math.min(o, c);
 
-        const d = new Date(ts * 1000);
-        const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-        const dd = String(d.getUTCDate()).padStart(2, '0');
-        const prevClose = idx > 0 && typeof quote.close?.[idx - 1] === 'number' ? quote.close[idx - 1] : open;
-        const changePct = prevClose ? ((close - prevClose) / prevClose) * 100 : 0;
+      const dt = new Date(timestamps[i] * 1000);
+      const mm = String(dt.getMonth() + 1).padStart(2, "0");
+      const dd = String(dt.getDate()).padStart(2, "0");
+      const yy = String(dt.getFullYear()).slice(-2);
+      const label =
+        timeframe === "daily"
+          ? `${mm}/${dd}`
+          : timeframe === "weekly"
+            ? `${yy}.${mm}.${dd}`
+            : `${yy}.${mm}\uC6D4`;
 
-        return {
-          date: `${mm}/${dd}`,
-          open: Number(open.toFixed(2)),
-          high: Number(high.toFixed(2)),
-          low: Number(low.toFixed(2)),
-          close: Number(close.toFixed(2)),
-          changePct: Number(changePct.toFixed(2))
-        };
-      })
-      .filter(Boolean)
-      .slice(-cfg.limit);
+      rows.push({
+        label,
+        open: Number(o.toFixed(2)),
+        high: Number(h.toFixed(2)),
+        low: Number(l.toFixed(2)),
+        close: Number(c.toFixed(2)),
+        value: Number(c.toFixed(2)),
+      });
+    }
 
-    return res.status(200).json({ isLive: true, symbol, timeframe, candles });
+    const sliced = rows.slice(-tfConfig.limit).map((item, idx, arr) => {
+      const slice = arr.slice(Math.max(0, idx - 4), idx + 1);
+      const ma5 = Number((slice.reduce((s, x) => s + x.close, 0) / slice.length).toFixed(2));
+      return { ...item, ma5 };
+    });
+
+    if (sliced.length === 0) throw new Error("Empty chart rows");
+
+    return res.status(200).json({
+      ok: true,
+      symbol,
+      timeframe,
+      series: sliced,
+    });
   } catch (err) {
-    return res.status(200).json({ isLive: false, symbol, timeframe, candles: [], error: err.message });
+    return res.status(200).json({
+      ok: false,
+      symbol,
+      timeframe,
+      error: err.message,
+      series: [],
+    });
   }
 }

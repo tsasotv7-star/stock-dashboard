@@ -294,23 +294,66 @@ export default function AssetAllocationDashboard() {
     [allocationResult.recommendedCash, myCashPct]
   );
 
+  const [remoteChartState, setRemoteChartState] = useState({ series: [], isLive: false });
+
+  useEffect(() => {
+    if (!selectedMetricKey) {
+      setRemoteChartState({ series: [], isLive: false });
+      return;
+    }
+    const meta = indicatorCards.find((c) => c.key === selectedMetricKey);
+    if (!meta?.symbol) return;
+
+    let alive = true;
+    const loadChart = async () => {
+      try {
+        const res = await fetch(
+          `/api/chart?symbol=${encodeURIComponent(meta.symbol)}&timeframe=${encodeURIComponent(chartTimeframe)}`
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (alive && data?.ok && Array.isArray(data.series) && data.series.length > 0) {
+          setRemoteChartState({ series: data.series, isLive: true });
+        } else if (alive) {
+          setRemoteChartState({ series: [], isLive: false });
+        }
+      } catch (_) {
+        if (alive) setRemoteChartState({ series: [], isLive: false });
+      }
+    };
+    loadChart();
+    return () => {
+      alive = false;
+    };
+  }, [selectedMetricKey, chartTimeframe, indicatorCards]);
+
   const selectedChartData = useMemo(() => {
     if (!selectedMetricKey) return null;
     const meta = indicatorCards.find((c) => c.key === selectedMetricKey);
     if (!meta) return null;
+    const lastLiveClose =
+      remoteChartState.isLive && remoteChartState.series.length > 0
+        ? remoteChartState.series[remoteChartState.series.length - 1]?.close
+        : null;
     const rawVal =
-      typeof meta.chartValue === "number" && Number.isFinite(meta.chartValue)
-        ? meta.chartValue
-        : typeof meta.value === "number" && Number.isFinite(meta.value)
-          ? meta.value
-          : activeMetrics[selectedMetricKey];
+      typeof lastLiveClose === "number" && Number.isFinite(lastLiveClose)
+        ? lastLiveClose
+        : typeof meta.chartValue === "number" && Number.isFinite(meta.chartValue)
+          ? meta.chartValue
+          : typeof meta.value === "number" && Number.isFinite(meta.value)
+            ? meta.value
+            : activeMetrics[selectedMetricKey];
     const currentVal = typeof rawVal === "number" && Number.isFinite(rawVal) ? rawVal : 0;
     return {
       meta,
       currentVal,
-      series: buildMetricSeries(currentVal, chartTimeframe),
+      isLiveSeries: Boolean(remoteChartState.isLive && remoteChartState.series.length > 0),
+      series:
+        remoteChartState.isLive && remoteChartState.series.length > 0
+          ? remoteChartState.series
+          : buildMetricSeries(currentVal, chartTimeframe),
     };
-  }, [selectedMetricKey, indicatorCards, activeMetrics, chartTimeframe]);
+  }, [selectedMetricKey, indicatorCards, activeMetrics, chartTimeframe, remoteChartState]);
 
   const selectedSectorChart = useMemo(() => {
     if (!selectedSectorId) return null;
