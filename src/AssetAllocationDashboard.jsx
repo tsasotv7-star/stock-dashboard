@@ -837,7 +837,7 @@ loadChart();
                       key={card.key}
                       type="button"
                       onClick={() => setSelectedMetricKey(card.key)}
-                      className={`text-left rounded-2xl border p-4 transition hover:-translate-y-0.5 hover:border-cyan-500/60 flex flex-col justify-between space-y-3 ${theme.cardBg}`}
+                      className={`text-left rounded-2xl border px-3.5 py-2.5 transition hover:-translate-y-0.5 hover:border-cyan-500/60 flex flex-col justify-between space-y-2 ${theme.cardBg}`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
@@ -849,11 +849,11 @@ loadChart();
                         </span>
                       </div>
 
-                      <div className="text-2xl font-black tracking-tight" style={{ color: card.color }}>
+                      <div className="text-base sm:text-lg font-black tracking-tight leading-tight whitespace-nowrap" style={{ color: card.color }}>
                         {card.valueText}
                       </div>
 
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-500/15 text-xs">
+                      <div className="flex items-center justify-between pt-1.5 border-t border-slate-500/15 text-xs">
                         <span className={theme.mutedText}>{card.note}</span>
                         <span className="font-bold text-cyan-500">차트 ›</span>
                       </div>
