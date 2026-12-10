@@ -683,23 +683,21 @@ loadChart();
                 주요 일정 전 비상 현금 추가:
               </span>
               {[
-                { key: 'cpi', dday: 'D-1', label: '미국 CPI 발표', buf: '+3%p 적용' },
-                { key: 'fomc', dday: 'D-3', label: 'FOMC 금리결정', buf: '+3%p 적용' },
-                { key: 'expiry', dday: 'D-2', label: '선물·옵션 만기일', buf: '+2%p 적용' },
+                { key: 'cpi', dday: 'D-1', label: '미국 CPI 발표', buf: '+3%p 자동반영' },
+                { key: 'fomc', dday: 'D-3', label: 'FOMC 금리결정', buf: '+3%p 자동반영' },
+                { key: 'expiry', dday: 'D-2', label: '선물·옵션 만기일', buf: '+2%p 자동반영' },
               ].map((ev) => {
-                const active = calendarEvents[ev.key];
+                const active = !!calendarEvents[ev.key];
                 return (
-                  <button
+                  <div
                     key={ev.key}
-                    type="button"
-                    onClick={() => toggleCalendarEvent(ev.key)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
                       active
                         ? isLightTheme
                           ? 'bg-rose-100 text-rose-900 border-rose-300'
                           : 'bg-rose-500/20 text-rose-200 border-rose-500/40'
                         : isLightTheme
-                        ? 'bg-white text-slate-600 border-slate-300'
+                        ? 'bg-white text-slate-500 border-slate-300'
                         : 'bg-slate-900/70 text-slate-400 border-slate-700'
                     }`}
                   >
@@ -707,8 +705,8 @@ loadChart();
                       {ev.dday}
                     </span>
                     <span>{ev.label}</span>
-                    <span className="opacity-75">({active ? ev.buf : '해제'})</span>
-                  </button>
+                    <span className="opacity-80">({active ? ev.buf : '대기'})</span>
+                  </div>
                 );
               })}
             </div>
@@ -926,10 +924,10 @@ loadChart();
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className={`text-sm font-extrabold ${theme.strongText}`}>
-                국내외 주요 정책 시그널 반영 (ON/OFF 시뮬레이션)
+                국내외 주요 정책 시그널 반영 (자동 적용)
               </h2>
               <p className={`text-xs ${theme.mutedText}`}>
-                정책 활성화 여부에 따라 권장 현금 비중과 주도 섹터 TOP 6 순위가 실시간으로 재계산됩니다.
+                현재 반영된 정책 시그널 기준으로 권장 현금 비중과 주도 섹터 TOP 6 순위가 자동 계산됩니다.
               </p>
             </div>
             <span className="text-xs font-bold text-cyan-500">
@@ -941,11 +939,9 @@ loadChart();
             {POLICY_DEFINITIONS.map((p) => {
               const isOn = !!activePolicies[p.id];
               return (
-                <button
+                <div
                   key={p.id}
-                  type="button"
-                  onClick={() => togglePolicy(p.id)}
-                  className={`text-left p-3 rounded-xl border transition flex items-start justify-between gap-2 ${
+                  className={`text-left p-3 rounded-xl border flex items-start justify-between gap-2 ${
                     isOn
                       ? isLightTheme
                         ? 'bg-cyan-50 border-cyan-300 text-slate-900'
@@ -973,9 +969,9 @@ loadChart();
                         : 'bg-slate-800 text-slate-400'
                     }`}
                   >
-                    {isOn ? 'ON' : 'OFF'}
+                    {isOn ? '자동 반영' : '미적용'}
                   </span>
-                </button>
+                </div>
               );
             })}
           </div>
