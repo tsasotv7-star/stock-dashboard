@@ -1091,10 +1091,56 @@ loadChart();
                 })}
               </div>
             
-          <div id="aux-investor-indicators" className="mt-4 pt-4 border-t border-slate-700/50 space-y-2.5">
+                    <div id="aux-investor-indicators" className="mt-4 pt-4 border-t border-slate-700/50 space-y-2.5">
+            {(() => {
+              const pickPct = (key) => {
+                const items = Array.isArray(macroCards) ? macroCards : [];
+                const found = items.find((c) => c?.key === key || c?.id === key || String(c?.title || "").includes(key));
+                const raw = found?.changePct ?? found?.pct ?? found?.valuePct;
+                return typeof raw === "number" && Number.isFinite(raw) ? raw : null;
+              };
+              const nq = pickPct("나스닥100") ?? activeMetrics?.nasdaq ?? activeMetrics?.nq ?? null;
+              const sp = pickPct("S&P 500") ?? activeMetrics?.sp500 ?? activeMetrics?.es ?? null;
+              const sox = pickPct("필라델피아 반도체") ?? activeMetrics?.sox ?? null;
+              const fx = pickPct("원/달러") ?? activeMetrics?.usdkrw ?? null;
 
-            <div className="flex flex-wrap items-center justify-between gap-2">
-            </div>
+              const weighted =
+                (typeof nq === "number" ? nq * 0.35 : 0) +
+                (typeof sp === "number" ? sp * 0.25 : 0) +
+                (typeof sox === "number" ? sox * 0.25 : 0) +
+                (typeof fx === "number" ? -fx * 0.15 : 0);
+
+              const hasAny = [nq, sp, sox, fx].some((v) => typeof v === "number");
+              const estPct = hasAny ? Number(weighted.toFixed(2)) : null;
+              const sign = typeof estPct === "number" && estPct >= 0 ? "+" : "";
+
+              return (
+                <div className={`rounded-xl border p-3.5 space-y-2 ${theme.subCardBg}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className={`text-xs font-extrabold ${theme.strongText}`}>코스피200 야간선물 추정치</span>
+                      <span className={`text-sm font-black ${typeof estPct === "number" ? (estPct >= 0 ? "text-emerald-400" : "text-rose-400") : "text-cyan-400"}`}>
+                        {typeof estPct === "number" ? `${sign}${estPct.toFixed(2)}% (참고용)` : "지표 대기 중"}
+                      </span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                      매크로 가중 추정
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 text-[11px] opacity-85">
+                    <span>차트 확인:</span>
+                    <a
+                      href="https://kr.tradingview.com/chart/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline underline-offset-2 hover:opacity-100"
+                    >
+                      트레이딩뷰 ↗
+                    </a>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </section>
         </main>
