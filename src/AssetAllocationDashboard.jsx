@@ -1103,7 +1103,7 @@ loadChart();
                 })}
               </div>
             
-                                                                      <div id="aux-investor-indicators" className="mt-2 pt-2 border-t border-slate-700/50 mb-0">
+                                                                      <div id="aux-investor-indicators" className="mt-1.5 pt-1.5 border-t border-slate-700/50 mb-0">
             {(() => {
               const cards = Array.isArray(indicatorCards) ? indicatorCards : [];
 
@@ -1187,7 +1187,7 @@ loadChart();
         )}
 
         {activeTab === 'sector' && (
-          <section className="space-y-5">
+          <section className="space-y-2">
             <div className={`rounded-2xl border p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 ${theme.cardBg}`}>
               <div>
                 <h2 className={`text-base font-extrabold ${theme.strongText}`}>
@@ -1468,7 +1468,7 @@ loadChart();
           </section>
         )}
 
-<footer className={`max-w-7xl mx-auto px-4 sm:px-6 pb-8 pt-2 text-xs ${theme.mutedText}`}>
+<footer className={`max-w-7xl mx-auto px-4 sm:px-6 pb-8 pt-0.5 text-xs ${theme.mutedText}`}>
         <div className={`rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-2 ${theme.subCardBg}`}>
           
           <div className="flex items-center gap-3">
