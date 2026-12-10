@@ -1091,18 +1091,23 @@ loadChart();
                 })}
               </div>
             
-                    <div id="aux-investor-indicators" className="mt-4 pt-4 border-t border-slate-700/50 space-y-2.5">
+                              <div id="aux-investor-indicators" className="mt-4 pt-4 border-t border-slate-700/50 space-y-2.5">
             {(() => {
-              const pickPct = (key) => {
-                const items = Array.isArray(macroCards) ? macroCards : [];
-                const found = items.find((c) => c?.key === key || c?.id === key || String(c?.title || "").includes(key));
-                const raw = found?.changePct ?? found?.pct ?? found?.valuePct;
+              const safeCards = typeof macroCards !== "undefined" && Array.isArray(macroCards) ? macroCards : [];
+              const safeMetrics = typeof activeMetrics !== "undefined" && activeMetrics && typeof activeMetrics === "object" ? activeMetrics : {};
+
+              const pickPct = (key, fallbackVal) => {
+                const found = safeCards.find(
+                  (c) => c && (c.key === key || c.id === key || String(c.title || "").includes(key))
+                );
+                const raw = found?.changePct ?? found?.pct ?? found?.valuePct ?? fallbackVal;
                 return typeof raw === "number" && Number.isFinite(raw) ? raw : null;
               };
-              const nq = pickPct("나스닥100") ?? activeMetrics?.nasdaq ?? activeMetrics?.nq ?? null;
-              const sp = pickPct("S&P 500") ?? activeMetrics?.sp500 ?? activeMetrics?.es ?? null;
-              const sox = pickPct("필라델피아 반도체") ?? activeMetrics?.sox ?? null;
-              const fx = pickPct("원/달러") ?? activeMetrics?.usdkrw ?? null;
+
+              const nq = pickPct("나스닥100", safeMetrics.nasdaq ?? safeMetrics.nq);
+              const sp = pickPct("S&P 500", safeMetrics.sp500 ?? safeMetrics.es);
+              const sox = pickPct("필라델피아 반도체", safeMetrics.sox);
+              const fx = pickPct("원/달러", safeMetrics.usdkrw);
 
               const weighted =
                 (typeof nq === "number" ? nq * 0.35 : 0) +
