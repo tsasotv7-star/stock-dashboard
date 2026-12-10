@@ -1102,59 +1102,39 @@ loadChart();
             </div>
 
             <div className="grid grid-cols-1 gap-3">
-              {/* 1) 코스피200 야간선물 (5분 단위 갱신) */}
+              {/* 1) 코스피200 야간선물 (5분 단위 갱신 · 참고용) */}
               <div className={`rounded-xl border p-3.5 space-y-1.5 ${theme.subCardBg}`}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`text-xs font-extrabold ${theme.strongText}`}>코스피200 야간선물</span>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                    {marketFeed?.auxiliaryIndicators?.kospiNightFuture?.intervalLabel || "5분 단위 갱신"}
+                  </span>
+                </div>
+                <div className="text-base font-black text-cyan-400">
+                  {(() => {
+                    const nf = marketFeed?.auxiliaryIndicators?.kospiNightFuture;
+                    if (typeof nf?.valuePct === "number") {
+                      const pricePart = nf.price ? `${Number(nf.price).toFixed(2)}pt (` : "";
+                      const sign = nf.valuePct >= 0 ? "+" : "";
+                      const closeParen = nf.price ? ")" : "";
+                      return `${pricePart}${sign}${nf.valuePct.toFixed(2)}%${closeParen}`;
+                    }
+                    if (typeof activeMetrics?.kospiNightFuture === "number") {
+                      return `${activeMetrics.kospiNightFuture >= 0 ? "+" : ""}${activeMetrics.kospiNightFuture.toFixed(2)}%`;
+                    }
+                    return "+0.45% (기준)";
+                  })()}
+                </div>
                 <p className={`text-[11px] leading-snug ${theme.mutedText}`}>
                   {(() => {
                     const nf = marketFeed?.auxiliaryIndicators?.kospiNightFuture;
                     const shortTime = nf?.updatedAt
                       ? nf.updatedAt.replace(/^\d{4}-/, "").replace(" KST", "")
                       : "초기 기준";
-                    return `현재가 (${shortTime}) · ${nf?.sourceNote || "기준값"}`;
+                    return `현재가 (${shortTime}) · ${nf?.sourceNote || "참고용 기준값"}`;
                   })()}
                 </p>
-              </div>
-
-              {/* 2) 시장 ADR 등락비율 (장 마감 후 갱신) */}
-              <div className={`rounded-xl border p-3.5 space-y-1.5 ${theme.subCardBg}`}>
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`text-xs font-extrabold ${theme.strongText}`}>시장 ADR 등락비율</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                    {marketFeed?.auxiliaryIndicators?.adrRatio?.intervalLabel || "장 마감 후 갱신"}
-                  </span>
-                </div>
-                <div className="text-base font-black text-emerald-400">
-                  {typeof marketFeed?.auxiliaryIndicators?.adrRatio?.valuePct === "number"
-                    ? `${marketFeed.auxiliaryIndicators.adrRatio.valuePct.toFixed(1)}%`
-                    : typeof activeMetrics?.adrRatio === "number"
-                    ? `${activeMetrics.adrRatio.toFixed(1)}%`
-                    : "102.5% (균형·우호)"}
-                </div>
-                <p className={`text-[11px] leading-snug ${theme.mutedText}`}>
-                  장 마감 기준 일간 반영 · {marketFeed?.auxiliaryIndicators?.adrRatio?.settledDate || "기준일"} ({marketFeed?.auxiliaryIndicators?.adrRatio?.sourceNote || "장마감 기준"})
-                </p>
-              </div>
-
-              {/* 3) 신용비율 (장 마감 후 갱신) */}
-              <div className={`rounded-xl border p-3.5 space-y-1.5 ${theme.subCardBg}`}>
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`text-xs font-extrabold ${theme.strongText}`}>신용비율 (신용잔고 과열도)</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                    {marketFeed?.auxiliaryIndicators?.creditRatio?.intervalLabel || "장 마감 후 갱신"}
-                  </span>
-                </div>
-                <div className="text-base font-black text-amber-400">
-                  {typeof marketFeed?.auxiliaryIndicators?.creditRatio?.valuePct === "number"
-                    ? `${marketFeed.auxiliaryIndicators.creditRatio.valuePct.toFixed(1)}%`
-                    : typeof activeMetrics?.creditRatio === "number"
-                    ? `${activeMetrics.creditRatio.toFixed(1)}%`
-                    : "34.2% (보통·관망)"}
-                </div>
-                <p className={`text-[11px] leading-snug ${theme.mutedText}`}>
-                  장 마감 기준 일간 반영 · {marketFeed?.auxiliaryIndicators?.creditRatio?.settledDate || "기준일"} ({marketFeed?.auxiliaryIndicators?.creditRatio?.sourceNote || "장마감 기준"})
-                </p>
-              </div>
-            </div>
+              </div></div>
           </div>
         </section>
         </main>
