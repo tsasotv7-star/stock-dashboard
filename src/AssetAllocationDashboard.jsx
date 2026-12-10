@@ -870,7 +870,7 @@ loadChart();
                       : theme.subCardBg
                   }`}
                 >
-                  <div className="space-y-0.5">
+                  <div className="space-y-0.5 max-h-[420px] overflow-y-auto pr-1">
                     <div className="flex items-center gap-1.5">
                       <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-500/15">
                         {p.region}

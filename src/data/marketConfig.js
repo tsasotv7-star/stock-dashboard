@@ -110,53 +110,61 @@ export const SCENARIOS = {
 
 export const POLICY_DEFINITIONS = [
   {
-    id: 'valueup',
-    region: '🇰🇷 국내',
-    label: '기업 밸류업 · 주주환원 강화',
-    impactDesc: '저PBR·자사주 소각·고배당 업종 수급 유입',
-    cashDelta: -1,
-    sectorBoosts: { finance: 18, auto: 14 },
+    "id": "us_rate_tightening",
+    "rank": 1,
+    "region": "🇺🇸 미국",
+    "label": "미국 금리 인상 및 긴축 가능성",
+    "impactDesc": "예상 영향 업종: 성장주·바이오·반도체",
+    "sectors": "성장주·바이오·반도체"
   },
   {
-    id: 'tax_abolish',
-    region: '🇰🇷 국내',
-    label: '금투세 폐지 · 증시 세제 완화',
-    impactDesc: '개인 거래 유동성 회복 및 성장 테마 순환매 탄력',
-    cashDelta: -2,
-    sectorBoosts: { foldable: 12, robot: 10, bio: 8 },
+    "id": "kr_ai_semi_2027",
+    "rank": 2,
+    "region": "🇰🇷 한국",
+    "label": "한국 2027년 AI·반도체 예산 집행",
+    "impactDesc": "예상 영향 업종: 반도체·로봇·AI",
+    "sectors": "반도체·로봇·AI"
   },
   {
-    id: 'k_chips',
-    region: '🇰🇷 국내',
-    label: '반도체 · 전력망 국가전략 지원',
-    impactDesc: 'HBM·메가클러스터 세액공제 및 송배전망 확충 수혜',
-    cashDelta: -1,
-    sectorBoosts: { semi: 18, power: 16 },
+    "id": "us_cn_summit_trade",
+    "rank": 3,
+    "region": "🌐 미·중",
+    "label": "미국·중국 정상회담 및 무역협상",
+    "impactDesc": "예상 영향 업종: 반도체·희토류·배터리",
+    "sectors": "반도체·희토류·배터리"
   },
   {
-    id: 'fed_cut',
-    region: '🇺🇸 미국',
-    label: '연준(Fed) 금리 인하 · 완화 기조',
-    impactDesc: '할인율 하락에 따른 바이오·전고체·로봇 밸류에이션 확장',
-    cashDelta: -3,
-    sectorBoosts: { bio: 16, solid_battery: 14, robot: 12 },
+    "id": "cn_domestic_stimulus",
+    "rank": 4,
+    "region": "🇨🇳 중국",
+    "label": "중국 내수 부양 및 경기부양책",
+    "impactDesc": "예상 영향 업종: 화장품·철강·화학",
+    "sectors": "화장품·철강·화학"
   },
   {
-    id: 'us_grid',
-    region: '🇺🇸 미국',
-    label: '북미 노후 전력망 교체 & ESS 지원',
-    impactDesc: '초고압 변압기·전선·ESS 수출 수주 모멘텀 가속',
-    cashDelta: 0,
-    sectorBoosts: { power: 18, battery_ess: 15 },
+    "id": "us_tariff_protection",
+    "rank": 5,
+    "region": "🇺🇸 미국",
+    "label": "미국 관세 및 자국 산업 보호",
+    "impactDesc": "예상 영향 업종: 자동차·배터리·반도체",
+    "sectors": "자동차·배터리·반도체"
   },
   {
-    id: 'defense_tariff',
-    region: '🌐 글로벌',
-    label: '국방비 증액 & 무역 관세 압력',
-    impactDesc: '수출 방산·조선 수주 확대 / 현금 방어 +3%p',
-    cashDelta: 3,
-    sectorBoosts: { defense: 22, semi: -5 },
+    "id": "eu_cbam_carbon",
+    "rank": 6,
+    "region": "🇪🇺 유럽",
+    "label": "유럽 CBAM 탄소국경세",
+    "impactDesc": "예상 영향 업종: 철강·알루미늄·친환경",
+    "sectors": "철강·알루미늄·친환경"
   },
+  {
+    "id": "kr_power_nuclear_smr",
+    "rank": 7,
+    "region": "🇰🇷 한국",
+    "label": "한국 전력·원전·SMR 투자",
+    "impactDesc": "예상 영향 업종: 전력기기·원전·전선",
+    "sectors": "전력기기·원전·전선"
+  }
 ];
 
 export const SECTOR_UNIVERSE = [
