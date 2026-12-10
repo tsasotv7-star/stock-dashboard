@@ -1096,12 +1096,12 @@ loadChart();
               <div className="flex items-center gap-2">
                 
 <span className={`text-[11px] ${theme.mutedText}`}>
-                  야간선물 5분 단위 갱신 · ADR/신용비율 장 마감 후 일간 갱신
+                  야간선물 5분 단위 갱신 (참고용)
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3">
               {/* 1) 코스피200 야간선물 (5분 단위 갱신) */}
               <div className={`rounded-xl border p-3.5 space-y-1.5 ${theme.subCardBg}`}>
                 <div className="flex items-center justify-between gap-2">
@@ -1109,39 +1109,6 @@ loadChart();
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
                     {marketFeed?.auxiliaryIndicators?.kospiNightFuture?.intervalLabel || "5분 단위 갱신"}
                   </span>
-                </div>
-                <div className="flex flex-wrap items-baseline gap-1.5">
-                  {(() => {
-                    const nf = marketFeed?.auxiliaryIndicators?.kospiNightFuture;
-                    const pct = typeof nf?.valuePct === "number"
-                      ? nf.valuePct
-                      : typeof activeMetrics?.kospiNightFuture === "number"
-                        ? activeMetrics.kospiNightFuture
-                        : null;
-                    const prc = typeof nf?.price === "number" ? nf.price : null;
-                    const chg = typeof nf?.change === "number" ? nf.change : null;
-                    const isUp = pct !== null ? pct >= 0 : (chg !== null ? chg >= 0 : true);
-                    const arrow = isUp ? "▲" : "▼";
-                    const colorClass = isUp ? "text-rose-400" : "text-sky-400";
-
-                    if (prc !== null || pct !== null) {
-                        return (
-                          <>
-                          {prc !== null && (
-                            <span className={`text-lg font-black tracking-tight ${colorClass}`}>
-                              {prc.toFixed(2)}
-                            </span>
-                          )}
-                          <span className={`text-xs font-extrabold ${colorClass}`}>
-                            {arrow}
-                            {chg !== null ? ` ${chg >= 0 ? "+" : ""}${chg.toFixed(2)}` : ""}
-                            {pct !== null ? ` (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)` : ""}
-                          </span>
-                          </>
-                        );
-                    }
-                    return <span className="text-base font-black text-cyan-400">+0.45% (기준)</span>;
-                  })()}
                 </div>
                 <p className={`text-[11px] leading-snug ${theme.mutedText}`}>
                   {(() => {
