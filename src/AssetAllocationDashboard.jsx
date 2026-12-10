@@ -172,6 +172,7 @@ export default function AssetAllocationDashboard() {
 
   const [activeTab, setActiveTab] = useState('macro');
   const [pageView, setPageView] = useState('dashboard');
+  const [infoSubTab, setInfoSubTab] = useState("schedule");
   const [themeKey, setThemeKey] = useState(initialPrefs.themeKey);
   const [showThemeMenu, setShowThemeMenu] = useState(false);
 
@@ -687,7 +688,57 @@ loadChart();
         <PolicyView theme={theme} onGoDashboard={() => setPageView("dashboard")} />
       ) : (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-                <section
+                <section className={`rounded-2xl border p-3.5 sm:p-4 space-y-3 ${theme.cardBg}`}>
+          <div className={`flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b ${isLightTheme ? 'border-slate-200 bg-slate-50/90 -mx-3.5 -mt-3.5 px-3.5 pt-3 rounded-t-2xl' : 'border-slate-800 bg-slate-900/50 -mx-3.5 -mt-3.5 px-3.5 pt-3 rounded-t-2xl'}`}>
+            <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="일정 및 정책 시그널 탭">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={infoSubTab === "schedule"}
+                onClick={() => setInfoSubTab("schedule")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
+                  infoSubTab === "schedule"
+                    ? isLightTheme
+                      ? 'bg-cyan-600 text-white shadow-xs'
+                      : 'bg-cyan-500 text-slate-950 shadow-xs'
+                    : isLightTheme
+                    ? 'text-slate-600 hover:bg-slate-200/70'
+                    : 'text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                주요 일정 · 국면 요약
+              </button>
+              <span className="text-slate-500/50 text-xs select-none">/</span>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={infoSubTab === "policy"}
+                onClick={() => setInfoSubTab("policy")}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
+                  infoSubTab === "policy"
+                    ? isLightTheme
+                      ? 'bg-cyan-600 text-white shadow-xs'
+                      : 'bg-cyan-500 text-slate-950 shadow-xs'
+                    : isLightTheme
+                    ? 'text-slate-600 hover:bg-slate-200/70'
+                    : 'text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                <span>국내외 주요 정책 시그널</span>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-black ${infoSubTab === "policy" ? 'bg-slate-950/20 text-white' : 'bg-cyan-500/15 text-cyan-400'}`}>
+                  {allocationResult.activePolicyCount}개 반영
+                </span>
+              </button>
+            </div>
+            <span className={`text-[11px] ${theme.mutedText}`}>
+              {infoSubTab === "schedule"
+                ? "주요 거시 일정 비상 현금 버퍼 및 현재 시장 국면 요약"
+                : "현재 반영된 정책 시그널 기준 권장 현금·주도 섹터 자동 계산"}
+            </span>
+          </div>
+
+          {infoSubTab === "schedule" ? (
+            <section
           className={`rounded-2xl border p-4 sm:p-5 space-y-4 transition-colors ${
             advisorGuidance.tone === 'danger'
               ? isLightTheme
@@ -781,151 +832,8 @@ loadChart();
             </div>
           </div>
         </section>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className={`lg:col-span-4 rounded-2xl border p-5 flex flex-col items-center justify-center ${theme.cardBg}`}>
-                <div className={`text-xs font-extrabold mb-2 ${theme.mutedText}`}>
-                  종합 시장 컨디션 인디케이터
-                </div>
-                <SentimentGauge score={allocationResult.sentimentScore} isLightTheme={isLightTheme} />
-              </div>
-
-              <div className={`lg:col-span-8 rounded-2xl border p-3.5 flex flex-col justify-between space-y-3 ${theme.cardBg}`}>
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className={`text-sm font-extrabold ${theme.strongText}`}>
-                      가용 투자원금(100%) 대비 권장 자산배분 비율
-                    </span>
-                    <span className={`text-xs font-semibold ${theme.mutedText}`}>
-<div className="flex items-center gap-2 text-xs">
-                  <span className={theme.mutedText}>평상시 기본 현금 기준:</span>
-                  <select
-                    value={baseCashBaseline}
-                    onChange={(e) => {
-                      setBaseCashBaseline(Number(e.target.value));
-                      setManualTick((n) => n + 1);
-                    }}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-bold outline-none cursor-pointer ${theme.subCardBg} ${theme.strongText}`}
-                  >
-                    {[5, 10, 20, 30, 40, 50].map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt === 20 ? "기본 20%" : `${opt}%`}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                    </span>
-                  </div>
-
-                  <div className="h-8 w-full rounded-xl overflow-hidden flex font-extrabold text-xs shadow-inner">
-                    <div
-                      style={{ width: `${adjustedAllocation.recommendedEquity}%` }}
-                      className="bg-gradient-to-r from-cyan-500 to-blue-600 text-white flex items-center justify-center transition-all duration-300"
-                    >
-                      주식 {adjustedAllocation.recommendedEquity}%
-                    </div>
-
-
-                    <div
-                      style={{ width: `${adjustedAllocation.recommendedCash}%` }}
-                      className="bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 flex items-center justify-center transition-all duration-300"
-                    >
-                      현금 {adjustedAllocation.recommendedCash}%
-                    </div>
-                  </div>
-                </div>
-
-                <div className={`rounded-xl border p-3 space-y-2.5 ${theme.subCardBg}`}>
-
-      {/* REBOUND_BASIS_BANNER_START */}
-      {typeof reboundBoostInfo !== "undefined" && (
-        <div className="w-full mt-1.5 rounded-lg border border-slate-700/70 bg-slate-900/60 px-3 py-2 text-[11px] flex flex-col gap-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-bold text-slate-100">낙폭과대 반등 반영</span>
-              <span
-                className={
-                  reboundBoostInfo.boostPct > 0
-                    ? "px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40"
-                    : "px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700/70 text-slate-300 border border-slate-600/60"
-                }
-              >
-                {reboundBoostInfo.boostPct > 0
-                  ? `주식 +${reboundBoostInfo.boostPct}%p 자동 가산`
-                  : reboundBoostInfo.isOversold
-                    ? "낙폭과대 구간 · 가산 +0%p (신호 대기)"
-                    : "가산 +0%p (일반 구간)"}
-              </span>
-            </div>
-            <span className="text-[11px] text-slate-400">
-              {typeof adjustedAllocation?.reboundAddedPct === "number" && adjustedAllocation.reboundAddedPct > 0
-                ? `주식 +${adjustedAllocation.reboundAddedPct}%p (현금 -${adjustedAllocation.reboundAddedPct}%p)`
-                : "기준 배분 유지 중"}
-            </span>
-          </div>
-          <div className="text-[11px] text-slate-300 leading-relaxed">
-            {reboundBoostInfo.summaryText}
-          </div>
-        </div>
-      )}
-      {/* REBOUND_BASIS_BANNER_END */}
-
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label className={`text-xs font-extrabold ${theme.strongText}`}>
-                      내 계좌의 현재 현금 비중 조절 (자동 저장):
-                    </label>
-                    <div className="flex items-center gap-3 text-xs font-extrabold">
-                      <span className="text-amber-500">내 현금 {myCashPct}%</span>
-                      <span>:</span>
-                      <span className="text-cyan-500">내 주식 {100 - myCashPct}%</span>
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-extrabold">
-                      <span className="text-amber-500"><span className="inline-flex items-center gap-1.5 align-middle"><svg className="w-4 h-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg><span>현금비중 증가</span></span></span>
-                      <span className="text-cyan-500"><span className="inline-flex items-center gap-1.5 align-middle"><span>주식비중 증가</span><svg className="w-4 h-4 shrink-0 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg></span></span>
-                    </div>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      step={1}
-                      value={100 - myCashPct}
-                      onChange={(e) => {
-                        const nextEquity = Math.max(0, Math.min(100, Number(e.target.value)));
-                        setMyCashPct(100 - nextEquity);
-                        setManualTick((n) => n + 1);
-                      }}
-                      className="w-full h-[9px] rounded-full accent-amber-500 cursor-pointer"
-                    />
-                  </div>
-
-                  <div
-                    className={`rounded-xl p-3 border text-xs space-y-1 ${
-                      rebalancingGuide.status === 'raise_cash'
-                        ? isLightTheme
-                          ? 'bg-rose-50 border-rose-200 text-rose-900'
-                          : 'bg-rose-950/40 border-rose-800/60 text-rose-200'
-                        : rebalancingGuide.status === 'deploy_cash'
-                        ? isLightTheme
-                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                          : 'bg-emerald-950/40 border-emerald-800/60 text-emerald-200'
-                        : isLightTheme
-                        ? 'bg-white border-slate-200 text-slate-800'
-                        : 'bg-slate-900/90 border-slate-700 text-slate-200'
-                    }`}
-                  >
-                    <div className="font-extrabold flex items-center gap-1.5">
-                      <IconCheckCircle className="w-4 h-4 shrink-0" />
-                      <span>{rebalancingGuide.title}</span>
-                    </div>
-                    <p className="opacity-90 leading-relaxed">{rebalancingGuide.detail}</p>
-                  </div>
-                </div>
-              </div>
-        </div>
-
-                    <section className={`rounded-2xl border p-4 sm:p-5 space-y-3 ${theme.cardBg}`}>
+          ) : (
+            <section className={`rounded-2xl border p-4 sm:p-5 space-y-3 ${theme.cardBg}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className={`text-sm font-extrabold ${theme.strongText}`}>
@@ -980,6 +888,8 @@ loadChart();
               );
             })}
           </div>
+        </section>
+          )}
         </section>
 
             <section className="space-y-3">
