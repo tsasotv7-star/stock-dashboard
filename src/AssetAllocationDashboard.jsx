@@ -1104,12 +1104,6 @@ loadChart();
             <div className="grid grid-cols-1 gap-3">
               {/* 1) 코스피200 야간선물 (5분 단위 갱신) */}
               <div className={`rounded-xl border p-3.5 space-y-1.5 ${theme.subCardBg}`}>
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`text-xs font-extrabold ${theme.strongText}`}>코스피200 야간선물</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                    {marketFeed?.auxiliaryIndicators?.kospiNightFuture?.intervalLabel || "5분 단위 갱신"}
-                  </span>
-                </div>
                 <p className={`text-[11px] leading-snug ${theme.mutedText}`}>
                   {(() => {
                     const nf = marketFeed?.auxiliaryIndicators?.kospiNightFuture;
