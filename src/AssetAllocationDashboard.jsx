@@ -1142,7 +1142,7 @@ loadChart();
                     ? "text-emerald-300 drop-shadow-[0_0_6px_rgba(52,211,153,0.3)]"
                     : estPct < 0
                       ? "text-rose-400 drop-shadow-[0_0_6px_rgba(251,113,133,0.3)]"
-                      : "text-amber-300";
+                      : "text-white";
 
               return (
                 <div className={`rounded-xl border border-sky-500/25 px-3.5 py-2.5 space-y-1.5 ${theme.subCardBg}`}>
