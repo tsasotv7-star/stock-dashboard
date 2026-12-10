@@ -1091,23 +1091,46 @@ loadChart();
                 })}
               </div>
             
-                              <div id="aux-investor-indicators" className="mt-4 pt-4 border-t border-slate-700/50 space-y-2.5">
+                                        <div id="aux-investor-indicators" className="mt-4 pt-4 border-t border-slate-700/50 space-y-2.5">
             {(() => {
-              const safeCards = typeof macroCards !== "undefined" && Array.isArray(macroCards) ? macroCards : [];
-              const safeMetrics = typeof activeMetrics !== "undefined" && activeMetrics && typeof activeMetrics === "object" ? activeMetrics : {};
+              const cards = Array.isArray(indicatorCards) ? indicatorCards : [];
 
-              const pickPct = (key, fallbackVal) => {
-                const found = safeCards.find(
-                  (c) => c && (c.key === key || c.id === key || String(c.title || "").includes(key))
-                );
-                const raw = found?.changePct ?? found?.pct ?? found?.valuePct ?? fallbackVal;
-                return typeof raw === "number" && Number.isFinite(raw) ? raw : null;
+              const toNum = (val) => {
+                if (typeof val === "number" && Number.isFinite(val)) return val;
+                if (typeof val === "string") {
+                  const cleaned = val.replace(/[%pt원$,s+]/g, "");
+                  const parsed = parseFloat(cleaned);
+                  return Number.isFinite(parsed) ? parsed : null;
+                }
+                return null;
               };
 
-              const nq = pickPct("나스닥100", safeMetrics.nasdaq ?? safeMetrics.nq);
-              const sp = pickPct("S&P 500", safeMetrics.sp500 ?? safeMetrics.es);
-              const sox = pickPct("필라델피아 반도체", safeMetrics.sox);
-              const fx = pickPct("원/달러", safeMetrics.usdkrw);
+              const pickPct = (keywords) => {
+                const list = Array.isArray(keywords) ? keywords : [keywords];
+                const found = cards.find((c) => {
+                  if (!c || typeof c !== "object") return false;
+                  const hay = [c.key, c.id, c.code, c.symbol, c.title, c.name, c.label]
+                    .filter(Boolean)
+                    .join(" ")
+                    .toLowerCase();
+                  return list.some((k) => hay.includes(String(k).toLowerCase()));
+                });
+                if (!found) return null;
+                return (
+                  toNum(found.changePct) ??
+                  toNum(found.pct) ??
+                  toNum(found.diffPct) ??
+                  toNum(found.changePercent) ??
+                  toNum(found.deltaPct) ??
+                  toNum(found.valuePct) ??
+                  null
+                );
+              };
+
+              const nq = pickPct(["나스닥100", "nasdaq", "nq"]);
+              const sp = pickPct(["s&p 500", "sp500", "s&p", "es"]);
+              const sox = pickPct(["필라델피아 반도체", "반도체", "sox"]);
+              const fx = pickPct(["원/달러", "달러/원", "usdkrw", "fx", "환율"]);
 
               const weighted =
                 (typeof nq === "number" ? nq * 0.35 : 0) +
