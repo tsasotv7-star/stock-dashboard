@@ -804,6 +804,65 @@ loadChart();
               </div>
         </div>
 
+                    <section className={`rounded-2xl border p-4 sm:p-5 space-y-3 ${theme.cardBg}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className={`text-sm font-extrabold ${theme.strongText}`}>
+                국내외 주요 정책 시그널 반영 (ON/OFF 시뮬레이션)
+              </h2>
+              <p className={`text-xs ${theme.mutedText}`}>
+                정책 활성화 여부에 따라 권장 현금 비중과 주도 섹터 TOP 6 순위가 실시간으로 재계산됩니다.
+              </p>
+            </div>
+            <span className="text-xs font-bold text-cyan-500">
+              현재 {allocationResult.activePolicyCount}개 정책 반영 중
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {POLICY_DEFINITIONS.map((p) => {
+              const isOn = !!activePolicies[p.id];
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => togglePolicy(p.id)}
+                  className={`text-left p-3 rounded-xl border transition flex items-start justify-between gap-2 ${
+                    isOn
+                      ? isLightTheme
+                        ? 'bg-cyan-50 border-cyan-300 text-slate-900'
+                        : 'bg-cyan-950/40 border-cyan-500/50 text-white'
+                      : theme.subCardBg
+                  }`}
+                >
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-500/15">
+                        {p.region}
+                      </span>
+                      <span className={`text-xs font-extrabold ${isOn ? '' : theme.mutedText}`}>
+                        {p.label}
+                      </span>
+                    </div>
+                    <p className={`text-[11px] ${theme.mutedText}`}>{p.impactDesc}</p>
+                  </div>
+                  <span
+                    className={`shrink-0 text-[10px] font-black px-2 py-0.5 rounded-full ${
+                      isOn
+                        ? 'bg-cyan-500 text-white'
+                        : isLightTheme
+                        ? 'bg-slate-200 text-slate-600'
+                        : 'bg-slate-800 text-slate-400'
+                    }`}
+                  >
+                    {isOn ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
             <section className="space-y-3">
       {/* METRIC_AGGREGATION_NOTICE_START */}
       <div className="text-[11px] text-slate-400">
