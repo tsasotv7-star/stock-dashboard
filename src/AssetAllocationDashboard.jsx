@@ -543,7 +543,7 @@ loadChart();
                     100% 비율 전용 · 자동저장 ON
                   </span>
                 </div>
-                <p className={`text-sm ${theme.mutedText}`}>
+                <p className={`${theme.mutedText} text-xs`}>
                   글로벌 지표 · 이격도 · 매크로 · 국내외 정책 기반 동적 현금 & 섹터 배분
                 </p>
               </div>
@@ -669,8 +669,8 @@ loadChart();
                 <SentimentGauge score={allocationResult.sentimentScore} isLightTheme={isLightTheme} />
               </div>
 
-              <div className={`lg:col-span-8 rounded-2xl border p-5 flex flex-col justify-between space-y-5 ${theme.cardBg}`}>
-                <div className="space-y-2.5">
+              <div className={`lg:col-span-8 rounded-2xl border p-3.5 flex flex-col justify-between space-y-3 ${theme.cardBg}`}>
+                <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className={`text-sm font-extrabold ${theme.strongText}`}>
                       가용 투자원금(100%) 대비 권장 자산배분 비율
@@ -696,7 +696,7 @@ loadChart();
                     </span>
                   </div>
 
-                  <div className="h-12 w-full rounded-2xl overflow-hidden flex font-extrabold text-sm shadow-inner">
+                  <div className="h-8 w-full rounded-xl overflow-hidden flex font-extrabold text-xs shadow-inner">
                     <div
                       style={{ width: `${adjustedAllocation.recommendedEquity}%` }}
                       className="bg-gradient-to-r from-cyan-500 to-blue-600 text-white flex items-center justify-center transition-all duration-300"
@@ -714,11 +714,11 @@ loadChart();
                   </div>
                 </div>
 
-                <div className={`rounded-xl border p-4 space-y-3 ${theme.subCardBg}`}>
+                <div className={`rounded-xl border p-3 space-y-2.5 ${theme.subCardBg}`}>
 
       {/* REBOUND_BASIS_BANNER_START */}
       {typeof reboundBoostInfo !== "undefined" && (
-        <div className="w-full mt-3 rounded-xl border border-slate-700/70 bg-slate-900/60 px-3.5 py-2.5 text-xs flex flex-col gap-1.5">
+        <div className="w-full mt-1.5 rounded-lg border border-slate-700/70 bg-slate-900/60 px-3 py-2 text-[11px] flex flex-col gap-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-bold text-slate-100">낙폭과대 반등 반영</span>
