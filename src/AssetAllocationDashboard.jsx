@@ -1091,7 +1091,7 @@ loadChart();
                 })}
               </div>
             
-                                                            <div id="aux-investor-indicators" className="mt-2.5 pt-2.5 border-t border-slate-700/50 mb-1">
+                                                                      <div id="aux-investor-indicators" className="mt-2 pt-2 border-t border-slate-700/50 mb-0">
             {(() => {
               const cards = Array.isArray(indicatorCards) ? indicatorCards : [];
 
@@ -1139,21 +1139,21 @@ loadChart();
                 typeof estPct !== "number"
                   ? "text-amber-300"
                   : estPct > 0
-                    ? "text-emerald-300 drop-shadow-[0_0_8px_rgba(52,211,153,0.35)]"
+                    ? "text-emerald-300 drop-shadow-[0_0_6px_rgba(52,211,153,0.3)]"
                     : estPct < 0
-                      ? "text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.35)]"
+                      ? "text-rose-400 drop-shadow-[0_0_6px_rgba(251,113,133,0.3)]"
                       : "text-amber-300";
 
               return (
-                <div className={`rounded-xl border border-sky-500/25 px-4 py-3 space-y-1.5 ${theme.subCardBg}`}>
+                <div className={`rounded-xl border border-sky-500/25 px-3.5 py-2.5 space-y-1.5 ${theme.subCardBg}`}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div className="flex flex-wrap items-baseline gap-3">
+                    <div className="flex flex-wrap items-baseline gap-2.5">
                       <span className={`text-sm font-extrabold tracking-tight ${theme.strongText}`}>코스피200 야간선물 추정치</span>
-                      <span className={`text-xl sm:text-2xl font-black tracking-tight tabular-nums ${valueColorClass}`}>
+                      <span className={`text-base sm:text-lg font-extrabold tracking-tight tabular-nums ${valueColorClass}`}>
                         {typeof estPct === "number" ? `${sign}${estPct.toFixed(2)}% (참고용)` : "지표 대기 중"}
                       </span>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35">
+                    <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35">
                       매크로 가중 추정
                     </span>
                   </div>
