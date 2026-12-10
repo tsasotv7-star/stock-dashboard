@@ -655,6 +655,34 @@ loadChart();
 
       
         
+        
+      {pageView === "dashboard" && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-3">
+          <section className={`rounded-2xl border p-3.5 sm:p-4 ${theme.cardBg}`}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className={`rounded-xl border p-3.5 space-y-1 ${theme.cardBg}`}>
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-cyan-600 dark:text-cyan-400">
+                <IconShield className="w-4 h-4" />
+                <span>기존 주식 보유자 전략 (Holder Guide)</span>
+              </div>
+              <p className={`text-xs leading-relaxed ${isLightTheme ? 'text-slate-700' : 'text-slate-300'}`}>
+                {advisorGuidance.holderMsg}
+              </p>
+            </div>
+            <div className={`rounded-xl border p-3.5 space-y-1 ${theme.cardBg}`}>
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-600 dark:text-amber-400">
+                <IconAlert className="w-4 h-4" />
+                <span>현금 대기자 · 흔들리는 투자자 전략 (Sentiment Guide)</span>
+              </div>
+              <p className={`text-xs leading-relaxed ${isLightTheme ? 'text-slate-700' : 'text-slate-300'}`}>
+                {advisorGuidance.waiterMsg}
+              </p>
+            </div>
+          </div>
+          </section>
+        </div>
+      )}
+
         {pageView === "guide" ? (
         <GuideView theme={theme} onGoDashboard={() => setPageView("dashboard")} />
       ) : pageView === "policy" ? (
@@ -752,27 +780,6 @@ loadChart();
                   #{r}
                 </span>
               ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className={`rounded-xl border p-3.5 space-y-1 ${theme.cardBg}`}>
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-cyan-600 dark:text-cyan-400">
-                <IconShield className="w-4 h-4" />
-                <span>기존 주식 보유자 전략 (Holder Guide)</span>
-              </div>
-              <p className={`text-xs leading-relaxed ${isLightTheme ? 'text-slate-700' : 'text-slate-300'}`}>
-                {advisorGuidance.holderMsg}
-              </p>
-            </div>
-            <div className={`rounded-xl border p-3.5 space-y-1 ${theme.cardBg}`}>
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-600 dark:text-amber-400">
-                <IconAlert className="w-4 h-4" />
-                <span>현금 대기자 · 흔들리는 투자자 전략 (Sentiment Guide)</span>
-              </div>
-              <p className={`text-xs leading-relaxed ${isLightTheme ? 'text-slate-700' : 'text-slate-300'}`}>
-                {advisorGuidance.waiterMsg}
-              </p>
             </div>
           </div>
         </section>
