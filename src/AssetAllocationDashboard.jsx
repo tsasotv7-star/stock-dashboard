@@ -2,7 +2,7 @@
 import GuideView from './GuideView';
 import PolicyView from './PolicyView';
 import { UI_THEMES, SCENARIOS, POLICY_DEFINITIONS } from './data/marketConfig';
-import { computeAutoMacroCalendar } from './utils/macroCalendar';
+import { computeAutoMacroCalendar, checkScheduleUpdateNeeded } from './utils/macroCalendar';
 import {
   calculateAllocation,
   buildAdvisorGuidance,
@@ -186,6 +186,7 @@ export default function AssetAllocationDashboard() {
 
   const [calendarEvents, setCalendarEvents] = useState(initialPrefs.calendarEvents);
   const autoMacroCalendar = useMemo(() => computeAutoMacroCalendar(new Date(), 3), []);
+  const scheduleUpdateStatus = useMemo(() => checkScheduleUpdateNeeded(new Date(), 60), []);
   useEffect(() => {
     setCalendarEvents((prev) => {
       const next = autoMacroCalendar.autoEvents;

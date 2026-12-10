@@ -183,3 +183,21 @@ export function computeAutoMacroCalendar(now = new Date(), windowDays = 3) {
     };
   }
 }
+
+export function checkScheduleUpdateNeeded(now = new Date(), warnDaysBeforeEnd = 60) {
+  try {
+    const kst = getKstDateParts(now);
+    const todayUtc = kst.midnightUtc;
+    const allDates = [...FOMC_DECISION_DATES_KST, ...CPI_RELEASE_DATES_KST]
+      .map((iso) => parseIsoDayUtc(iso))
+      .filter((t) => t !== null);
+
+    if (allDates.length === 0) return { needsUpdate: true, daysUntilEnd: 0 };
+    const latestEndUtc = Math.max(...allDates);
+    const daysUntilEnd = Math.round((latestEndUtc - todayUtc) / DAY_MS);
+    const needsUpdate = daysUntilEnd <= warnDaysBeforeEnd;
+    return { needsUpdate, daysUntilEnd };
+  } catch {
+    return { needsUpdate: false, daysUntilEnd: 999 };
+  }
+}
