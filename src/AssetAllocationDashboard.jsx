@@ -1091,46 +1091,40 @@ loadChart();
                 })}
               </div>
             
-                                        <div id="aux-investor-indicators" className="mt-4 pt-4 border-t border-slate-700/50 space-y-2.5">
+                                                  <div id="aux-investor-indicators" className="mt-4 pt-4 border-t border-slate-700/50 space-y-2.5">
             {(() => {
               const cards = Array.isArray(indicatorCards) ? indicatorCards : [];
 
-              const toNum = (val) => {
-                if (typeof val === "number" && Number.isFinite(val)) return val;
-                if (typeof val === "string") {
-                  const cleaned = val.replace(/[%pt원$,s+]/g, "");
-                  const parsed = parseFloat(cleaned);
-                  return Number.isFinite(parsed) ? parsed : null;
-                }
+              const parsePctFromText = (txt) => {
+                if (typeof txt !== "string") return null;
+                const m = txt.match(/(([+-]?d+(?:.d+)?)%)/);
+                if (!m) return null;
+                const n = parseFloat(m[1]);
+                return Number.isFinite(n) ? n : null;
+              };
+
+              const pickPct = (keys) => {
+                const list = Array.isArray(keys) ? keys : [keys];
+                const found = cards.find((c) => {
+                  if (!c || typeof c !== "object") return false;
+                  const k = String(c.key || "").toLowerCase();
+                  const t = String(c.title || "").toLowerCase();
+                  return list.some((item) => {
+                    const low = String(item).toLowerCase();
+                    return k.includes(low) || t.includes(low);
+                  });
+                });
+                if (!found) return null;
+                const fromText = parsePctFromText(found.valueText);
+                if (typeof fromText === "number") return fromText;
+                if (typeof found.value === "number" && Number.isFinite(found.value)) return found.value;
                 return null;
               };
 
-              const pickPct = (keywords) => {
-                const list = Array.isArray(keywords) ? keywords : [keywords];
-                const found = cards.find((c) => {
-                  if (!c || typeof c !== "object") return false;
-                  const hay = [c.key, c.id, c.code, c.symbol, c.title, c.name, c.label]
-                    .filter(Boolean)
-                    .join(" ")
-                    .toLowerCase();
-                  return list.some((k) => hay.includes(String(k).toLowerCase()));
-                });
-                if (!found) return null;
-                return (
-                  toNum(found.changePct) ??
-                  toNum(found.pct) ??
-                  toNum(found.diffPct) ??
-                  toNum(found.changePercent) ??
-                  toNum(found.deltaPct) ??
-                  toNum(found.valuePct) ??
-                  null
-                );
-              };
-
-              const nq = pickPct(["나스닥100", "nasdaq", "nq"]);
-              const sp = pickPct(["s&p 500", "sp500", "s&p", "es"]);
-              const sox = pickPct(["필라델피아 반도체", "반도체", "sox"]);
-              const fx = pickPct(["원/달러", "달러/원", "usdkrw", "fx", "환율"]);
+              const nq = pickPct(["nasdaqfutures", "nasdaq", "나스닥100"]);
+              const sp = pickPct(["sp500futures", "sp500", "s&p 500"]);
+              const sox = pickPct(["soxindex", "sox", "필라델피아 반도체", "반도체"]);
+              const fx = pickPct(["usdkrw", "fx", "원/달러", "환율"]);
 
               const weighted =
                 (typeof nq === "number" ? nq * 0.35 : 0) +
