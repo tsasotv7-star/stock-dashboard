@@ -1093,54 +1093,7 @@ loadChart();
             
           <div id="aux-investor-indicators" className="mt-4 pt-4 border-t border-slate-700/50 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                
-<span className={`text-[11px] ${theme.mutedText}`}>
-                  야간선물 5분 단위 갱신 (참고용)
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3">
-              {/* 1) 코스피200 야간선물 (5분 단위 갱신 · 참고용) */}
-              <div className={`rounded-xl border p-3.5 space-y-2 ${theme.subCardBg}`}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className={`text-xs font-extrabold ${theme.strongText}`}>코스피200 야간선물</span>
-                    <span className="text-sm font-black text-cyan-400">
-                      {(() => {
-                        const nf = marketFeed?.auxiliaryIndicators?.kospiNightFuture;
-                        if (typeof nf?.valuePct === "number") {
-                          const pricePart = nf.price ? `${Number(nf.price).toFixed(2)}pt (` : "";
-                          const sign = nf.valuePct >= 0 ? "+" : "";
-                          const closeParen = nf.price ? ")" : "";
-                          return `${pricePart}${sign}${nf.valuePct.toFixed(2)}%${closeParen}`;
-                        }
-                        if (typeof activeMetrics?.kospiNightFuture === "number") {
-                          return `${activeMetrics.kospiNightFuture >= 0 ? "+" : ""}${activeMetrics.kospiNightFuture.toFixed(2)}%`;
-                        }
-                        return "+0.45% (기준)";
-                      })()}
-                    </span>
-                  </div>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                    {marketFeed?.auxiliaryIndicators?.kospiNightFuture?.intervalLabel || "5분 단위 갱신"}
-                  </span>
-                </div>
-                <div data-night-external-links="true" className="flex flex-wrap items-center gap-3 text-[11px] opacity-85">
-                  <span>차트 확인:</span>
-                  <a
-                    href="https://kr.tradingview.com/chart/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline underline-offset-2 hover:opacity-100"
-                  >
-                    트레이딩뷰 ↗
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
+              
         </section>
         </main>
         )}
