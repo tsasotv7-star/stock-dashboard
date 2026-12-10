@@ -27,15 +27,42 @@ export default async function handler(req, res) {
     const lows = q.low || [];
     const closes = q.close || [];
 
+    const metaPrice =
+      typeof result?.meta?.regularMarketPrice === "number" && Number.isFinite(result.meta.regularMarketPrice) && result.meta.regularMarketPrice > 0
+        ? result.meta.regularMarketPrice
+        : null;
+    const metaPrevClose =
+      typeof result?.meta?.chartPreviousClose === "number" && Number.isFinite(result.meta.chartPreviousClose) && result.meta.chartPreviousClose > 0
+        ? result.meta.chartPreviousClose
+        : null;
+
     const rows = [];
     for (let i = 0; i < timestamps.length; i++) {
-      const c = closes[i];
-      if (typeof c !== "number" || !Number.isFinite(c) || c <= 0) continue;
-      const oRaw = typeof opens[i] === "number" && Number.isFinite(opens[i]) && opens[i] > 0 ? opens[i] : c;
-      const o = Math.abs(oRaw - c) / c > 0.5 ? c : oRaw;
-      const hRaw = typeof highs[i] === "number" && Number.isFinite(highs[i]) && highs[i] > 0 ? highs[i] : Math.max(o, c);
+      const isLast = i === timestamps.length - 1;
+      const rawClose = closes[i];
+      const c =
+        typeof rawClose === "number" && Number.isFinite(rawClose) && rawClose > 0
+          ? rawClose
+          : isLast && metaPrice !== null
+            ? metaPrice
+            : null;
+      if (c === null) continue;
+
+      const fallbackOpen = rows.length > 0 ? rows[rows.length - 1].close : (metaPrevClose ?? c);
+      const oRaw =
+        typeof opens[i] === "number" && Number.isFinite(opens[i]) && opens[i] > 0
+          ? opens[i]
+          : fallbackOpen;
+      const o = Math.abs(oRaw - c) / c > 0.5 ? fallbackOpen : oRaw;
+      const hRaw =
+        typeof highs[i] === "number" && Number.isFinite(highs[i]) && highs[i] > 0
+          ? highs[i]
+          : Math.max(o, c);
       const h = hRaw > c * 1.6 ? Math.max(o, c) * 1.03 : Math.max(o, c, hRaw);
-      const lRaw = typeof lows[i] === "number" && Number.isFinite(lows[i]) && lows[i] > 0 ? lows[i] : Math.min(o, c);
+      const lRaw =
+        typeof lows[i] === "number" && Number.isFinite(lows[i]) && lows[i] > 0
+          ? lows[i]
+          : Math.min(o, c);
       const l = lRaw < c * 0.4 ? Math.min(o, c) * 0.97 : Math.min(o, c, lRaw);
 
       const dt = new Date(timestamps[i] * 1000);
