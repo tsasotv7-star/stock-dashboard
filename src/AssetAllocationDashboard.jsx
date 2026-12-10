@@ -134,7 +134,7 @@ export default function AssetAllocationDashboard() {
                     change: typeof nfJson.change === "number" ? Number(nfJson.change.toFixed(2)) : aux?.kospiNightFuture?.change ?? null,
                     valuePct: Number(nfJson.changePct.toFixed(2)),
                     updatedAt: typeof nfJson.updated === "string" ? nfJson.updated + " KST" : aux?.kospiNightFuture?.updatedAt,
-                    intervalLabel: "10분 단위 갱신",
+                    intervalLabel: "5분 단위 갱신",
                     sourceNote: "실시간 반영",
                   },
                 };
@@ -153,7 +153,7 @@ export default function AssetAllocationDashboard() {
       } catch (_) {}
     };
     fetchMarketFeed();
-    const timer = setInterval(fetchMarketFeed, 600000);
+    const timer = setInterval(fetchMarketFeed, 300000);
     return () => {
       alive = false;
       clearInterval(timer);
@@ -286,7 +286,7 @@ export default function AssetAllocationDashboard() {
   useEffect(() => {
     const hTimer = setInterval(() => {
       setHourlyTick((t) => t + 1);
-    }, 3600000);
+    }, 3300000);
     return () => clearInterval(hTimer);
   }, []);
 
@@ -1096,18 +1096,18 @@ loadChart();
               <div className="flex items-center gap-2">
                 
 <span className={`text-[11px] ${theme.mutedText}`}>
-                  야간선물 10분 단위 갱신 · ADR/신용비율 장 마감 후 일간 갱신
+                  야간선물 5분 단위 갱신 · ADR/신용비율 장 마감 후 일간 갱신
                 </span>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {/* 1) 코스피200 야간선물 (10분 단위 갱신) */}
+              {/* 1) 코스피200 야간선물 (5분 단위 갱신) */}
               <div className={`rounded-xl border p-3.5 space-y-1.5 ${theme.subCardBg}`}>
                 <div className="flex items-center justify-between gap-2">
                   <span className={`text-xs font-extrabold ${theme.strongText}`}>코스피200 야간선물</span>
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                    {marketFeed?.auxiliaryIndicators?.kospiNightFuture?.intervalLabel || "10분 단위 갱신"}
+                    {marketFeed?.auxiliaryIndicators?.kospiNightFuture?.intervalLabel || "5분 단위 갱신"}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-baseline gap-1.5">
