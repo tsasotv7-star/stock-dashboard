@@ -1092,8 +1092,10 @@ loadChart();
               </div>
             
           <div id="aux-investor-indicators" className="mt-4 pt-4 border-t border-slate-700/50 space-y-2.5">
+
             <div className="flex flex-wrap items-center justify-between gap-2">
-              
+            </div>
+          </div>
         </section>
         </main>
         )}
