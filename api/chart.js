@@ -30,10 +30,13 @@ export default async function handler(req, res) {
     const rows = [];
     for (let i = 0; i < timestamps.length; i++) {
       const c = closes[i];
-      if (typeof c !== "number" || !Number.isFinite(c)) continue;
-      const o = typeof opens[i] === "number" && Number.isFinite(opens[i]) ? opens[i] : c;
-      const h = typeof highs[i] === "number" && Number.isFinite(highs[i]) ? highs[i] : Math.max(o, c);
-      const l = typeof lows[i] === "number" && Number.isFinite(lows[i]) ? lows[i] : Math.min(o, c);
+      if (typeof c !== "number" || !Number.isFinite(c) || c <= 0) continue;
+      const oRaw = typeof opens[i] === "number" && Number.isFinite(opens[i]) && opens[i] > 0 ? opens[i] : c;
+      const o = Math.abs(oRaw - c) / c > 0.5 ? c : oRaw;
+      const hRaw = typeof highs[i] === "number" && Number.isFinite(highs[i]) && highs[i] > 0 ? highs[i] : Math.max(o, c);
+      const h = hRaw > c * 1.6 ? Math.max(o, c) * 1.03 : Math.max(o, c, hRaw);
+      const lRaw = typeof lows[i] === "number" && Number.isFinite(lows[i]) && lows[i] > 0 ? lows[i] : Math.min(o, c);
+      const l = lRaw < c * 0.4 ? Math.min(o, c) * 0.97 : Math.min(o, c, lRaw);
 
       const dt = new Date(timestamps[i] * 1000);
       const mm = String(dt.getMonth() + 1).padStart(2, "0");

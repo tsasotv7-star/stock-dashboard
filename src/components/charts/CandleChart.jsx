@@ -18,13 +18,32 @@ export default function CandleChart({
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
+  const closesSorted = data
+    .map((d) => d.close)
+    .filter((v) => typeof v === 'number' && Number.isFinite(v))
+    .sort((a, b) => a - b);
+  const medianClose = closesSorted.length > 0 ? closesSorted[Math.floor(closesSorted.length / 2)] : null;
+  const isReasonable = (v) => {
+    if (typeof v !== 'number' || !Number.isFinite(v)) return false;
+    if (typeof medianClose === 'number' && medianClose > 0) {
+      return v >= medianClose * 0.35 && v <= medianClose * 1.85;
+    }
+    return true;
+  };
+
   const allValues = [];
   data.forEach((d) => {
-    allValues.push(d.high, d.low);
-    if (typeof d.ma5 === 'number') allValues.push(d.ma5);
+    if (isReasonable(d.high)) allValues.push(d.high);
+    if (isReasonable(d.low)) allValues.push(d.low);
+    if (typeof d.ma5 === 'number' && isReasonable(d.ma5)) allValues.push(d.ma5);
   });
-  if (typeof dangerLine === 'number') allValues.push(dangerLine);
-  if (typeof safeLine === 'number') allValues.push(safeLine);
+  if (allValues.length === 0) {
+    data.forEach((d) => {
+      if (typeof d.close === 'number' && Number.isFinite(d.close)) allValues.push(d.close);
+    });
+  }
+  if (typeof dangerLine === 'number' && isReasonable(dangerLine)) allValues.push(dangerLine);
+  if (typeof safeLine === 'number' && isReasonable(safeLine)) allValues.push(safeLine);
 
   const rawMin = Math.min(...allValues);
   const rawMax = Math.max(...allValues);
