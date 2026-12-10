@@ -2,6 +2,7 @@
 import GuideView from './GuideView';
 import PolicyView from './PolicyView';
 import { UI_THEMES, SCENARIOS, POLICY_DEFINITIONS } from './data/marketConfig';
+import { computeAutoMacroCalendar } from './utils/macroCalendar';
 import {
   calculateAllocation,
   buildAdvisorGuidance,
@@ -184,6 +185,20 @@ export default function AssetAllocationDashboard() {
   );
 
   const [calendarEvents, setCalendarEvents] = useState(initialPrefs.calendarEvents);
+  const autoMacroCalendar = useMemo(() => computeAutoMacroCalendar(new Date(), 3), []);
+  useEffect(() => {
+    setCalendarEvents((prev) => {
+      const next = autoMacroCalendar.autoEvents;
+      if (
+        prev?.cpi === next.cpi &&
+        prev?.fomc === next.fomc &&
+        prev?.expiry === next.expiry
+      ) {
+        return prev;
+      }
+      return { ...prev, ...next };
+    });
+  }, [autoMacroCalendar]);
   const [activePolicies, setActivePolicies] = useState(initialPrefs.activePolicies);
   const [myCashPct, setMyCashPct] = useState(initialPrefs.myCashPct);
   const [baseCashBaseline, setBaseCashBaseline] = useState(initialPrefs.baseCashBaseline ?? 20);
@@ -759,11 +774,7 @@ loadChart();
                 <IconCalendar className="w-4 h-4 text-rose-500" />
                 주요 일정 전 비상 현금 추가:
               </span>
-              {[
-                { key: 'cpi', dday: 'D-1', label: '미국 CPI 발표', buf: '+3%p 자동반영' },
-                { key: 'fomc', dday: 'D-3', label: 'FOMC 금리결정', buf: '+3%p 자동반영' },
-                { key: 'expiry', dday: 'D-2', label: '선물·옵션 만기일', buf: '+2%p 자동반영' },
-              ].map((ev) => {
+              {autoMacroCalendar.eventItems.map((ev) => {
                 const active = !!calendarEvents[ev.key];
                 return (
                   <div
