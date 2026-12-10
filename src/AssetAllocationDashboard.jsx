@@ -1041,7 +1041,7 @@ loadChart();
       {/* METRIC_AGGREGATION_NOTICE_END */}
               <div className="flex items-center justify-between">
                 <h2 className={`text-sm font-extrabold ${theme.strongText}`}>
-                  10대 핵심 매크로 · 야간선물 · 수급 인디케이터 (클릭 시 캔들차트)
+                  10대 핵심 매크로 · 야간선물 · 수급 인디케이터
                 </h2>
                 <span className={`text-xs ${theme.mutedText}`}>실시간 신호등 모니터링</span>
               </div>
@@ -1078,8 +1078,20 @@ loadChart();
                         </span>
                       </div>
 
-                      <div className="text-base sm:text-lg font-black tracking-tight leading-tight whitespace-nowrap" style={{ color: card.color }}>
-                        {card.valueText}
+                      <div className="text-base sm:text-lg font-black tracking-tight leading-tight whitespace-nowrap">
+                        {(() => {
+                          const m = String(card.valueText || "").match(/\(([+-]?\d+(?:\.\d+)?)%\)/);
+                          const pct = m ? parseFloat(m[1]) : null;
+                          const colorClass =
+                            typeof pct === "number" && Number.isFinite(pct)
+                              ? pct > 0
+                                ? "text-rose-400"
+                                : pct < 0
+                                  ? "text-sky-400"
+                                  : "text-white"
+                              : "text-white";
+                          return <span className={colorClass}>{card.valueText}</span>;
+                        })()}
                       </div>
 
                       <div className="flex items-center justify-between pt-1.5 border-t border-slate-500/15 text-xs">
@@ -1138,10 +1150,8 @@ loadChart();
               const valueColorClass =
                 typeof estPct !== "number"
                   ? "text-amber-300"
-                  : estPct > 0
-                    ? "text-emerald-300 drop-shadow-[0_0_6px_rgba(52,211,153,0.3)]"
-                    : estPct < 0
-                      ? "text-rose-400 drop-shadow-[0_0_6px_rgba(251,113,133,0.3)]"
+                  : estPct > 0 ? "text-rose-400 drop-shadow-[0_0_6px_rgba(251,113,133,0.35)]"
+                    : estPct < 0 ? "text-sky-400 drop-shadow-[0_0_6px_rgba(56,189,248,0.35)]"
                       : "text-white";
 
               return (
