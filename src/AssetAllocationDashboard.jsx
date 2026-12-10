@@ -650,17 +650,10 @@ loadChart();
           </div>
           <div className="text-[11px] text-slate-400">
             권장 비중 계산 : {marketFeed.updatedAt ? new Date(marketFeed.updatedAt).toLocaleTimeString("ko-KR", { hour12: false }) + " KST 반영" : "초기 기준값 반영"} (1% 단위 · ±3%p 차이 시 점검)</div>
-        </div>
-      </div>
-
-      
         
-        
-      {pageView === "dashboard" && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-3">
-          <section className={`rounded-2xl border p-3.5 sm:p-4 ${theme.cardBg}`}>
+          <div className="w-full pt-2 mt-1 border-t border-slate-700/60">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className={`rounded-xl border p-3.5 space-y-1 ${theme.cardBg}`}>
+            <div className={`rounded-xl border p-3 space-y-1 ${theme.cardBg}`}>
               <div className="flex items-center gap-1.5 text-xs font-extrabold text-cyan-600 dark:text-cyan-400">
                 <IconShield className="w-4 h-4" />
                 <span>기존 주식 보유자 전략 (Holder Guide)</span>
@@ -669,7 +662,7 @@ loadChart();
                 {advisorGuidance.holderMsg}
               </p>
             </div>
-            <div className={`rounded-xl border p-3.5 space-y-1 ${theme.cardBg}`}>
+            <div className={`rounded-xl border p-3 space-y-1 ${theme.cardBg}`}>
               <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-600 dark:text-amber-400">
                 <IconAlert className="w-4 h-4" />
                 <span>현금 대기자 · 흔들리는 투자자 전략 (Sentiment Guide)</span>
@@ -679,6 +672,16 @@ loadChart();
               </p>
             </div>
           </div>
+          </div>
+        </div>
+      </div>
+
+      
+        
+        
+      {pageView === "dashboard" && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-3">
+          <section className={`rounded-2xl border p-3.5 sm:p-4 ${theme.cardBg}`}>
           </section>
         </div>
       )}
