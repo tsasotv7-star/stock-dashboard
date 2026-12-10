@@ -741,9 +741,7 @@ loadChart();
                 }`}
               >
                 <span>국내외 주요 정책</span>
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-black ${infoSubTab === "policy" ? 'bg-slate-950/20 text-white' : 'bg-cyan-500/15 text-cyan-400'}`}>
-                  참고용
-                </span>
+                
               </button>
             </div>
             <span className={`text-[11px] ${theme.mutedText}`}>
@@ -855,9 +853,7 @@ loadChart();
                 국내외 주요 정책 흐름을 참고용으로 확인합니다.
               </p>
             </div>
-            <span className="text-xs font-bold text-cyan-500">
-              참고용
-            </span>
+            
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -885,17 +881,7 @@ loadChart();
                     </div>
                     <p className={`text-[11px] ${theme.mutedText}`}>{p.impactDesc}</p>
                   </div>
-                  <span
-                    className={`shrink-0 text-[10px] font-black px-2 py-0.5 rounded-full ${
-                      isOn
-                        ? 'bg-cyan-500 text-white'
-                        : isLightTheme
-                        ? 'bg-slate-200 text-slate-600'
-                        : 'bg-slate-800 text-slate-400'
-                    }`}
-                  >
-                    {isOn ? '참고용' : '미적용'}
-                  </span>
+                  
                 </div>
               );
             })}
@@ -1108,9 +1094,7 @@ loadChart();
           <div id="aux-investor-indicators" className="mt-4 pt-4 border-t border-slate-700/50 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className={`text-xs font-extrabold ${theme.strongText}`}>
-                  투자자 보조 지표 (참고용)
-                </span>
+                
 <span className={`text-[11px] ${theme.mutedText}`}>
                   야간선물 10분 단위 갱신 · ADR/신용비율 장 마감 후 일간 갱신
                 </span>
@@ -1499,9 +1483,7 @@ loadChart();
 
 <footer className={`max-w-7xl mx-auto px-4 sm:px-6 pb-8 pt-2 text-xs ${theme.mutedText}`}>
         <div className={`rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-2 ${theme.subCardBg}`}>
-          <span>
-            ※ 본 대시보드는 매크로·수급·정책 흐름을 시각화한 <strong>참고용 자산배분 도구</strong>이며, 특정 종목의 매수·매도 권유가 아닙니다.
-          </span>
+          
           <div className="flex items-center gap-3">
             <button
               type="button"
