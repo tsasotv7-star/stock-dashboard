@@ -740,16 +740,16 @@ loadChart();
                     : 'text-slate-300 hover:bg-slate-800'
                 }`}
               >
-                <span>국내외 주요 정책 시그널</span>
+                <span>국내외 주요 정책</span>
                 <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-black ${infoSubTab === "policy" ? 'bg-slate-950/20 text-white' : 'bg-cyan-500/15 text-cyan-400'}`}>
-                  {allocationResult.activePolicyCount}개 반영
+                  참고용
                 </span>
               </button>
             </div>
             <span className={`text-[11px] ${theme.mutedText}`}>
               {infoSubTab === "schedule"
                 ? "주요 거시 일정 비상 현금 버퍼 및 현재 시장 국면 요약"
-                : "현재 반영된 정책 시그널 기준 권장 현금·주도 섹터 자동 계산"}
+                : ""}
             </span>
           </div>
 
@@ -849,14 +849,14 @@ loadChart();
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className={`text-sm font-extrabold ${theme.strongText}`}>
-                국내외 주요 정책 시그널 반영 (자동 적용)
+                국내외 주요 정책
               </h2>
               <p className={`text-xs ${theme.mutedText}`}>
-                현재 반영된 정책 시그널 기준으로 권장 현금 비중과 주도 섹터 TOP 6 순위가 자동 계산됩니다.
+                국내외 주요 정책 흐름을 참고용으로 확인합니다.
               </p>
             </div>
             <span className="text-xs font-bold text-cyan-500">
-              현재 {allocationResult.activePolicyCount}개 정책 반영 중
+              참고용
             </span>
           </div>
 
@@ -894,7 +894,7 @@ loadChart();
                         : 'bg-slate-800 text-slate-400'
                     }`}
                   >
-                    {isOn ? '자동 반영' : '미적용'}
+                    {isOn ? '참고용' : '미적용'}
                   </span>
                 </div>
               );
