@@ -1091,7 +1091,7 @@ loadChart();
                 })}
               </div>
             
-                                                  <div id="aux-investor-indicators" className="mt-4 pt-4 border-t border-slate-700/50 space-y-2.5">
+                                                            <div id="aux-investor-indicators" className="mt-2.5 pt-2.5 border-t border-slate-700/50 mb-1">
             {(() => {
               const cards = Array.isArray(indicatorCards) ? indicatorCards : [];
 
@@ -1135,27 +1135,35 @@ loadChart();
               const hasAny = [nq, sp, sox, fx].some((v) => typeof v === "number");
               const estPct = hasAny ? Number(weighted.toFixed(2)) : null;
               const sign = typeof estPct === "number" && estPct >= 0 ? "+" : "";
+              const valueColorClass =
+                typeof estPct !== "number"
+                  ? "text-amber-300"
+                  : estPct > 0
+                    ? "text-emerald-300 drop-shadow-[0_0_8px_rgba(52,211,153,0.35)]"
+                    : estPct < 0
+                      ? "text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.35)]"
+                      : "text-amber-300";
 
               return (
-                <div className={`rounded-xl border p-3.5 space-y-2 ${theme.subCardBg}`}>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span className={`text-xs font-extrabold ${theme.strongText}`}>코스피200 야간선물 추정치</span>
-                      <span className={`text-sm font-black ${typeof estPct === "number" ? (estPct >= 0 ? "text-emerald-400" : "text-rose-400") : "text-cyan-400"}`}>
+                <div className={`rounded-xl border border-sky-500/25 px-4 py-3 space-y-1.5 ${theme.subCardBg}`}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="flex flex-wrap items-baseline gap-3">
+                      <span className={`text-sm font-extrabold tracking-tight ${theme.strongText}`}>코스피200 야간선물 추정치</span>
+                      <span className={`text-xl sm:text-2xl font-black tracking-tight tabular-nums ${valueColorClass}`}>
                         {typeof estPct === "number" ? `${sign}${estPct.toFixed(2)}% (참고용)` : "지표 대기 중"}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                    <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35">
                       매크로 가중 추정
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-[11px] opacity-85">
+                  <div className="flex flex-wrap items-center gap-2 text-xs opacity-90">
                     <span>차트 확인:</span>
                     <a
                       href="https://kr.tradingview.com/chart/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="underline underline-offset-2 hover:opacity-100"
+                      className="font-semibold text-sky-300 underline underline-offset-2 hover:text-sky-200"
                     >
                       트레이딩뷰 ↗
                     </a>
