@@ -661,7 +661,13 @@ loadChart();
         <PolicyView theme={theme} onGoDashboard={() => setPageView("dashboard")} />
       ) : (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div className={`lg:col-span-4 rounded-2xl border p-5 flex flex-col items-center justify-center ${theme.cardBg}`}>
+                <div className={`text-xs font-extrabold mb-2 ${theme.mutedText}`}>
+                  종합 시장 컨디션 인디케이터
+                </div>
+                <SentimentGauge score={allocationResult.sentimentScore} isLightTheme={isLightTheme} />
+              </div>
 
               <div className={`lg:col-span-8 rounded-2xl border p-5 flex flex-col justify-between space-y-5 ${theme.cardBg}`}>
                 <div className="space-y-2.5">
