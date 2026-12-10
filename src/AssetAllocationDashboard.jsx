@@ -1043,7 +1043,7 @@ loadChart();
                 <h2 className={`text-sm font-extrabold ${theme.strongText}`}>
                   10대 핵심 매크로 인디케이터
                 </h2>
-                <span className={`text-xs ${theme.mutedText}`}>실시간 신호등 모니터링</span>
+                <span className={`text-xs ${theme.mutedText}`}>신호등 모니터링(5분간격)</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
