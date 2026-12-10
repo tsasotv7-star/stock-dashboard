@@ -649,8 +649,7 @@ loadChart();
             </span>
           </div>
           <div className="text-[11px] text-slate-400">
-            기준: {marketFeed.updatedAt ? new Date(marketFeed.updatedAt).toLocaleTimeString("ko-KR", { hour12: false }) + " KST" : "초기 기준값"} · 1% 단위 · ±3%p 점검
-          </div>
+            권장 비중 계산 : {marketFeed.updatedAt ? new Date(marketFeed.updatedAt).toLocaleTimeString("ko-KR", { hour12: false }) + " KST 반영" : "초기 기준값 반영"} (1% 단위 · ±3%p 차이 시 점검)</div>
         </div>
       </div>
 
@@ -663,214 +662,6 @@ loadChart();
       ) : (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className={`text-xs font-bold mr-1 ${theme.mutedText}`}>시장 국면 시뮬레이션:</span>
-            {Object.entries(SCENARIOS).map(([key, sc]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => handleSelectScenario(key)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
-                  activeScenario === key
-                    ? 'bg-cyan-500 text-white border-cyan-400 shadow-xs'
-                    : theme.chipIdle
-                }`}
-              >
-                {sc.name}
-              </button>
-            ))}
-          </div>
-          <div className={`text-xs ${theme.mutedText}`}>
-            데이터 기준: <strong>2026-12-09 01:30 KST 자동 갱신</strong> · 일간/정기 기준 반영 (개인 설정 브라우저 자동 저장)
-          </div>
-        </div>
-
-        <section
-          className={`rounded-2xl border p-4 sm:p-5 space-y-4 transition-colors ${
-            advisorGuidance.tone === 'danger'
-              ? isLightTheme
-                ? 'bg-rose-50 border-rose-200'
-                : 'bg-rose-950/30 border-rose-800/60'
-              : advisorGuidance.tone === 'positive'
-              ? isLightTheme
-                ? 'bg-emerald-50 border-emerald-200'
-                : 'bg-emerald-950/30 border-emerald-800/60'
-              : isLightTheme
-              ? 'bg-amber-50 border-amber-200'
-              : 'bg-amber-950/25 border-amber-800/60'
-          }`}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-500/15">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`inline-flex items-center gap-1.5 text-xs font-extrabold ${theme.strongText}`}>
-                <IconCalendar className="w-4 h-4 text-rose-500" />
-                주요 일정 전 비상 현금 추가:
-              </span>
-              {[
-                { key: 'cpi', dday: 'D-1', label: '미국 CPI 발표', buf: '+3%p 적용' },
-                { key: 'fomc', dday: 'D-3', label: 'FOMC 금리결정', buf: '+3%p 적용' },
-                { key: 'expiry', dday: 'D-2', label: '선물·옵션 만기일', buf: '+2%p 적용' },
-              ].map((ev) => {
-                const active = calendarEvents[ev.key];
-                return (
-                  <button
-                    key={ev.key}
-                    type="button"
-                    onClick={() => toggleCalendarEvent(ev.key)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition ${
-                      active
-                        ? isLightTheme
-                          ? 'bg-rose-100 text-rose-900 border-rose-300'
-                          : 'bg-rose-500/20 text-rose-200 border-rose-500/40'
-                        : isLightTheme
-                        ? 'bg-white text-slate-600 border-slate-300'
-                        : 'bg-slate-900/70 text-slate-400 border-slate-700'
-                    }`}
-                  >
-                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white">
-                      {ev.dday}
-                    </span>
-                    <span>{ev.label}</span>
-                    <span className="opacity-75">({active ? ev.buf : '해제'})</span>
-                  </button>
-                );
-              })}
-            </div>
-            {allocationResult.eventBuffer > 0 && (
-              <span className="text-xs font-extrabold text-rose-600 dark:text-rose-400">
-                큰 발표 앞둔 출렁임 대비 · 현금 비중 +{allocationResult.eventBuffer}%p 추가 확보 중
-              </span>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`text-sm font-extrabold ${
-                  advisorGuidance.tone === 'danger'
-                    ? isLightTheme
-                      ? 'text-rose-700'
-                      : 'text-rose-300'
-                    : advisorGuidance.tone === 'positive'
-                    ? isLightTheme
-                      ? 'text-emerald-700'
-                      : 'text-emerald-300'
-                    : isLightTheme
-                    ? 'text-amber-700'
-                    : 'text-amber-300'
-                }`}
-              >
-                {advisorGuidance.headline}
-              </span>
-              <span className={`text-xs font-semibold ${theme.mutedText}`}>({advisorGuidance.subline})</span>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {advisorGuidance.reasons.map((r, i) => (
-                <span
-                  key={i}
-                  className={`text-[11px] font-bold px-2.5 py-1 rounded-md border ${
-                    isLightTheme
-                      ? 'bg-white text-slate-900 border-slate-300 shadow-2xs'
-                      : 'bg-slate-900/85 text-slate-100 border-slate-700'
-                  }`}
-                >
-                  #{r}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className={`rounded-xl border p-3.5 space-y-1 ${theme.cardBg}`}>
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-cyan-600 dark:text-cyan-400">
-                <IconShield className="w-4 h-4" />
-                <span>기존 주식 보유자 전략 (Holder Guide)</span>
-              </div>
-              <p className={`text-xs leading-relaxed ${isLightTheme ? 'text-slate-700' : 'text-slate-300'}`}>
-                {advisorGuidance.holderMsg}
-              </p>
-            </div>
-            <div className={`rounded-xl border p-3.5 space-y-1 ${theme.cardBg}`}>
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-600 dark:text-amber-400">
-                <IconAlert className="w-4 h-4" />
-                <span>현금 대기자 · 흔들리는 투자자 전략 (Sentiment Guide)</span>
-              </div>
-              <p className={`text-xs leading-relaxed ${isLightTheme ? 'text-slate-700' : 'text-slate-300'}`}>
-                {advisorGuidance.waiterMsg}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className={`rounded-2xl border p-4 sm:p-5 space-y-3 ${theme.cardBg}`}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className={`text-sm font-extrabold ${theme.strongText}`}>
-                국내외 주요 정책 시그널 반영 (ON/OFF 시뮬레이션)
-              </h2>
-              <p className={`text-xs ${theme.mutedText}`}>
-                정책 활성화 여부에 따라 권장 현금 비중과 주도 섹터 TOP 6 순위가 실시간으로 재계산됩니다.
-              </p>
-            </div>
-            <span className="text-xs font-bold text-cyan-500">
-              현재 {allocationResult.activePolicyCount}개 정책 반영 중
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            {POLICY_DEFINITIONS.map((p) => {
-              const isOn = !!activePolicies[p.id];
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => togglePolicy(p.id)}
-                  className={`text-left p-3 rounded-xl border transition flex items-start justify-between gap-2 ${
-                    isOn
-                      ? isLightTheme
-                        ? 'bg-cyan-50 border-cyan-300 text-slate-900'
-                        : 'bg-cyan-950/40 border-cyan-500/50 text-white'
-                      : theme.subCardBg
-                  }`}
-                >
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-500/15">
-                        {p.region}
-                      </span>
-                      <span className={`text-xs font-extrabold ${isOn ? '' : theme.mutedText}`}>
-                        {p.label}
-                      </span>
-                    </div>
-                    <p className={`text-[11px] ${theme.mutedText}`}>{p.impactDesc}</p>
-                  </div>
-                  <span
-                    className={`shrink-0 text-[10px] font-black px-2 py-0.5 rounded-full ${
-                      isOn
-                        ? 'bg-cyan-500 text-white'
-                        : isLightTheme
-                        ? 'bg-slate-200 text-slate-600'
-                        : 'bg-slate-800 text-slate-400'
-                    }`}
-                  >
-                    {isOn ? 'ON' : 'OFF'}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {activeTab === 'macro' && (
-          <>
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className={`lg:col-span-4 rounded-2xl border p-5 flex flex-col items-center justify-center ${theme.cardBg}`}>
-                <div className={`text-xs font-extrabold mb-2 ${theme.mutedText}`}>
-                  종합 시장 컨디션 인디케이터
-                </div>
-                <SentimentGauge score={allocationResult.sentimentScore} isLightTheme={isLightTheme} />
-              </div>
 
               <div className={`lg:col-span-8 rounded-2xl border p-5 flex flex-col justify-between space-y-5 ${theme.cardBg}`}>
                 <div className="space-y-2.5">
@@ -1005,9 +796,14 @@ loadChart();
                   </div>
                 </div>
               </div>
-            </section>
+        </div>
 
             <section className="space-y-3">
+      {/* METRIC_AGGREGATION_NOTICE_START */}
+      <div className="text-[11px] text-slate-400">
+        시장 지표는 {marketFeed?.dataTimestamp || "2026-12-09 01:30"} 기준 일간·정기 집계값입니다
+      </div>
+      {/* METRIC_AGGREGATION_NOTICE_END */}
               <div className="flex items-center justify-between">
                 <h2 className={`text-sm font-extrabold ${theme.strongText}`}>
                   10대 핵심 매크로 · 야간선물 · 수급 인디케이터 (클릭 시 캔들차트)
@@ -1066,7 +862,7 @@ loadChart();
                 <span className={`text-xs font-extrabold ${theme.strongText}`}>
                   투자자 보조 지표 (참고용)
                 </span>
-                <span className={`text-[11px] ${theme.mutedText}`}>
+<span className={`text-[11px] ${theme.mutedText}`}>
                   야간선물 10분 단위 갱신 · ADR/신용비율 장 마감 후 일간 갱신
                 </span>
               </div>
@@ -1096,8 +892,8 @@ loadChart();
                     const colorClass = isUp ? "text-rose-400" : "text-sky-400";
 
                     if (prc !== null || pct !== null) {
-                      return (
-                        <>
+                        return (
+                          <>
                           {prc !== null && (
                             <span className={`text-lg font-black tracking-tight ${colorClass}`}>
                               {prc.toFixed(2)}
@@ -1108,8 +904,8 @@ loadChart();
                             {chg !== null ? ` ${chg >= 0 ? "+" : ""}${chg.toFixed(2)}` : ""}
                             {pct !== null ? ` (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)` : ""}
                           </span>
-                        </>
-                      );
+                          </>
+                        );
                     }
                     return <span className="text-base font-black text-cyan-400">+0.45% (기준)</span>;
                   })()}
@@ -1167,7 +963,7 @@ loadChart();
             </div>
           </div>
         </section>
-          </>
+        </main>
         )}
 
         {activeTab === 'sector' && (
@@ -1451,8 +1247,6 @@ loadChart();
             </div>
           </section>
         )}
-      </main>
-      )}
 
 <footer className={`max-w-7xl mx-auto px-4 sm:px-6 pb-8 pt-2 text-xs ${theme.mutedText}`}>
         <div className={`rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-2 ${theme.subCardBg}`}>
