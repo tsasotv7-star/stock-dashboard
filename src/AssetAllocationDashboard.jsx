@@ -679,12 +679,7 @@ loadChart();
       
         
         
-      {pageView === "dashboard" && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-3">
-          <section className={`rounded-2xl border p-3.5 sm:p-4 ${theme.cardBg}`}>
-          </section>
-        </div>
-      )}
+      
 
         {pageView === "guide" ? (
         <GuideView theme={theme} onGoDashboard={() => setPageView("dashboard")} />
