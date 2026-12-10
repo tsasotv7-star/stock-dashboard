@@ -1041,7 +1041,7 @@ loadChart();
       {/* METRIC_AGGREGATION_NOTICE_END */}
               <div className="flex items-center justify-between">
                 <h2 className={`text-sm font-extrabold ${theme.strongText}`}>
-                  10대 핵심 매크로 · 야간선물 · 수급 인디케이터
+                  10대 핵심 매크로 인디케이터
                 </h2>
                 <span className={`text-xs ${theme.mutedText}`}>실시간 신호등 모니터링</span>
               </div>
