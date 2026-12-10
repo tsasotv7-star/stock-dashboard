@@ -1134,6 +1134,25 @@ loadChart();
                     return `현재가 (${shortTime}) · ${nf?.sourceNote || "참고용 기준값"}`;
                   })()}
                 </p>
+                  <div data-night-external-links="true" className="pt-1 flex flex-wrap items-center gap-3 text-[11px] opacity-85">
+                    <span>지연·확인 시 바로가기:</span>
+                    <a
+                      href="https://kr.investing.com/indices/kospi-200-futures"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline underline-offset-2 hover:opacity-100"
+                    >
+                      인베스팅닷컴 ↗
+                    </a>
+                    <a
+                      href="https://kr.tradingview.com/chart/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline underline-offset-2 hover:opacity-100"
+                    >
+                      트레이딩뷰 ↗
+                    </a>
+                  </div>
               </div></div>
           </div>
         </section>
@@ -1225,7 +1244,7 @@ loadChart();
                   >
                     주식예산 100% 기준
                   </button>
-                </div>
+</div>
               </div>
             </div>
 
