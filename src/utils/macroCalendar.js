@@ -90,14 +90,31 @@ function getNextExpiryUtc(todayMidnightUtc, kstParts) {
   return todayMidnightUtc + 14 * DAY_MS;
 }
 
-function findNextScheduledUtc(dateList, todayMidnightUtc, fallbackDaysAhead) {
+function findNextScheduledUtc(dateList, todayMidnightUtc, cadenceDaysAhead) {
   for (const iso of dateList) {
     const t = parseIsoDayUtc(iso);
     if (t !== null && t >= todayMidnightUtc) {
       return t;
     }
   }
-  return todayMidnightUtc + fallbackDaysAhead * DAY_MS;
+
+  // 등록된 공식 일정 목록을 모두 지난 경우, 마지막 등록일 또는 오늘 기준으로 주기(cadenceDaysAhead)만큼씩 전진해 다음 예정일을 추정합니다.
+  let latestPastUtc = null;
+  for (const iso of dateList) {
+    const t = parseIsoDayUtc(iso);
+    if (t !== null && (latestPastUtc === null || t > latestPastUtc)) {
+      latestPastUtc = t;
+    }
+  }
+
+  const stepMs = Math.max(7, Number(cadenceDaysAhead) || 30) * DAY_MS;
+  let candidate = latestPastUtc !== null ? latestPastUtc + stepMs : todayMidnightUtc + stepMs;
+  let guard = 0;
+  while (candidate < todayMidnightUtc && guard < 200) {
+    candidate += stepMs;
+    guard += 1;
+  }
+  return candidate;
 }
 
 function formatDdayBadge(diffDays) {
@@ -110,8 +127,8 @@ export function computeAutoMacroCalendar(now = new Date(), windowDays = 3) {
     const kst = getKstDateParts(now);
     const todayUtc = kst.midnightUtc;
 
-    const cpiUtc = findNextScheduledUtc(CPI_RELEASE_DATES_KST, todayUtc, 14);
-    const fomcUtc = findNextScheduledUtc(FOMC_DECISION_DATES_KST, todayUtc, 21);
+    const cpiUtc = findNextScheduledUtc(CPI_RELEASE_DATES_KST, todayUtc, 30);
+    const fomcUtc = findNextScheduledUtc(FOMC_DECISION_DATES_KST, todayUtc, 45);
     const expiryUtc = getNextExpiryUtc(todayUtc, kst);
 
     const cpiDiff = Math.max(0, Math.round((cpiUtc - todayUtc) / DAY_MS));
