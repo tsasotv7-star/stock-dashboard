@@ -849,56 +849,8 @@ loadChart();
                         </span>
                       </div>
 
-                      <div className="space-y-2">
-                        <div className="text-xl font-black tracking-tight leading-tight break-words" style={{ color: card.color }}>
-                          {card.valueText}
-                        </div>
-                        {(() => {
-                          const rawBase =
-                            typeof card.chartValue === "number" && Number.isFinite(card.chartValue)
-                              ? card.chartValue
-                              : typeof card.value === "number" && Number.isFinite(card.value)
-                                ? card.value
-                                : null;
-                          if (rawBase === null) return null;
-                          const pts = buildMetricSeries(rawBase, "daily")
-                            .slice(-14)
-                            .map((d) => (typeof d?.close === "number" ? d.close : typeof d?.value === "number" ? d.value : rawBase));
-                          if (pts.length < 2) return null;
-                          const minV = Math.min(...pts);
-                          const maxV = Math.max(...pts);
-                          const span = maxV - minV || 1;
-                          const w = 180;
-                          const h = 34;
-                          const poly = pts
-                            .map((v, idx) => {
-                              const x = ((idx / (pts.length - 1)) * w).toFixed(1);
-                              const y = (h - 4 - ((v - minV) / span) * (h - 8)).toFixed(1);
-                              return `${x},${y}`;
-                            })
-                            .join(" ");
-                          return (
-                            <div className="w-full rounded-lg bg-slate-900/50 border border-slate-500/15 px-2 py-1">
-                              <svg
-                                width="100%"
-                                height={h}
-                                viewBox={`0 0 ${w} ${h}`}
-                                preserveAspectRatio="none"
-                                className="block w-full"
-                                aria-label={`${card.title} 추이 그래프`}
-                              >
-                                <polyline
-                                  fill="none"
-                                  stroke={card.color || "#22d3ee"}
-                                  strokeWidth="2.2"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  points={poly}
-                                />
-                              </svg>
-                            </div>
-                          );
-                        })()}
+                      <div className="text-2xl font-black tracking-tight" style={{ color: card.color }}>
+                        {card.valueText}
                       </div>
 
                       <div className="flex items-center justify-between pt-2 border-t border-slate-500/15 text-xs">
