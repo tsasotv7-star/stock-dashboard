@@ -335,7 +335,7 @@ export function calculateSectorRotation({
 } = {}) {
   const baseEquity = Number(recommendedStock ?? recommendedEquity ?? 75);
   const safeEquity = Number.isFinite(baseEquity) ? baseEquity : 75;
-  const poolBudget = (sectorCalcMode === "equity" || sectorCalcMode === "stockOnly") ? 100 : clampInt(safeEquity, 20, 90);
+  const poolBudget = (sectorCalcMode === "equity" || sectorCalcMode === "stockOnly") ? 100 : clampInt(safeEquity, 20, 100);
 
   const scored = SECTOR_CATALOG.map((sec) => {
     const live = liveSectors?.[sec.liveKey] || null;
