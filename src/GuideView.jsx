@@ -423,3 +423,100 @@ export default function GuideView({ theme, onGoDashboard }) {
  </div>
  );
 }
+
+export function GuideSummaryCard() {
+  const rows = [
+    {
+      area: "현금 비중",
+      기준: "공격 10~15% · 중립 20~25% · 방어 30~40%+",
+      action: "현재 11%면 추가 매수보다 거시 일정·수급 확인 우선",
+    },
+    {
+      area: "섹터 추세",
+      기준: "국내 240일선 · 미국/글로벌 200일선",
+      action: "추세 위 주력, 아래 보수 후보 · 테마 추격·몰빵 금지",
+    },
+    {
+      area: "급등·급락",
+      기준: "과열 시 현금 +5~10%p · 급락 시 3~4차 분할",
+      action: "전량 매도/매수 대신 단계별 분할 대응",
+    },
+    {
+      area: "보조 지표",
+      기준: "RSI(70↑/30↓) · VIX(20pt 경계, 25pt 방어)",
+      action: "이격도·ADR·수급·금리·환율과 함께 복합 판독",
+    },
+    {
+      area: "화면·저장",
+      기준: "차트 모달 · 섹터 핀 · localStorage 자동저장",
+      action: "100% 비중 기준 비교, 필요 시 기본값 초기화",
+    },
+    {
+      area: "일정·원칙",
+      기준: "CPI·FOMC·만기일 · 분할 매매",
+      action: "변동성 구간 전 현금 여력 점검",
+    },
+  ];
+
+  return (
+    <section className="mb-6 rounded-2xl border border-sky-500/20 bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950/30 p-5 shadow-lg">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span className="inline-flex items-center rounded-full border border-sky-400/30 bg-sky-500/10 px-2.5 py-0.5 text-xs font-semibold text-sky-300">
+            QUICK CHEAT SHEET
+          </span>
+          <h2 className="mt-1.5 text-lg font-bold text-white">
+            한눈에 보는 시장·비중 요약
+          </h2>
+        </div>
+        <p className="text-xs text-slate-400">
+          참고용 기준 · 단일 지표 단독 판단 금지
+        </p>
+      </div>
+
+      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+          <div className="text-sm font-semibold text-emerald-400">현금은 온도계</div>
+          <p className="mt-1 text-xs leading-relaxed text-slate-300">
+            시장이 흔들릴수록 버퍼를 늘리고, 안정 시 주도 섹터를 유지합니다.
+          </p>
+        </div>
+        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+          <div className="text-sm font-semibold text-sky-400">추세와 분할이 기본</div>
+          <p className="mt-1 text-xs leading-relaxed text-slate-300">
+            장기 이평선 위에서 선별하고, 급등·급락 모두 분할 대응합니다.
+          </p>
+        </div>
+        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+          <div className="text-sm font-semibold text-amber-400">복합 신호 확인</div>
+          <p className="mt-1 text-xs leading-relaxed text-slate-300">
+            RSI·VIX·이격도·수급을 함께 교차 검증합니다.
+          </p>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border border-slate-800">
+        <table className="w-full text-left text-xs sm:text-sm">
+          <thead className="bg-slate-800/80 text-slate-300">
+            <tr>
+              <th className="px-3.5 py-2.5 font-medium">구분</th>
+              <th className="px-3.5 py-2.5 font-medium">핵심 기준·숫자</th>
+              <th className="px-3.5 py-2.5 font-medium">한 줄 행동 가이드</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-800 text-slate-200">
+            {rows.map((r) => (
+              <tr key={r.area} className="hover:bg-slate-800/30">
+                <td className="whitespace-nowrap px-3.5 py-2.5 font-semibold text-white">
+                  {r.area}
+                </td>
+                <td className="px-3.5 py-2.5 text-sky-300">{r.기준}</td>
+                <td className="px-3.5 py-2.5 text-slate-300">{r.action}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
