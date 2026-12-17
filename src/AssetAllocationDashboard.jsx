@@ -1608,6 +1608,16 @@ loadChart();
         )}
         </>
       )}
+            <MetricChartModal
+        chartData={selectedChartData}
+        chartStyle={chartStyle}
+        setChartStyle={setChartStyle}
+        chartTimeframe={chartTimeframe}
+        setChartTimeframe={setChartTimeframe}
+        onClose={() => setSelectedMetricKey(null)}
+        theme={theme}
+      />
+
       <SectorChartModal
         sectorChartData={selectedSectorChart}
         sectorChartTimeframe={sectorChartTimeframe}
