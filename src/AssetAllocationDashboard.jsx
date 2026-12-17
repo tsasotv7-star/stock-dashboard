@@ -511,7 +511,11 @@ loadChart();
 
   const selectedSectorChart = useMemo(() => {
     if (!selectedSectorId) return null;
-    const pool = sectorAnalysis?.allRanked ?? sectorAnalysis?.top6 ?? [];
+    const pool = [
+      ...(sectorAnalysis?.allRanked ?? []),
+      ...(sectorAnalysis?.top6 ?? []),
+      ...(sectorAnalysis?.outsideTop6 ?? []),
+    ];
     const sec = pool.find((s) => s.id === selectedSectorId);
     if (!sec) return null;
     return {
