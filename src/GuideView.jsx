@@ -42,8 +42,8 @@ export default function GuideView({ theme, onGoDashboard }) {
             isLight ? "text-slate-600" : "text-slate-300"
           }`}
         >
-          시장을 처음 보거나 빠르게 점검할 때 화면의 각 영역과 조작 기능을 어떻게
-          활용하면 좋은지 정리했습니다. 모든 수치는 투자 판단을 돕는 참고용입니다.
+          시장 분위기에 맞춰 현금 비중을 조절하고, 초보자도 섹터 흐름을 놓치지 않도록
+          길잡이 역할을 하는 화면입니다. 모든 수치는 투자 판단을 돕는 참고용입니다.
         </p>
       </section>
 
@@ -59,7 +59,7 @@ export default function GuideView({ theme, onGoDashboard }) {
             isLight ? "text-slate-900" : "text-white"
           }`}
         >
-          1. 한눈에 보는 대시보드 사용 순서
+          1. 시장 분위기별 현금 비중 조절 기준
         </h2>
         <div className="grid gap-4 md:grid-cols-3 min-w-0 w-full">
           <div
@@ -69,14 +69,14 @@ export default function GuideView({ theme, onGoDashboard }) {
                 : "border-slate-800 bg-slate-950/60"
             }`}
           >
-            <h3 className="font-semibold text-sky-400">① 시장 온도·현금 비중 확인</h3>
+            <h3 className="font-semibold text-emerald-400">공격·우호 구간 (현금 10~15% 축소 여지)</h3>
             <p
               className={`mt-2 text-sm leading-relaxed ${
                 isLight ? "text-slate-600" : "text-slate-300"
               }`}
             >
-              상단 요약과 컨디션 게이지에서 현재 시장이 공격·중립·방어 중 어느 쪽에
-              가까운지 보고, 내 현금 비중과 비교해 무리한 추격 매수를 피합니다.
+              지수·선물 흐름이 안정적이고 변동성·금리·환율 부담이 크지 않을 때입니다.
+              주도 섹터 중심으로 비중을 유지하되, 흔들림 대비 최소 현금은 남깁니다.
             </p>
           </div>
 
@@ -87,14 +87,14 @@ export default function GuideView({ theme, onGoDashboard }) {
                 : "border-slate-800 bg-slate-950/60"
             }`}
           >
-            <h3 className="font-semibold text-sky-400">② 10대 핵심 지표·차트 점검</h3>
+            <h3 className="font-semibold text-amber-400">중립·혼조 구간 (현금 20~25% 기본 유지)</h3>
             <p
               className={`mt-2 text-sm leading-relaxed ${
                 isLight ? "text-slate-600" : "text-slate-300"
               }`}
             >
-              코스피·코스닥·나스닥 선물·S&P 500·반도체·VIX·미 10년물·환율·유가·금
-              카드를 눌러 흐름을 보고, 부담·경계 신호가 겹칠 때는 보수적으로 봅니다.
+              우호 신호와 부담 신호가 섞여 방향성이 엇갈리는 구간입니다. 성급히 현금을
+              소진하기보다 기본 현금 비중을 지키며 분할로 대응합니다.
             </p>
           </div>
 
@@ -105,14 +105,14 @@ export default function GuideView({ theme, onGoDashboard }) {
                 : "border-slate-800 bg-slate-950/60"
             }`}
           >
-            <h3 className="font-semibold text-sky-400">③ 섹터 흐름·정책·일정 참고</h3>
+            <h3 className="font-semibold text-rose-400">경계·방어 구간 (현금 30~40%+ 확대)</h3>
             <p
               className={`mt-2 text-sm leading-relaxed ${
                 isLight ? "text-slate-600" : "text-slate-300"
               }`}
             >
-              관심 섹터의 추세·수급과 국내외 정책 요약, CPI·FOMC·만기일 일정을 함께
-              살펴보며 분할 매수·분할 매도 원칙을 세웁니다.
+              변동성 확대, 금리·환율·유가 급등, 안전자산 방어 신호나 주요 일정이 겹칠
+              때입니다. 현금 버퍼를 늘려 심리적 흔들림과 조정 리스크를 줄입니다.
             </p>
           </div>
         </div>
@@ -130,7 +130,7 @@ export default function GuideView({ theme, onGoDashboard }) {
             isLight ? "text-slate-900" : "text-white"
           }`}
         >
-          2. 주요 화면·조작 기능 활용법
+          2. 초보자용 투자 섹터 네비게이터 기준
         </h2>
         <div className="grid gap-4 md:grid-cols-3 min-w-0 w-full">
           <div
@@ -140,7 +140,78 @@ export default function GuideView({ theme, onGoDashboard }) {
                 : "border-slate-800 bg-slate-950/60"
             }`}
           >
-            <h3 className="font-semibold text-emerald-400">차트 모달(캔들·라인·주기)</h3>
+            <h3 className="font-semibold text-sky-400">장기 추세선으로 옥석 가리기</h3>
+            <p
+              className={`mt-2 text-sm leading-relaxed ${
+                isLight ? "text-slate-600" : "text-slate-300"
+              }`}
+            >
+              국내 섹터는 240일선, 글로벌·미국 연계 흐름은 200일선을 큰 길잡이로 봅니다.
+              추세 위 섹터는 주력 후보, 아래 섹터는 반등 확인용 보수 후보로 구분합니다.
+            </p>
+          </div>
+
+          <div
+            className={`rounded-xl border p-4 ${
+              isLight
+                ? "border-slate-200 bg-slate-50"
+                : "border-slate-800 bg-slate-950/60"
+            }`}
+          >
+            <h3 className="font-semibold text-sky-400">급등 테마 추격·쏠림 방지</h3>
+            <p
+              className={`mt-2 text-sm leading-relaxed ${
+                isLight ? "text-slate-600" : "text-slate-300"
+              }`}
+            >
+              단기 급등 테마를 뒤따라가거나 하락 추세 섹터에 한 번에 몰빵하지 않도록,
+              정책·수급 흐름과 함께 100% 비중 기준 안에서 균형을 점검합니다.
+            </p>
+          </div>
+
+          <div
+            className={`rounded-xl border p-4 ${
+              isLight
+                ? "border-slate-200 bg-slate-50"
+                : "border-slate-800 bg-slate-950/60"
+            }`}
+          >
+            <h3 className="font-semibold text-sky-400">복합 신호 기준 차분한 조절</h3>
+            <p
+              className={`mt-2 text-sm leading-relaxed ${
+                isLight ? "text-slate-600" : "text-slate-300"
+              }`}
+            >
+              하루 이틀의 작은 숫자 변화보다 여러 신호가 겹치는지, 내 현금·섹터 비중이
+              기준선에서 크게 벗어났는지를 보고 조금씩 나누어 조절합니다.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className={`rounded-2xl border p-6 space-y-4 ${
+          isLight
+            ? "border-slate-200 bg-white"
+            : "border-slate-800 bg-slate-900/60"
+        }`}
+      >
+        <h2
+          className={`text-lg font-semibold ${
+            isLight ? "text-slate-900" : "text-white"
+          }`}
+        >
+          3. 화면·조작 기능 활용법
+        </h2>
+        <div className="grid gap-4 md:grid-cols-3 min-w-0 w-full">
+          <div
+            className={`rounded-xl border p-4 ${
+              isLight
+                ? "border-slate-200 bg-slate-50"
+                : "border-slate-800 bg-slate-950/60"
+            }`}
+          >
+            <h3 className="font-semibold text-sky-400">차트 모달(캔들·라인·주기)</h3>
             <p
               className={`mt-2 text-sm leading-relaxed ${
                 isLight ? "text-slate-600" : "text-slate-300"
@@ -158,7 +229,7 @@ export default function GuideView({ theme, onGoDashboard }) {
                 : "border-slate-800 bg-slate-950/60"
             }`}
           >
-            <h3 className="font-semibold text-emerald-400">섹터 비중조절·보기·고정</h3>
+            <h3 className="font-semibold text-sky-400">섹터 비중조절·보기·고정</h3>
             <p
               className={`mt-2 text-sm leading-relaxed ${
                 isLight ? "text-slate-600" : "text-slate-300"
@@ -176,7 +247,7 @@ export default function GuideView({ theme, onGoDashboard }) {
                 : "border-slate-800 bg-slate-950/60"
             }`}
           >
-            <h3 className="font-semibold text-emerald-400">화면 설정 및 브라우저 자동저장</h3>
+            <h3 className="font-semibold text-sky-400">화면 설정 및 브라우저 자동저장</h3>
             <p
               className={`mt-2 text-sm leading-relaxed ${
                 isLight ? "text-slate-600" : "text-slate-300"
@@ -202,7 +273,7 @@ export default function GuideView({ theme, onGoDashboard }) {
               isLight ? "text-slate-900" : "text-white"
             }`}
           >
-            3. 주요 지표 읽는 법
+            4. 10대 핵심 지표 읽는 법
           </h2>
           <ul
             className={`mt-3 space-y-2 text-sm leading-relaxed list-disc pl-5 ${
@@ -240,7 +311,7 @@ export default function GuideView({ theme, onGoDashboard }) {
               isLight ? "text-slate-900" : "text-white"
             }`}
           >
-            4. 이동평균선·정책·일정 활용 팁
+            5. 정책·일정·운용 기본 원칙
           </h2>
           <ul
             className={`mt-3 space-y-2 text-sm leading-relaxed list-disc pl-5 ${
@@ -248,90 +319,19 @@ export default function GuideView({ theme, onGoDashboard }) {
             }`}
           >
             <li>
-              <strong>200일선 vs 240일선:</strong> 200일선은 글로벌·미국 대세 추세,
-              240일선은 국내 증시 약 1년 거래일 기준 장기 추세·매물대 점검에 유용합니다.
-            </li>
-            <li>
               <strong>국내외 주요 정책:</strong> 현재 시장과 맞물려 볼 만한 정책 방향과
               영향 업종을 빠르게 훑어보는 참고용 요약입니다.
             </li>
             <li>
-              <strong>CPI·FOMC·국내 선물·옵션 만기일:</strong> 큰 변동성이 생기기 쉬운
-              이벤트를 미리 파악해 현금 여력을 점검하는 용도로 활용하세요.
+              <strong>CPI·FOMC·국내 선물·옵션 만기일:</strong> 변동성이 커지기 쉬운
+              일정을 미리 확인해 현금 여력을 점검하세요.
+            </li>
+            <li>
+              <strong>분할 매수·분할 매도:</strong> 한 번에 비중을 싣거나 털기보다
+              기준을 정해 나누어 움직이면 감정적인 매매를 줄일 수 있습니다.
             </li>
           </ul>
         </article>
-      </section>
-
-      <section
-        className={`rounded-2xl border p-6 ${
-          isLight
-            ? "border-slate-200 bg-white"
-            : "border-slate-800 bg-slate-900/60"
-        }`}
-      >
-        <h2
-          className={`text-lg font-semibold ${
-            isLight ? "text-slate-900" : "text-white"
-          }`}
-        >
-          5. 운용 시 꼭 기억할 기본 원칙
-        </h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-3 min-w-0 w-full">
-          <div
-            className={`rounded-xl border p-4 ${
-              isLight
-                ? "border-slate-200 bg-slate-50"
-                : "border-slate-800 bg-slate-950/60"
-            }`}
-          >
-            <h3 className="font-semibold text-sky-400">현금 버퍼 확보</h3>
-            <p
-              className={`mt-2 text-sm leading-relaxed ${
-                isLight ? "text-slate-600" : "text-slate-300"
-              }`}
-            >
-              변동성이 커지거나 주요 발표·만기일이 가까울 때는 현금 여유를 두어
-              흔들림에 대응합니다.
-            </p>
-          </div>
-
-          <div
-            className={`rounded-xl border p-4 ${
-              isLight
-                ? "border-slate-200 bg-slate-50"
-                : "border-slate-800 bg-slate-950/60"
-            }`}
-          >
-            <h3 className="font-semibold text-sky-400">주도 흐름 중심 선별</h3>
-            <p
-              className={`mt-2 text-sm leading-relaxed ${
-                isLight ? "text-slate-600" : "text-slate-300"
-              }`}
-            >
-              근거 없이 급등하는 테마를 쫓기보다 추세와 수급이 뒷받침되는 섹터를
-              우선 점검합니다.
-            </p>
-          </div>
-
-          <div
-            className={`rounded-xl border p-4 ${
-              isLight
-                ? "border-slate-200 bg-slate-50"
-                : "border-slate-800 bg-slate-950/60"
-            }`}
-          >
-            <h3 className="font-semibold text-sky-400">분할 매수·매도</h3>
-            <p
-              className={`mt-2 text-sm leading-relaxed ${
-                isLight ? "text-slate-600" : "text-slate-300"
-              }`}
-            >
-              한 번에 비중을 싣거나 털기보다 기준을 정해 나누어 움직이면 감정적인
-              매매를 줄일 수 있습니다.
-            </p>
-          </div>
-        </div>
       </section>
     </div>
   );
