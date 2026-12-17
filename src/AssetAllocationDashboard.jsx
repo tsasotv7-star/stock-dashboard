@@ -1241,7 +1241,7 @@ loadChart();
                     onClick={() => { setSectorViewMode('card'); try { window.localStorage.setItem('stock_sector_view_mode', 'card'); } catch {} }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                       sectorViewMode === 'card'
-                        ? 'bg-cyan-500 text-white'
+                        ? 'bg-emerald-500 text-white'
                         : `${theme.mutedText}`
                     }`}
                   >
