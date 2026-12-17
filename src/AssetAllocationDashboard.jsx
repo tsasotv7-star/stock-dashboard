@@ -706,7 +706,7 @@ loadChart();
             <div className={`rounded-xl border p-3 space-y-1 ${theme.cardBg}`}>
               <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-600 dark:text-amber-400">
                 <IconAlert className="w-4 h-4" />
-                <span>현금 대기자 · 흔들리는 투자자 전략 (Sentiment Guide)</span>
+                <span>현금 대기자 · 변동성 대응 전략 (Sentiment Guide)</span>
               </div>
               <p className={`text-xs leading-relaxed ${isLightTheme ? 'text-slate-700' : 'text-slate-300'}`}>
                 {advisorGuidance.waiterMsg}
