@@ -778,16 +778,6 @@ loadChart();
               </span>
               {autoMacroCalendar.eventItems.map((ev) => {
                 const active = !!calendarEvents[ev.key];
-                const pctVal = Number(sec.changePct);
-                const hasPct = Number.isFinite(pctVal);
-                const pctText = hasPct ? (pctVal > 0 ? "+" : "") + pctVal.toFixed(2) + "%" : null;
-                const pctClass = !hasPct
-                  ? "bg-slate-800 text-slate-300 border-slate-700"
-                  : pctVal > 0
-                    ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-                    : pctVal < 0
-                      ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
-                      : "bg-slate-800 text-slate-300 border-slate-700";
                 return (
                   <div
                     key={ev.key}
@@ -1242,6 +1232,16 @@ loadChart();
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {sectorAnalysis.top6.map((sec) => {
+                const pctVal = Number(sec.changePct);
+                const hasPct = Number.isFinite(pctVal);
+                const pctText = hasPct ? (pctVal > 0 ? "+" : "") + pctVal.toFixed(2) + "%" : null;
+                const pctClass = !hasPct
+                  ? "bg-slate-800 text-slate-300 border-slate-700"
+                  : pctVal > 0
+                    ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                    : pctVal < 0
+                      ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
+                      : "bg-slate-800 text-slate-300 border-slate-700";
                 const isPinned = pinnedSectors.includes(sec.id);
                 return (
                   <div
