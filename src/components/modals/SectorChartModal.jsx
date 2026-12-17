@@ -13,6 +13,11 @@ export default function SectorChartModal({
   if (!sectorChartData) return null;
   const isLightTheme = theme.isLight;
   const { sector } = sectorChartData;
+  const strategyText =
+    sector.desc ||
+    `${sector.name} 섹터는 ${sector.watchMetrics || "핵심 매크로·업종 지표"} 흐름과 ${
+      sector.flowSignal || "수급 및 240일선 추세"
+    }를 함께 점검하며 접근하는 전략이 유효합니다. 추세 지지 시 분할 비중 확대, 추세 이탈·과열 구간에서는 비중 상한과 분할 원칙을 유지하세요.`;
 
   return (
     <div
@@ -107,7 +112,7 @@ export default function SectorChartModal({
         <div className={`border rounded-xl p-4 space-y-1.5 ${theme.subCardBg}`}>
           <div className="text-xs font-extrabold text-cyan-500">섹터 구조 및 투자 전략</div>
           <p className={`text-xs leading-relaxed ${isLightTheme ? 'text-slate-700' : 'text-slate-300'}`}>
-            {sector.desc}
+            {strategyText}
           </p>
           {sector.refTickers && (
             <p className={`text-[11px] pt-1 border-t border-slate-500/15 ${theme.mutedText}`}>
