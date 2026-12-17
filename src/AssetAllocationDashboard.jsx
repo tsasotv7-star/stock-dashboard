@@ -209,6 +209,7 @@ export default function AssetAllocationDashboard() {
   const [chartStyle, setChartStyle] = useState('candle');
 
   const [sectorCalcMode, setSectorCalcMode] = useState(initialPrefs.sectorCalcMode);
+  const [sectorViewMode, setSectorViewMode] = useState('card');
   const [pinnedSectors, setPinnedSectors] = useState(initialPrefs.pinnedSectors);
   const [mySectorWeights, setMySectorWeights] = useState(initialPrefs.mySectorWeights);
   const [selectedSectorId, setSelectedSectorId] = useState(null);
@@ -1227,9 +1228,135 @@ loadChart();
                     주식예산 100% 기준
                   </button>
 </div>
+                <div className={`inline-flex rounded-xl border p-1 ${theme.subCardBg}`}>
+                  <button
+                    type="button"
+                    onClick={() => setSectorViewMode('card')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                      sectorViewMode === 'card'
+                        ? 'bg-cyan-500 text-white'
+                        : `${theme.mutedText}`
+                    }`}
+                  >
+                    카드 보기
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSectorViewMode('pie')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                      sectorViewMode === 'pie'
+                        ? 'bg-cyan-500 text-white'
+                        : `${theme.mutedText}`
+                    }`}
+                  >
+                    파이그래프
+                  </button>
+                </div>
               </div>
             </div>
 
+            {sectorViewMode === 'pie' ? (() => {
+              const pieColors = ['#06b6d4', '#10b981', '#f59e0b', '#8b5cf6', '#f43f5e', '#3b82f6'];
+              const items = sectorAnalysis.top6 || [];
+              const totalPct = items.reduce((s, x) => s + Number(x.recommendedPct || 0), 0) || 1;
+              const radius = 84;
+              const circumference = 2 * Math.PI * radius;
+              let accOffset = 0;
+
+              return (
+                <div className={`rounded-2xl border p-5 sm:p-6 ${theme.cardBg}`}>
+                  <div className="flex flex-col lg:flex-row items-center gap-8">
+                    <div className="relative w-56 h-56 shrink-0">
+                      <svg viewBox="0 0 220 220" className="w-full h-full -rotate-90">
+                        <circle
+                          cx="110"
+                          cy="110"
+                          r={radius}
+                          fill="transparent"
+                          stroke="rgba(148,163,184,0.18)"
+                          strokeWidth="32"
+                        />
+                        {items.map((sec, idx) => {
+                          const val = Number(sec.recommendedPct || 0);
+                          const ratio = val / totalPct;
+                          const dash = ratio * circumference;
+                          const dashOffset = -accOffset;
+                          accOffset += dash;
+                          return (
+                            <circle
+                              key={sec.id}
+                              cx="110"
+                              cy="110"
+                              r={radius}
+                              fill="transparent"
+                              stroke={pieColors[idx % pieColors.length]}
+                              strokeWidth="32"
+                              strokeDasharray={`${dash} ${circumference}`}
+                              strokeDashoffset={dashOffset}
+                              className="cursor-pointer transition-opacity hover:opacity-80"
+                              onClick={() => setSelectedSectorId(sec.id)}
+                            />
+                          );
+                        })}
+                      </svg>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                        <span className={`text-[11px] font-bold ${theme.mutedText}`}>
+                          {sectorCalcMode === 'equity' ? '주식예산 합계' : '권장 합계'}
+                        </span>
+                        <span className={`text-2xl font-black ${theme.strongText}`}>
+                          {Math.round(totalPct)}%
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="w-full flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {items.map((sec, idx) => {
+                        const color = pieColors[idx % pieColors.length];
+                        const pctVal = Number(sec.changePct);
+                        const hasPct = Number.isFinite(pctVal);
+                        return (
+                          <button
+                            key={sec.id}
+                            type="button"
+                            onClick={() => setSelectedSectorId(sec.id)}
+                            className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition hover:border-cyan-500/60 ${theme.subCardBg}`}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span
+                                className="w-3.5 h-3.5 rounded-full shrink-0"
+                                style={{ backgroundColor: color }}
+                              />
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-[11px] font-black text-cyan-500">{sec.rank}위</span>
+                                  {hasPct && (
+                                    <span className={`text-[11px] font-bold ${pctVal >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                      {pctVal >= 0 ? '+' : ''}{pctVal.toFixed(2)}%
+                                    </span>
+                                  )}
+                                </div>
+                                <div className={`text-sm font-extrabold truncate ${theme.strongText}`}>
+                                  {sec.name}
+                                </div>
+                                <div className={`text-[11px] ${theme.mutedText}`}>
+                                  모멘텀 스코어: {sec.score}점
+                                </div>
+                              </div>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <div className="text-base font-black text-cyan-400">
+                                {Math.round(sec.recommendedPct)}%
+                              </div>
+                              <div className={`text-[10px] ${theme.mutedText}`}>권장 비중</div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              );
+            })() : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {sectorAnalysis.top6.map((sec) => {
                 const pctVal = Number(sec.changePct);
@@ -1364,6 +1491,7 @@ loadChart();
                 );
               })}
             </div>
+            )}
 
             <div className={`rounded-2xl border p-4 sm:p-5 space-y-3 ${theme.cardBg}`}>
               <div className="flex items-center justify-between">
