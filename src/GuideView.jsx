@@ -42,8 +42,8 @@ export default function GuideView({ theme, onGoDashboard }) {
             isLight ? "text-slate-600" : "text-slate-300"
           }`}
         >
-          시장을 처음 보거나 빠르게 점검할 때 화면의 각 영역을 어떻게 읽고 활용하면
-          좋은지 단계별로 정리했습니다. 모든 수치는 투자 판단을 돕는 참고용입니다.
+          시장을 처음 보거나 빠르게 점검할 때 화면의 각 영역과 조작 기능을 어떻게
+          활용하면 좋은지 정리했습니다. 모든 수치는 투자 판단을 돕는 참고용입니다.
         </p>
       </section>
 
@@ -118,6 +118,77 @@ export default function GuideView({ theme, onGoDashboard }) {
         </div>
       </section>
 
+      <section
+        className={`rounded-2xl border p-6 space-y-4 ${
+          isLight
+            ? "border-slate-200 bg-white"
+            : "border-slate-800 bg-slate-900/60"
+        }`}
+      >
+        <h2
+          className={`text-lg font-semibold ${
+            isLight ? "text-slate-900" : "text-white"
+          }`}
+        >
+          2. 주요 화면·조작 기능 활용법
+        </h2>
+        <div className="grid gap-4 md:grid-cols-3 min-w-0 w-full">
+          <div
+            className={`rounded-xl border p-4 ${
+              isLight
+                ? "border-slate-200 bg-slate-50"
+                : "border-slate-800 bg-slate-950/60"
+            }`}
+          >
+            <h3 className="font-semibold text-emerald-400">차트 모달(캔들·라인·주기)</h3>
+            <p
+              className={`mt-2 text-sm leading-relaxed ${
+                isLight ? "text-slate-600" : "text-slate-300"
+              }`}
+            >
+              지표 카드나 섹터 카드의 차트 영역을 누르면 팝업 차트가 열리며, 캔들/라인
+              스타일과 일·주·월 등 기간 단위를 바꿔 추이를 확인할 수 있습니다.
+            </p>
+          </div>
+
+          <div
+            className={`rounded-xl border p-4 ${
+              isLight
+                ? "border-slate-200 bg-slate-50"
+                : "border-slate-800 bg-slate-950/60"
+            }`}
+          >
+            <h3 className="font-semibold text-emerald-400">섹터 비중조절·보기·고정</h3>
+            <p
+              className={`mt-2 text-sm leading-relaxed ${
+                isLight ? "text-slate-600" : "text-slate-300"
+              }`}
+            >
+              100% 비중 기준에 맞춰 내 섹터 비중을 입력해 비교할 수 있고, 카드/원형 보기
+              전환과 관심 섹터 핀(Pin) 고정 기능으로 자주 보는 섹터를 쉽게 관리합니다.
+            </p>
+          </div>
+
+          <div
+            className={`rounded-xl border p-4 ${
+              isLight
+                ? "border-slate-200 bg-slate-50"
+                : "border-slate-800 bg-slate-950/60"
+            }`}
+          >
+            <h3 className="font-semibold text-emerald-400">화면 설정 및 브라우저 자동저장</h3>
+            <p
+              className={`mt-2 text-sm leading-relaxed ${
+                isLight ? "text-slate-600" : "text-slate-300"
+              }`}
+            >
+              테마·화면 설정과 현금/섹터 입력값은 별도 로그인 없이 사용 중인 브라우저
+              localStorage에 자동 저장되며, 필요할 때 기본값으로 초기화할 수 있습니다.
+            </p>
+          </div>
+        </div>
+      </section>
+
       <section className="grid gap-6 md:grid-cols-2 min-w-0 w-full">
         <article
           className={`rounded-2xl border p-6 ${
@@ -131,7 +202,7 @@ export default function GuideView({ theme, onGoDashboard }) {
               isLight ? "text-slate-900" : "text-white"
             }`}
           >
-            2. 주요 지표 읽는 법
+            3. 주요 지표 읽는 법
           </h2>
           <ul
             className={`mt-3 space-y-2 text-sm leading-relaxed list-disc pl-5 ${
@@ -169,7 +240,7 @@ export default function GuideView({ theme, onGoDashboard }) {
               isLight ? "text-slate-900" : "text-white"
             }`}
           >
-            3. 이동평균선·정책·일정 활용 팁
+            4. 이동평균선·정책·일정 활용 팁
           </h2>
           <ul
             className={`mt-3 space-y-2 text-sm leading-relaxed list-disc pl-5 ${
@@ -204,7 +275,7 @@ export default function GuideView({ theme, onGoDashboard }) {
             isLight ? "text-slate-900" : "text-white"
           }`}
         >
-          4. 운용 시 꼭 기억할 기본 원칙
+          5. 운용 시 꼭 기억할 기본 원칙
         </h2>
         <div className="mt-4 grid gap-4 md:grid-cols-3 min-w-0 w-full">
           <div
