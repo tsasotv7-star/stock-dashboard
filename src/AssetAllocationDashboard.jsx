@@ -497,7 +497,7 @@ loadChart();
     if (!sec) return null;
     return {
       sector: sec,
-      series: buildSectorRsSeries(sec.score, sectorChartTimeframe),
+      series: buildSectorRsSeries(sec.score, sectorChartTimeframe, sec.changePct),
     };
   }, [selectedSectorId, sectorAnalysis, sectorChartTimeframe]);
 

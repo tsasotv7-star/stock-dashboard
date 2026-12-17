@@ -64,10 +64,11 @@ export function buildMetricSeries(currentVal, timeframe) {
   });
 }
 
-export function buildSectorRsSeries(sectorScore, timeframe) {
+export function buildSectorRsSeries(sectorScore, timeframe, changePct = 0) {
   const count = timeframe === 'daily' ? 20 : timeframe === 'weekly' ? 16 : 12;
+  const safeChange = Number.isFinite(Number(changePct)) ? Number(changePct) : 0;
   const baseStart = 96 + (sectorScore - 50) * 0.12;
-  const targetEnd = 100 + (sectorScore - 50) * 0.35;
+  const targetEnd = 100 + (sectorScore - 50) * 0.35 + safeChange * 0.8;
   const rows = [];
   for (let i = 0; i < count; i++) {
     const p = (i + 1) / count;
