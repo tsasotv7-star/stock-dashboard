@@ -667,7 +667,7 @@ loadChart();
  onClick={handleResetPrefs}
  className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-rose-500 hover:bg-rose-500/10 transition"
  >
- 저장된 내 비중/설정 초기화
+ 설정 초기화
  </button>
  </div>
  </div>
