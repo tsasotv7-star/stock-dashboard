@@ -294,8 +294,8 @@ export function buildIndicatorCards(metrics = {}, liveMacro = {}) {
       subtitle: "\uC548\uC804\uC790\uC0B0 \uC218\uC694 \u00B7 \uC2E4\uC9C8\uAE08\uB9AC \uC2E0\uD638",
       value: Number(goldPct.toFixed(2)),
       valueText: fmtPriceAndPct(goldPrice, goldPct, { dec: 2, suffix: "$" }),
-      status: goldPct >= 1.5 ? "warning" : goldPct <= -0.8 ? "positive" : "warning",
-      statusLabel: goldPct >= 1.5 ? "\uB300\uD53C\uC2E0\uD638" : goldPct <= -0.8 ? "\uC704\uD5D8\uC120\uD638" : "\uC911\uB9BD",
+      status: goldPct >= 2.0 ? "warning" : goldPct <= -1.0 ? "positive" : "warning",
+      statusLabel: goldPct >= 2.0 ? "\uBC29\uC5B4" : goldPct <= -1.0 ? "\uC704\uD5D8\uC120\uD638" : "\uC911\uB9BD",
     },
   ];
 
