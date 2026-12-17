@@ -1650,7 +1650,7 @@ loadChart();
  본 대시보드가 제공하는 시세·모멘텀·비중 가이드는 참고용 정보이며, 투자 판단과 최종 손익에 대한 책임은 투자자 본인에게 있습니다.
  </p>
  <div className={`shrink-0 text-[11px] font-semibold ${theme.mutedText}`}>
- © 시장 컨디션 대시보드
+ © 시장 컨디션 대시보드 · <VisitorCounter className="font-semibold" />
  </div>
  </div>
  </footer>
