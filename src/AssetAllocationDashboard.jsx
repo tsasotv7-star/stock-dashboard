@@ -1540,7 +1540,7 @@ loadChart();
             <div className={`rounded-2xl border p-4 sm:p-5 space-y-3 ${theme.cardBg}`}>
               <div className="flex items-center justify-between">
                 <h3 className={`text-xs font-extrabold ${theme.strongText}`}>
-                  순위 이탈 · 차익실현 및 관망 대기 섹터 (7~10위)
+                  순위 이탈 · 차익실현 및 관망 대기 섹터 (7위~)
                 </h3>
                 <span className={`text-[11px] ${theme.mutedText}`}>
                   매크로·정책 변화 시 TOP 6로 재편입됩니다
