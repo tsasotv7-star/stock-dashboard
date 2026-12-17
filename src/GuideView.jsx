@@ -47,6 +47,7 @@ export default function GuideView({ theme, onGoDashboard }) {
  </p>
  </section>
 
+      <GuideSummaryCard />
  <section
  className={`rounded-2xl border p-6 space-y-4 ${
  isLight
