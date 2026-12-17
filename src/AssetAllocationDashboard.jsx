@@ -85,6 +85,17 @@ function loadSavedPrefs() {
   }
 }
 
+const POLICY_KOREAN_LABELS = {
+  fed_cut: "\uBBF8 연준 금리 인하",
+  k_chips: "\uBC18도체·AI 지원",
+  valueup: "\uAE30업 밸류업",
+  tax_abolish: "\uC138제 혜택",
+  us_grid: "\uBBF8 전력망·투자",
+  defense_tariff: "\uBC29산·통상 변수",
+  kr_ai_semi_2027: "2027 AI·반도체 예산",
+};
+const formatPolicyTag = (tag) => POLICY_KOREAN_LABELS[tag] || tag;
+
 export default function AssetAllocationDashboard() {
   const initialPrefs = useMemo(() => loadSavedPrefs(), []);
 
@@ -1511,7 +1522,7 @@ loadChart();
                               key={idx}
                               className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-400 border border-indigo-500/30"
                             >
-                              정책수혜: {tag}
+                              정책수혜: {formatPolicyTag(tag)}
                             </span>
                           ))}
                         </div>
