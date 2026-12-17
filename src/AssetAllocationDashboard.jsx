@@ -209,7 +209,14 @@ export default function AssetAllocationDashboard() {
   const [chartStyle, setChartStyle] = useState('candle');
 
   const [sectorCalcMode, setSectorCalcMode] = useState(initialPrefs.sectorCalcMode);
-  const [sectorViewMode, setSectorViewMode] = useState('card');
+  const [sectorViewMode, setSectorViewMode] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem('stock_sector_view_mode');
+      return saved === 'pie' || saved === 'card' ? saved : 'card';
+    } catch {
+      return 'card';
+    }
+  });
   const [pinnedSectors, setPinnedSectors] = useState(initialPrefs.pinnedSectors);
   const [mySectorWeights, setMySectorWeights] = useState(initialPrefs.mySectorWeights);
   const [selectedSectorId, setSelectedSectorId] = useState(null);
@@ -1231,7 +1238,7 @@ loadChart();
                 <div className={`inline-flex rounded-xl border p-1 ${theme.subCardBg}`}>
                   <button
                     type="button"
-                    onClick={() => setSectorViewMode('card')}
+                    onClick={() => { setSectorViewMode('card'); try { window.localStorage.setItem('stock_sector_view_mode', 'card'); } catch {} }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                       sectorViewMode === 'card'
                         ? 'bg-cyan-500 text-white'
@@ -1242,7 +1249,7 @@ loadChart();
                   </button>
                   <button
                     type="button"
-                    onClick={() => setSectorViewMode('pie')}
+                    onClick={() => { setSectorViewMode('pie'); try { window.localStorage.setItem('stock_sector_view_mode', 'pie'); } catch {} }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                       sectorViewMode === 'pie'
                         ? 'bg-cyan-500 text-white'
@@ -1300,8 +1307,8 @@ loadChart();
                         })}
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                        <span className={`text-[11px] font-bold ${theme.mutedText}`}>
-                          {sectorCalcMode === 'equity' ? '주식예산 합계' : '권장 합계'}
+                        <span className={`text-xs font-extrabold ${theme.mutedText}`}>
+                          섹터비중 합계
                         </span>
                         <span className={`text-2xl font-black ${theme.strongText}`}>
                           {Math.round(totalPct)}%
@@ -1347,7 +1354,9 @@ loadChart();
                               <div className="text-base font-black text-cyan-400">
                                 {Math.round(sec.recommendedPct)}%
                               </div>
-                              <div className={`text-[10px] ${theme.mutedText}`}>권장 비중</div>
+                              <div className={`text-[11px] font-semibold ${theme.mutedText}`}>
+                                파이 점유 {Math.round((Number(sec.recommendedPct || 0) / totalPct) * 100)}%
+                              </div>
                             </div>
                           </button>
                         );
