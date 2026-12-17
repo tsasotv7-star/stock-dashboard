@@ -581,7 +581,7 @@ loadChart();
                     매크로 비중관리 프로
                   </h1>
                   <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                    100% 비율 전용 · 자동저장 ON
+                    100% 비중 기준 · 자동저장 ON
                   </span>
                 </div>
                 <p className={`${theme.mutedText} text-xs`}>
