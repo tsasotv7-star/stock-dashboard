@@ -322,6 +322,7 @@ const SECTOR_CATALOG = [
   { id: "communication_services", liveKey: "communication_services", name: "커뮤니케이션 서비스 (미디어·플랫폼·통신)", keywords: ["디지털 광고·AI", "플랫폼·콘텐츠", "통신"], policyKey: "kr_ai_semi_2027", baseScore: 60, capBelow240: 13, watchMetrics: "XLC 추세·광고/구독 성장률", flowSignal: "플랫폼·성장/배당 수급" },
   { id: "robot", liveKey: "information_tech", name: "\uB85C\uBD07\u00B7\uD53C\uC9C0\uCEEC AI", keywords: ["\uAD6C\uB3D9\uBD80\u00B7\uC561\uCD94\uC5D0\uC774\uD130", "\uD734\uBA38\uB178\uC774\uB4DC", "\uC790\uB3D9\uD654"], policyKey: "fed_cut", baseScore: 61, capBelow240: 11, watchMetrics: "\uB85C\uBD07\u00B7AI \uC124\uBE44\uD22C\uC790", flowSignal: "\uC131\uC7A5\u00B7\uD14C\uB9C8 \uC218\uAE09" },
   { id: "software", liveKey: "information_tech", name: "\uC18C\uD504\uD2B8\uC6E8\uC5B4\u00B7AI \uD50C\uB7AB\uD3FC", keywords: ["\uC5D4\uD130\uD504\uB77C\uC774\uC988 SW", "\uD074\uB77C\uC6B0\uB4DC\u00B7SaaS", "AI \uC194\uB8E8\uC158"], policyKey: "k_chips", baseScore: 60, capBelow240: 11, watchMetrics: "SW·AI 도입률·클라우드 매출", flowSignal: "성장·SW 수급 로테이션" },
+  { id: "battery", liveKey: "materials", name: "2\uCC28\uC804\uC9C0\u00B7\uC804\uACE0\uCCB4\u00B7ESS", keywords: ["\uC591\uADF9\uC7AC\u00B7\uC18C\uBD80\uC7A5", "\uC804\uACE0\uCCB4 \uBC30\uD130\uB9AC", "ESS\u00B7\uC804\uB825\uC800\uC7A5"], policyKey: "k_chips", baseScore: 60, capBelow240: 11, watchMetrics: "ESS\u00B7전고체 양산·소재 스프레드", flowSignal: "2차전지·소부장 수급 로테이션" },
 ];
 
 export function calculateSectorRotation({
