@@ -1,5 +1,5 @@
 ﻿export function formatSeriesDate(idx, count, timeframe) {
-  const baseDate = new Date(2026, 11, 8);
+  const baseDate = new Date();
   const offset = count - 1 - idx;
   const d = new Date(baseDate);
   if (timeframe === 'daily') {
