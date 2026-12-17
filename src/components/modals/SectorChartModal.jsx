@@ -9,6 +9,7 @@ export default function SectorChartModal({
   onClose,
   theme,
 }) {
+  const [hoveredIdx, setHoveredIdx] = React.useState(null);
   if (!sectorChartData) return null;
   const isLightTheme = theme.isLight;
   const { sector } = sectorChartData;
