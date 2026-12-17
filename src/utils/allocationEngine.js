@@ -88,6 +88,16 @@ export function detectMarketRegime(metrics = {}, sectorStats = {}) {
     };
   }
 
+  if (avgMomentum >= 78 && vix < 20 && above240Ratio >= 0.5) {
+    return {
+      id: "catchup_rotation",
+      badge: "단기 과열 · 차익실현 점검",
+      summary: "단기 상승 온기와 모멘텀이 높아진 과열 점검 구간입니다. 추격 매수보다 목표 초과분 일부 차익실현과 현금 여력을 살피세요.",
+      cashBias: 5,
+      roleFocus: "단기 과열 일부 차익실현 · 추세·수급 균형 조절",
+    };
+  }
+
   if (above240Ratio >= 0.65 && avgMomentum >= 72 && vix < 18) {
     return {
       id: "catchup_rotation",
@@ -95,6 +105,16 @@ export function detectMarketRegime(metrics = {}, sectorStats = {}) {
       summary: "상위 섹터 추세와 모멘텀이 양호하고 변동성이 안정적입니다. 급등 섹터 추격보다 균형과 순환 흐름을 점검하세요.",
       cashBias: -5,
       roleFocus: "주도 섹터 유지 · 240일선 안착 섹터 순환 점검",
+    };
+  }
+
+  if (avgMomentum <= 35 && vix >= 20) {
+    return {
+      id: "oversold_split_buy",
+      badge: "단기 낙폭과대 · 분할매수 검토",
+      summary: "단기 하락 압력과 변동성 부담이 커진 낙폭과대 구간입니다. 공포 매도 대신 분할매수 기준과 현금 여력을 점검하세요.",
+      cashBias: 5,
+      roleFocus: "분할매수 준비 · 240일선 지지 확인 섹터 선별",
     };
   }
 
