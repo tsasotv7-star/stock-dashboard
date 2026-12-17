@@ -902,10 +902,22 @@ loadChart();
                         {p.region}
                       </span>
                       <span className={`text-xs font-extrabold ${isOn ? '' : theme.mutedText}`}>
-                        {p.label}
+                        {p.label || p.name}
                       </span>
                     </div>
-                    <p className={`text-[11px] ${theme.mutedText}`}>{p.impactDesc}</p>
+                    <p className={`text-[11px] leading-relaxed ${theme.mutedText}`}>{p.impactDesc || p.summary}</p>
+                    {Array.isArray(p.impactSectors) && p.impactSectors.length > 0 && (
+                      <div className="flex flex-wrap gap-1 pt-1">
+                        {p.impactSectors.map((secName, idx) => (
+                          <span
+                            key={idx}
+                            className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/25"
+                          >
+                            {secName}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   
                 </div>
