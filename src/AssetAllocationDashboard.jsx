@@ -1305,6 +1305,40 @@ loadChart();
                             />
                           );
                         })}
+                        {(() => {
+                          let labelAccDeg = 0;
+                          return items.map((sec, idx) => {
+                            const val = Number(sec.recommendedPct || 0);
+                            const ratio = val / totalPct;
+                            const sweepDeg = ratio * 360;
+                            const midDeg = labelAccDeg + sweepDeg / 2;
+                            labelAccDeg += sweepDeg;
+
+                            const pctLabel = Math.round(val);
+                            if (pctLabel < 6) return null;
+
+                            const rad = ((midDeg - 90) * Math.PI) / 180;
+                            const lx = 110 + radius * Math.cos(rad);
+                            const ly = 110 + radius * Math.sin(rad);
+
+                            return (
+                              <text
+                                key={`lbl-${sec.id}-${idx}`}
+                                x={lx}
+                                y={ly}
+                                textAnchor="middle"
+                                dominantBaseline="central"
+                                fill="#ffffff"
+                                fontSize="11"
+                                fontWeight="900"
+                                className="pointer-events-none select-none"
+                                style={{ textShadow: "0 1px 3px rgba(0,0,0,0.85)" }}
+                              >
+                                {pctLabel}%
+                              </text>
+                            );
+                          });
+                        })()}
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                         <span className={`text-xs font-extrabold ${theme.mutedText}`}>
