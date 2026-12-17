@@ -1,6 +1,6 @@
 ﻿export default function PolicyView() {
   return (
-    <div className="space-y-8 text-slate-100">
+    <div className="space-y-8 text-slate-100 max-w-7xl mx-auto px-4 sm:px-6 box-border">
       <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
           About & Policies
@@ -26,7 +26,7 @@
         </p>
       </section>
 
-      <section className="grid gap-6 md:grid-cols-2">
+      <section className="grid gap-6 md:grid-cols-2 min-w-0 w-full">
         <article className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
           <h2 className="text-lg font-semibold text-white">
             개인정보처리방침 안내

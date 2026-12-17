@@ -10,7 +10,7 @@
             : 'border-slate-800 bg-slate-900/70'
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 max-w-7xl mx-auto px-4 sm:px-6 box-border">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-sky-400">
               Market & Indicator Guide
@@ -35,7 +35,7 @@
         </p>
       </section>
 
-      <section className="grid gap-6 md:grid-cols-2">
+      <section className="grid gap-6 md:grid-cols-2 min-w-0 w-full">
         <article
           className={`rounded-2xl border p-6 ${
             isLight
@@ -82,7 +82,7 @@
         <h2 className={`text-lg font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>
           자산배분 · 리밸런싱 운용 원칙
         </h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <div className="mt-4 grid gap-4 md:grid-cols-3 min-w-0 w-full">
           <div
             className={`rounded-xl border p-4 ${
               isLight
