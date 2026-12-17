@@ -1615,6 +1615,22 @@ loadChart();
         onClose={() => setSelectedSectorId(null)}
         theme={theme}
       />
+      <footer
+        id="dashboard-site-footer"
+        className={`max-w-7xl mx-auto px-4 sm:px-6 pb-8 pt-2`}
+      >
+        <div
+          className={`rounded-2xl border px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs ${theme.subCardBg}`}
+        >
+          <p className={`leading-relaxed ${isLightTheme ? 'text-slate-600' : 'text-slate-400'}`}>
+            <strong className={`font-extrabold ${theme.strongText}`}>투자 유의사항(면책):</strong>{' '}
+            본 대시보드가 제공하는 시세·모멘텀·비중 가이드는 참고용 정보이며, 투자 판단과 최종 손익에 대한 책임은 투자자 본인에게 있습니다.
+          </p>
+          <div className={`shrink-0 text-[11px] font-semibold ${theme.mutedText}`}>
+            © 2026 코스피 야간선물 · 섹터 로테이션 대시보드
+          </div>
+        </div>
+      </footer>
     </div>
   );
 
