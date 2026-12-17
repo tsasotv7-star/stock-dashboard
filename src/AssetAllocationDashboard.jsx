@@ -916,7 +916,7 @@ loadChart();
           )}
         </section>
 
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <section className="max-h-[420px] overflow-y-auto pr-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
               <div className={`lg:col-span-4 rounded-2xl border p-5 flex flex-col items-center justify-center ${theme.cardBg}`}>
                 <div className={`text-xs font-extrabold mb-2 ${theme.mutedText}`}>
                   종합 시장 컨디션 인디케이터
