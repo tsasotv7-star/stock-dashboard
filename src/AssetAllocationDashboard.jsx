@@ -1187,7 +1187,8 @@ loadChart();
         )}
 
         {activeTab === 'sector' && (
-          <section className="space-y-2">
+          <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+          <section className="space-y-4">
             <div className={`rounded-2xl border p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 ${theme.cardBg}`}>
               <div>
                 <h2 className={`text-base font-extrabold ${theme.strongText}`}>
@@ -1198,54 +1199,6 @@ loadChart();
                 </p>
               </div>
 
-              <nav className="flex items-center gap-1.5 bg-slate-800/40 p-1 rounded-xl border border-slate-700/50">
-            <button
-              type="button"
-              onClick={() => setPageView("dashboard")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                pageView === "dashboard"
-                  ? "bg-emerald-600 text-white"
-                  : "hover:bg-slate-700/40"
-              }`}
-            >
-              자산배분 대시보드
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPageView("dashboard");
-                setTimeout(() => {
-                  document.getElementById("sector-allocation-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }, 50);
-              }}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold transition hover:bg-slate-700/40"
-            >
-              섹터 배분
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setPageView("guide")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                pageView === "guide"
-                  ? "bg-emerald-600 text-white"
-                  : "hover:bg-slate-700/40"
-              }`}
-            >
-              지표 해설·가이드
-            </button>
-            <button
-              type="button"
-              onClick={() => setPageView("policy")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                pageView === "policy"
-                  ? "bg-emerald-600 text-white"
-                  : "hover:bg-slate-700/40"
-              }`}
-            >
-              사이트 소개·정책
-            </button>
-          </nav>
           <div className="flex items-center gap-2">
                 <span className={`text-xs font-bold ${theme.mutedText}`}>비중 계산 기준:</span>
                 <div className={`inline-flex rounded-xl p-1 border ${theme.subCardBg}`}>
@@ -1466,40 +1419,8 @@ loadChart();
               </div>
             </div>
           </section>
+          </main>
         )}
-
-<footer className={`max-w-7xl mx-auto px-4 sm:px-6 pb-8 pt-0.5 text-xs ${theme.mutedText}`}>
-        <div className={`rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-2 ${theme.subCardBg}`}>
-          
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => { setPageView("guide"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-              className="underline hover:text-emerald-400"
-            >
-              지표 해설·가이드
-            </button>
-            <button
-              type="button"
-              onClick={() => { setPageView("policy"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-              className="underline hover:text-emerald-400"
-            >
-              개인정보처리방침 · 면책조항
-            </button>
-            <span>최종 투자 판단과 책임은 이용자 본인에게 있습니다.</span>
-          </div>
-        </div>
-      </footer>
-
-      <MetricChartModal
-        chartData={selectedChartData}
-        chartStyle={chartStyle}
-        setChartStyle={setChartStyle}
-        chartTimeframe={chartTimeframe}
-        setChartTimeframe={setChartTimeframe}
-        onClose={() => setSelectedMetricKey(null)}
-        theme={theme}
-      />
 
       <SectorChartModal
         sectorChartData={selectedSectorChart}
