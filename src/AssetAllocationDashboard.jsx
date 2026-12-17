@@ -1351,24 +1351,9 @@ loadChart();
                       <div className="flex items-center justify-between text-xs">
                         <span className={theme.mutedText}>모멘텀 스코어: <strong>{sec.score}점</strong></span>
                         <span className="font-extrabold text-cyan-500 text-sm">
-                          권장 {Math.round(sec.recommendedPct)}%
+                          권장 포트비중 {Math.round(sec.recommendedPct)}%
                         </span>
                       </div>
-
-                      <div className="space-y-1">
-                        <div className="mt-2.5">
-                            <div className="flex items-center justify-between text-xs mb-1.5">
-                              <span className={theme.mutedText}>권장 포트비중</span>
-                              <span className="font-extrabold text-cyan-400">{sec.recommendedPct}%</span>
-                            </div>
-                            <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-300"
-                                style={{ width: `${Math.min(100, Math.max(0, sec.recommendedPct * 2.5))}%` }}
-                              />
-                            </div>
-                          </div>
-                    </div>
                       </div>
 
                     <div className="flex items-center justify-between text-[11px] pt-1">
