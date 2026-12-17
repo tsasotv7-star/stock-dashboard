@@ -321,6 +321,7 @@ const SECTOR_CATALOG = [
   { id: "materials", liveKey: "materials", name: "소재 (화학·철강·광물·배터리소재)", keywords: ["원자재 사이클", "중국 경기", "소재 스프레드"], policyKey: "k_chips", baseScore: 60, capBelow240: 12, watchMetrics: "XLB 추세·글로벌 제조업 PMI", flowSignal: "경기 순환 소재 수급" },
   { id: "communication_services", liveKey: "communication_services", name: "커뮤니케이션 서비스 (미디어·플랫폼·통신)", keywords: ["디지털 광고·AI", "플랫폼·콘텐츠", "통신"], policyKey: "kr_ai_semi_2027", baseScore: 60, capBelow240: 13, watchMetrics: "XLC 추세·광고/구독 성장률", flowSignal: "플랫폼·성장/배당 수급" },
   { id: "robot", liveKey: "information_tech", name: "\uB85C\uBD07\u00B7\uD53C\uC9C0\uCEEC AI", keywords: ["\uAD6C\uB3D9\uBD80\u00B7\uC561\uCD94\uC5D0\uC774\uD130", "\uD734\uBA38\uB178\uC774\uB4DC", "\uC790\uB3D9\uD654"], policyKey: "fed_cut", baseScore: 61, capBelow240: 11, watchMetrics: "\uB85C\uBD07\u00B7AI \uC124\uBE44\uD22C\uC790", flowSignal: "\uC131\uC7A5\u00B7\uD14C\uB9C8 \uC218\uAE09" },
+  { id: "software", liveKey: "information_tech", name: "\uC18C\uD504\uD2B8\uC6E8\uC5B4\u00B7AI \uD50C\uB7AB\uD3FC", keywords: ["\uC5D4\uD130\uD504\uB77C\uC774\uC988 SW", "\uD074\uB77C\uC6B0\uB4DC\u00B7SaaS", "AI \uC194\uB8E8\uC158"], policyKey: "k_chips", baseScore: 60, capBelow240: 11, watchMetrics: "SW·AI 도입률·클라우드 매출", flowSignal: "성장·SW 수급 로테이션" },
 ];
 
 export function calculateSectorRotation({
