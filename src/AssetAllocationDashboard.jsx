@@ -1356,41 +1356,20 @@ loadChart();
                       </div>
 
                       <div className="space-y-1">
-                        <div className="flex justify-between text-[11px]">
-                          <span className={theme.mutedText}>내 현재 비중: {sec.myPct}%</span>
-                          <span
-                            className={`font-extrabold ${
-                              sec.diffPct > 0
-                                ? 'text-emerald-500'
-                                : sec.diffPct < 0
-                                ? 'text-rose-500'
-                                : theme.mutedText
-                            }`}
-                          >
-                            {sec.diffPct > 0
-                              ? `+${Math.round(sec.diffPct)}%p 확대 권장`
-                              : sec.diffPct < 0
-                              ? `${Math.round(sec.diffPct)}%p 축소 권장`
-                              : '목표 비중 일치'}
-                          </span>
-                        </div>
-                        <input
-                          type="range"
-                          min={0}
-                          max={50}
-                          step={1}
-                          value={sec.myPct}
-                          onClick={(e) => e.stopPropagation()}
-                          onChange={(e) =>
-                            setMySectorWeights((prev) => ({
-                              ...prev,
-                              [sec.id]: Number(e.target.value),
-                            }))
-                          }
-                          className="w-full accent-cyan-500 cursor-pointer"
-                        />
-                      </div>
+                        <div className="mt-2.5">
+                            <div className="flex items-center justify-between text-xs mb-1.5">
+                              <span className={theme.mutedText}>권장 포트비중</span>
+                              <span className="font-extrabold text-cyan-400">{sec.recommendedPct}%</span>
+                            </div>
+                            <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-300"
+                                style={{ width: `${Math.min(100, Math.max(0, sec.recommendedPct * 2.5))}%` }}
+                              />
+                            </div>
+                          </div>
                     </div>
+                      </div>
 
                     <div className="flex items-center justify-between text-[11px] pt-1">
                       <span className={theme.mutedText}>클릭 시 상대강도(RS) 추이 차트</span>
