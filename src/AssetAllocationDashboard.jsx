@@ -1651,7 +1651,6 @@ loadChart();
  </p>
  <div className={`shrink-0 text-[11px] font-semibold ${theme.mutedText}`}>
  © 시장 컨디션 대시보드
-            <VisitorCounter className="ml-2 font-semibold" />
  </div>
  </div>
  </footer>
