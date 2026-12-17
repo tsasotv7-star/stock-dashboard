@@ -778,6 +778,16 @@ loadChart();
               </span>
               {autoMacroCalendar.eventItems.map((ev) => {
                 const active = !!calendarEvents[ev.key];
+                const pctVal = Number(sec.changePct);
+                const hasPct = Number.isFinite(pctVal);
+                const pctText = hasPct ? (pctVal > 0 ? "+" : "") + pctVal.toFixed(2) + "%" : null;
+                const pctClass = !hasPct
+                  ? "bg-slate-800 text-slate-300 border-slate-700"
+                  : pctVal > 0
+                    ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                    : pctVal < 0
+                      ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
+                      : "bg-slate-800 text-slate-300 border-slate-700";
                 return (
                   <div
                     key={ev.key}
@@ -1247,6 +1257,11 @@ loadChart();
                           <span className="px-2 py-0.5 rounded-md text-[11px] font-black bg-cyan-500 text-white">
                             {sec.rank}위
                           </span>
+                          {pctText && (
+                            <span className={`px-2 py-0.5 rounded-md text-[11px] font-extrabold border ${pctClass}`}>
+                              {pctText}
+                            </span>
+                          )}
                           {sec.isNewLeader && (
                             <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-500/15 text-rose-500 border border-rose-500/30">
                               NEW 주도주 진입
@@ -1404,9 +1419,14 @@ loadChart();
                     className={`text-left rounded-xl border p-3 flex items-center justify-between gap-2 transition hover:border-slate-500 ${theme.subCardBg}`}
                   >
                     <div>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         <span className={`text-[10px] font-bold ${theme.mutedText}`}>{i + 7}위</span>
                         <span className={`text-xs font-bold ${theme.strongText}`}>{sec.name}</span>
+                        {Number.isFinite(Number(sec.changePct)) && (
+                          <span className={`text-[10px] font-extrabold ${Number(sec.changePct) > 0 ? "text-emerald-400" : Number(sec.changePct) < 0 ? "text-rose-400" : theme.mutedText}`}>
+                            {(Number(sec.changePct) > 0 ? "+" : "") + Number(sec.changePct).toFixed(2) + "%"}
+                          </span>
+                        )}
                       </div>
                       <div className={`text-[11px] mt-0.5 ${theme.mutedText}`}>
                         #{sec.keywords ? sec.keywords[0] : ''}
