@@ -2,7 +2,7 @@
   const isLight = theme === 'light';
 
   return (
-    <div className={`space-y-8 ${isLight ? 'text-slate-800' : 'text-slate-100'}`}>
+    <div className={`max-w-7xl mx-auto px-4 sm:px-6 box-border space-y-8 ${isLight ? 'text-slate-800' : 'text-slate-100'}`}>
       <section
         className={`rounded-2xl border p-6 ${
           isLight
