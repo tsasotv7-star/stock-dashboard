@@ -578,7 +578,7 @@ loadChart();
  <div>
  <div className="flex flex-wrap items-center gap-2">
  <h1 className={`text-base sm:text-lg font-extrabold tracking-tight ${theme.strongText}`}>
- 매크로 비중관리 프로
+ 현금비중 · 섹터 흐름 보드
  </h1>
  <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
  100% 비중 기준 · 자동저장 ON
@@ -1649,7 +1649,7 @@ loadChart();
  본 대시보드가 제공하는 시세·모멘텀·비중 가이드는 참고용 정보이며, 투자 판단과 최종 손익에 대한 책임은 투자자 본인에게 있습니다.
  </p>
  <div className={`shrink-0 text-[11px] font-semibold ${theme.mutedText}`}>
- © 2026 코스피 야간선물 · 섹터 로테이션 대시보드
+ © 시장 컨디션 대시보드
  </div>
  </div>
  </footer>
