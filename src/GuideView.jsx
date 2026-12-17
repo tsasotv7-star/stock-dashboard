@@ -17,14 +17,14 @@ export default function GuideView({ theme, onGoDashboard }) {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-sky-400">
-              Guide & How To Use
+              Guide & Market Framework
             </p>
             <h1
               className={`mt-1.5 text-2xl font-bold ${
                 isLight ? "text-slate-900" : "text-white"
               }`}
             >
-              지표 해설 · 대시보드 사용 가이드
+              지표 해설 · 현금·섹터 가이드
             </h1>
           </div>
           {onGoDashboard && (
@@ -42,8 +42,8 @@ export default function GuideView({ theme, onGoDashboard }) {
             isLight ? "text-slate-600" : "text-slate-300"
           }`}
         >
-          시장 분위기에 맞춰 현금 비중을 조절하고, 초보자도 섹터 흐름을 놓치지 않도록
-          길잡이 역할을 하는 화면입니다. 모든 수치는 투자 판단을 돕는 참고용입니다.
+          시장 분위기에 맞춰 현금 비중을 조절하고, 초보자도 섹터 흐름과 지수 신호를
+          차분히 읽을 수 있도록 정리한 참고용 가이드입니다.
         </p>
       </section>
 
@@ -75,7 +75,7 @@ export default function GuideView({ theme, onGoDashboard }) {
                 isLight ? "text-slate-600" : "text-slate-300"
               }`}
             >
-              지수·선물 흐름이 안정적이고 변동성·금리·환율 부담이 크지 않을 때입니다.
+              지수·선물 흐름이 안정적이고 변동성·금리·환율 압력이 크지 않을 때입니다.
               주도 섹터 중심으로 비중을 유지하되, 흔들림 대비 최소 현금은 남깁니다.
             </p>
           </div>
@@ -93,8 +93,8 @@ export default function GuideView({ theme, onGoDashboard }) {
                 isLight ? "text-slate-600" : "text-slate-300"
               }`}
             >
-              우호 신호와 부담 신호가 섞여 방향성이 엇갈리는 구간입니다. 성급히 현금을
-              소진하기보다 기본 현금 비중을 지키며 분할로 대응합니다.
+              우호 신호와 경계 신호가 섞여 방향성이 엇갈리는 구간입니다. 성급히 현금을
+              다 쓰거나 빼기보다 기본 현금 비중을 지키며 분할로 대응합니다.
             </p>
           </div>
 
@@ -112,7 +112,7 @@ export default function GuideView({ theme, onGoDashboard }) {
               }`}
             >
               변동성 확대, 금리·환율·유가 급등, 안전자산 방어 신호나 주요 일정이 겹칠
-              때입니다. 현금 버퍼를 늘려 심리적 흔들림과 조정 리스크를 줄입니다.
+              때입니다. 현금 버퍼를 늘려 계좌 흔들림과 조정 리스크를 줄입니다.
             </p>
           </div>
         </div>
@@ -147,7 +147,7 @@ export default function GuideView({ theme, onGoDashboard }) {
               }`}
             >
               국내 섹터는 240일선, 글로벌·미국 연계 흐름은 200일선을 큰 길잡이로 봅니다.
-              추세 위 섹터는 주력 후보, 아래 섹터는 반등 확인용 보수 후보로 구분합니다.
+              추세 위 섹터는 주력 후보, 아래 섹터는 반등 확인용 보수 후보로 봅니다.
             </p>
           </div>
 
@@ -158,14 +158,14 @@ export default function GuideView({ theme, onGoDashboard }) {
                 : "border-slate-800 bg-slate-950/60"
             }`}
           >
-            <h3 className="font-semibold text-sky-400">급등 테마 추격·쏠림 방지</h3>
+            <h3 className="font-semibold text-sky-400">급등 추격·하락 몰빵 방지</h3>
             <p
               className={`mt-2 text-sm leading-relaxed ${
                 isLight ? "text-slate-600" : "text-slate-300"
               }`}
             >
-              단기 급등 테마를 뒤따라가거나 하락 추세 섹터에 한 번에 몰빵하지 않도록,
-              정책·수급 흐름과 함께 100% 비중 기준 안에서 균형을 점검합니다.
+              단기 급등 테마를 쫓아가거나 하락 추세 섹터에 한 번에 몰아넣지 않도록,
+              정책·수급과 100% 비중 기준 안에서 균형을 점검합니다.
             </p>
           </div>
 
@@ -201,7 +201,94 @@ export default function GuideView({ theme, onGoDashboard }) {
             isLight ? "text-slate-900" : "text-white"
           }`}
         >
-          3. 화면·조작 기능 활용법
+          3. 지수 급등·폭락 시 차익실현·분할매수 &amp; 전문가 판별 기준
+        </h2>
+        <div className="grid gap-4 md:grid-cols-2 min-w-0 w-full">
+          <div
+            className={`rounded-xl border p-4 space-y-2 ${
+              isLight
+                ? "border-slate-200 bg-slate-50"
+                : "border-slate-800 bg-slate-950/60"
+            }`}
+          >
+            <h3 className="font-semibold text-amber-400">단기 급등·과열 시 → 일부 차익실현·현금 확대</h3>
+            <p
+              className={`text-sm leading-relaxed ${
+                isLight ? "text-slate-600" : "text-slate-300"
+              }`}
+            >
+              단기간에 지수가 가파르게 오르거나 이격도·RSI·ADR 등 과열 신호가 쌓이면
+              추격 매수 대신 일부 차익실현과 현금 비중 확대(+5~10%p 수준)를 검토합니다.
+              추세가 더 이어질 수 있으므로 한 번에 전량 매도하기보다 단계적으로 나눕니다.
+            </p>
+          </div>
+
+          <div
+            className={`rounded-xl border p-4 space-y-2 ${
+              isLight
+                ? "border-slate-200 bg-slate-50"
+                : "border-slate-800 bg-slate-950/60"
+            }`}
+          >
+            <h3 className="font-semibold text-sky-400">단기 폭락·낙폭과대 시 → 분할매수 접근</h3>
+            <p
+              className={`text-sm leading-relaxed ${
+                isLight ? "text-slate-600" : "text-slate-300"
+              }`}
+            >
+              단기간 급락으로 낙폭과대 구간에 진입할 때는 공포 매도보다 미리 정한 횟수(3~4차)에
+              맞춰 조금씩 나누어 들어가는 분할매수를 검토합니다. 바닥 확인 전 한 번에 큰
+              금액을 넣지 않고 VIX·추세 안정 신호를 함께 살핍니다.
+            </p>
+          </div>
+        </div>
+
+        <div
+          className={`rounded-xl border p-4 ${
+            isLight
+              ? "border-slate-200 bg-slate-50"
+              : "border-slate-800 bg-slate-950/60"
+          }`}
+        >
+          <h3 className="font-semibold text-emerald-400">전문가들이 지수를 읽을 때 함께 보는 기준</h3>
+          <ul
+            className={`mt-2 space-y-2 text-sm leading-relaxed list-disc pl-5 ${
+              isLight ? "text-slate-600" : "text-slate-300"
+            }`}
+          >
+            <li>
+              <strong>이평선 조합(20일·60일선 vs 125일·200일·240일선):</strong> 20일·60일선
+              이탈이나 데드크로스는 단·중기 숨고르기·조정 경계 신호로 보되, 횡보장에서의
+              잦은 속임수(휩소)를 피하기 위해 종가 기준과 장기 추세선 위치를 함께 봅니다.
+            </li>
+            <li>
+              <strong>이격도·RSI·ADR·VIX 공식·기준:</strong> 이격도는 (현재 지수 ÷ 이동평균선)
+              × 100으로 과열·이격 부담을 보고, RSI(14일)는 과매수(70↑)·과매도(30↓),
+              ADR(상승·하락 종목 비율)은 시장 전반의 참여 강도, VIX는 변동성·공포 수위를
+              보여줍니다.
+            </li>
+            <li>
+              <strong>시장 폭(Breadth)과 수급:</strong> 일부 대형주만 지수를 떠받치는지,
+              대다수 종목이 함께 움직이는지와 외국인·기관 수급·금리·환율 흐름을 종합해
+              단일 지표 착시를 걸러냅니다.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section
+        className={`rounded-2xl border p-6 space-y-4 ${
+          isLight
+            ? "border-slate-200 bg-white"
+            : "border-slate-800 bg-slate-900/60"
+        }`}
+      >
+        <h2
+          className={`text-lg font-semibold ${
+            isLight ? "text-slate-900" : "text-white"
+          }`}
+        >
+          4. 화면·조작 기능 활용법
         </h2>
         <div className="grid gap-4 md:grid-cols-3 min-w-0 w-full">
           <div
@@ -273,7 +360,7 @@ export default function GuideView({ theme, onGoDashboard }) {
               isLight ? "text-slate-900" : "text-white"
             }`}
           >
-            4. 10대 핵심 지표 읽는 법
+            5. 10대 핵심 지표 읽는 법
           </h2>
           <ul
             className={`mt-3 space-y-2 text-sm leading-relaxed list-disc pl-5 ${
@@ -311,7 +398,7 @@ export default function GuideView({ theme, onGoDashboard }) {
               isLight ? "text-slate-900" : "text-white"
             }`}
           >
-            5. 정책·일정·운용 기본 원칙
+            6. 정책·일정·운용 기본 원칙
           </h2>
           <ul
             className={`mt-3 space-y-2 text-sm leading-relaxed list-disc pl-5 ${
