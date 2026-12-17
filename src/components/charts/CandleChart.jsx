@@ -14,7 +14,7 @@ export default function CandleChart({
 
   const width = 680;
   const height = 240;
-  const pad = { top: 22, right: 24, bottom: 32, left: 52 };
+  const pad = { top: 24, right: 24, bottom: 36, left: 58 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
@@ -63,7 +63,7 @@ export default function CandleChart({
   const yTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => minVal + t * (maxVal - minVal));
   const activeCandle = hoverIdx !== null && data[hoverIdx] ? data[hoverIdx] : null;
   const gridStroke = isLightTheme ? '#e2e8f0' : '#1e293b';
-  const axisFill = isLightTheme ? '#475569' : '#64748b';
+  const axisFill = isLightTheme ? '#334155' : '#cbd5e1';
 
   return (
     <div className="relative w-full h-full select-none">
@@ -98,7 +98,7 @@ export default function CandleChart({
           return (
             <g key={i}>
               <line x1={pad.left} y1={yPos} x2={pad.left + plotW} y2={yPos} stroke={gridStroke} strokeDasharray="3 3" />
-              <text x={pad.left - 8} y={yPos + 4} textAnchor="end" fill={axisFill} fontSize="10">
+              <text x={pad.left - 10} y={yPos + 4.5} textAnchor="end" fill={axisFill} fontSize="13" fontWeight="600">
                 {tick.toFixed(Math.abs(tick) >= 100 ? 0 : 1)}
               </text>
             </g>
@@ -176,7 +176,7 @@ export default function CandleChart({
           const step = Math.ceil(data.length / 6);
           if (i % step !== 0 && i !== data.length - 1) return null;
           return (
-            <text key={i} x={getX(i)} y={height - 8} textAnchor="middle" fill={axisFill} fontSize="10">
+            <text key={i} x={getX(i)} y={height - 8} textAnchor="middle" fill={axisFill} fontSize="13" fontWeight="600">
               {d.label}
             </text>
           );

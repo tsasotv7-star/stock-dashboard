@@ -19,7 +19,7 @@ export default function LineChart({
 
   const width = 680;
   const height = 240;
-  const pad = { top: 22, right: 24, bottom: 32, left: 52 };
+  const pad = { top: 24, right: 24, bottom: 36, left: 58 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
@@ -47,25 +47,38 @@ export default function LineChart({
   const yTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => minVal + t * (maxVal - minVal));
   const activePoint = hoverIdx !== null && data[hoverIdx] ? data[hoverIdx] : null;
   const gridStroke = isLightTheme ? '#e2e8f0' : '#1e293b';
-  const axisFill = isLightTheme ? '#475569' : '#64748b';
+  const axisFill = isLightTheme ? '#334155' : '#cbd5e1';
 
   return (
     <div className="relative w-full h-full select-none">
       {activePoint && (
         <div
-          className={`pointer-events-none absolute top-2 right-3 z-10 rounded-xl border px-3 py-2 text-xs shadow-lg ${
-            isLightTheme ? 'bg-white/95 border-slate-300 text-slate-800' : 'bg-slate-900/95 border-slate-700 text-slate-200'
+          className={`pointer-events-none absolute top-2 right-3 z-10 rounded-xl border px-3.5 py-2.5 text-xs shadow-xl space-y-1 ${
+            isLightTheme
+              ? 'bg-white/95 border-slate-300 text-slate-900'
+              : 'bg-slate-950/95 border-cyan-500/40 text-slate-100'
           }`}
         >
-          <div className="font-bold mb-1">{activePoint.label}</div>
-          <div style={{ color: primaryColor }} className="font-semibold">
-            {primaryLabel}: {activePoint[primaryKey]}
-            {unit}
+          <div className="flex items-center justify-between gap-3 border-b border-slate-700/60 pb-1">
+            <span className="text-xs font-extrabold tracking-tight">{activePoint.label}</span>
+            <span className="text-[11px] font-semibold text-slate-400">기준 시점</span>
+          </div>
+          <div style={{ color: primaryColor }} className="text-xs font-extrabold">
+            {primaryLabel}:{' '}
+            <span className="text-sm font-black">
+              {typeof activePoint[primaryKey] === 'number'
+                ? activePoint[primaryKey].toFixed(2)
+                : activePoint[primaryKey]}
+              {unit}
+            </span>
           </div>
           {typeof activePoint[secondaryKey] === 'number' && (
-            <div className="text-amber-500 text-[11px]">
-              {secondaryLabel}: {activePoint[secondaryKey]}
-              {unit}
+            <div className="text-amber-400 text-xs font-bold">
+              {secondaryLabel}:{' '}
+              <span className="font-black">
+                {activePoint[secondaryKey].toFixed(2)}
+                {unit}
+              </span>
             </div>
           )}
         </div>
@@ -88,7 +101,7 @@ export default function LineChart({
           return (
             <g key={i}>
               <line x1={pad.left} y1={yPos} x2={pad.left + plotW} y2={yPos} stroke={gridStroke} strokeDasharray="3 3" />
-              <text x={pad.left - 8} y={yPos + 4} textAnchor="end" fill={axisFill} fontSize="10">
+              <text x={pad.left - 10} y={yPos + 4.5} textAnchor="end" fill={axisFill} fontSize="13" fontWeight="600">
                 {tick.toFixed(Math.abs(tick) >= 100 ? 0 : 1)}
               </text>
             </g>
@@ -141,7 +154,7 @@ export default function LineChart({
           const step = Math.ceil(data.length / 6);
           if (i % step !== 0 && i !== data.length - 1) return null;
           return (
-            <text key={i} x={getX(i)} y={height - 8} textAnchor="middle" fill={axisFill} fontSize="10">
+            <text key={i} x={getX(i)} y={height - 8} textAnchor="middle" fill={axisFill} fontSize="13" fontWeight="600">
               {d.label}
             </text>
           );
