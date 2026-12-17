@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import GuideView from './GuideView';
 import PolicyView from './PolicyView';
 import { UI_THEMES, SCENARIOS, POLICY_DEFINITIONS } from './data/marketConfig';
@@ -945,7 +945,7 @@ loadChart();
  </span>
  <span className={`text-xs font-semibold ${theme.mutedText}`}>
 <div className="flex items-center gap-2 text-xs">
- <span className={theme.mutedText}>평상시 기본 현금 기준:</span>
+ <span className="text-sm font-semibold text-amber-300 tracking-tight">평상시 기본 현금 기준:</span>
  <select
  value={baseCashBaseline}
  onChange={(e) => {
