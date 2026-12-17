@@ -68,7 +68,17 @@ export function detectMarketRegime(metrics = {}, sectorStats = {}) {
   const above240Ratio = Number(sectorStats.above240Ratio ?? 0.4);
   const avgMomentum = Number(sectorStats.avgMomentum ?? 60);
 
-  if (vix >= 23 || (nasdaq < -1.0 && kospiNight < -0.8) || above240Ratio < 0.3) {
+      if (vix >= 26 && above240Ratio < 0.25) {
+    return {
+      id: "oversold_split_buy",
+      badge: "단기 낙폭과대 · 분할매수 검토",
+      summary: "단기 급락으로 낙폭과대 구간에 진입했습니다. 한 번에 큰 금액을 넣기보다 3~4회 나누어 분할매수를 검토하세요.",
+      cashBias: 5,
+      roleFocus: "3~4회 분할매수 · 240일선 안정 섹터 선별",
+    };
+  }
+
+  if (vix >= 25 || (nasdaq < -1.0 && kospiNight < -0.8) || above240Ratio < 0.25) {
     return {
       id: "theme_defense",
       badge: "\uB2E8\uAE30 \uD14C\uB9C8\u00B7\uBC29\uC5B4 \uAD6D\uBA74",
@@ -498,7 +508,9 @@ export function buildAdvisorGuidance(arg1 = {}, arg2 = [], arg3 = 15) {
 
   const holderMsg =
     regimeId === "theme_defense"
-      ? "\uBCC0\uB3D9\uC131 \uACBD\uACC4 \uAD6C\uAC04\uC785\uB2C8\uB2E4. 240\uC77C\uC120 \uD558\uD68C \uC139\uD130\uC640 \uACFC\uB300 \uBCF4\uC720 \uC885\uBAA9\uC740 \uBC18\uB4F1 \uC2DC \uBD84\uD560 \uCD95\uC18C\uD574 \uD604\uAE08 " + targetCash + "% \uBC84\uD37C\uB97C \uBA3C\uC800 \uD655\uBCF4\uD558\uC138\uC694."
+      ? "\uBCC0\uB3D9\uC131 \uACBD\uACC4 \uAD6C\uAC04\uC785\uB2C8\uB2E4. 240\uC77C\uC120 \uD558\uD68C \uC139\uD130\uC640 \uACFC\uB300 \uBCF4\uC720 \uC885\uBAA9\uC740 \uBC18\uB4F1 \uC2DC \uB098\uB204\uC5B4 \uC904\uC774\uACE0, \uBAA9\uD45C \uD604\uAE08 " + targetCash + "% \uC218\uC900\uAE4C\uC9C0 \uB2E8\uACC4\uC801\uC73C\uB855 \uD604\uAE08\uC744 \uD655\uBCF4\uD558\uC138\uC694."
+      : regimeId === "oversold_split_buy"
+        ? "\uB2E8\uAE30 \uB099\uD3ED\uACFC\uB300 \uAD6C\uAC04\uC785\uB2C8\uB2E4. \uACF5\uD3EC \uB9E4\uB3C4\uBCF4\uB2E4 3~4\uCC28 \uBD84\uD560\uB9E4\uC218\uB97C \uAC80\uD1A0\uD558\uB418, \uD55C \uBC88\uC5D0 \uD070 \uBE44\uC911\uC744 \uC2E3\uC9C0 \uB9D0\uACE0 \uBAA9\uD45C \uD600\uAE08(" + targetCash + "%) \uC5EC\uB825\uB9CC \uB098\uB204\uC5B4 \uC6C0\uC9C1\uC774\uC138\uC694."
       : regimeId === "catchup_rotation"
         ? "\uAE09\uB4F1\uD55C \uC8FC\uB3C4 \uC139\uD130\uB294 \uBAA9\uD45C \uBE44\uC911 \uCD08\uACFC\uBD84(+3%p \uC774\uC0C1)\uB9CC \uC77C\uBD80 \uCC28\uC775 \uC2E4\uD604\uD558\uACE0, 240\uC77C\uC120 \uC9C0\uC9C0\uAC00 \uD655\uC778\uB418\uB294 \uD0A4\uB9DE\uCD94\uAE30 \uC139\uD130\uB85C \uADE0\uD615\uC744 \uB9DE\uCD94\uC138\uC694."
         : "\uC218\uAE09\u00B7\uC2E4\uC801 \uC8FC\uB3C4 \uC139\uD130(" + (leaders || "TOP 3") + ") \uC911\uC2EC \uBCF4\uC720\uB97C \uC720\uC9C0\uD558\uB418, \uBAA9\uD45C \uBE44\uC911\uBCF4\uB2E4 \uD06C\uAC8C \uBC8C\uC5B4\uC9C4 \uC139\uD130\uB9CC 1~2% \uB2E8\uC704\uB85C \uB9AC\uBC38\uB7F0\uC2F1\uD558\uC138\uC694.";
