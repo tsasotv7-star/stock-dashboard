@@ -166,7 +166,7 @@ export function computeAutoMacroCalendar(now = new Date(), windowDays = 3) {
           key: "expiry",
           dday: formatDdayBadge(expiryDiff),
           diffDays: expiryDiff,
-          label: "선물·옵션 만기일",
+          label: "선물·옵션 만기일 (국내)",
           buf: "+2%p 자동반영",
           active: expiryActive,
         },
@@ -178,7 +178,7 @@ export function computeAutoMacroCalendar(now = new Date(), windowDays = 3) {
       eventItems: [
         { key: "cpi", dday: "예정", diffDays: 99, label: "미국 CPI 발표", buf: "+3%p 자동반영", active: false },
         { key: "fomc", dday: "예정", diffDays: 99, label: "FOMC 금리결정", buf: "+3%p 자동반영", active: false },
-        { key: "expiry", dday: "예정", diffDays: 99, label: "선물·옵션 만기일", buf: "+2%p 자동반영", active: false },
+        { key: "expiry", dday: "예정", diffDays: 99, label: "선물·옵션 만기일 (국내)", buf: "+2%p 자동반영", active: false },
       ],
     };
   }
