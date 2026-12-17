@@ -1252,7 +1252,7 @@ loadChart();
                     onClick={() => { setSectorViewMode('pie'); try { window.localStorage.setItem('stock_sector_view_mode', 'pie'); } catch {} }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                       sectorViewMode === 'pie'
-                        ? 'bg-cyan-500 text-white'
+                        ? 'bg-emerald-500 text-white'
                         : `${theme.mutedText}`
                     }`}
                   >
