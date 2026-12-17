@@ -1317,7 +1317,7 @@ loadChart();
                             const pctLabel = Math.round(val);
                             if (pctLabel < 6) return null;
 
-                            const rad = ((midDeg - 90) * Math.PI) / 180;
+                            const rad = (midDeg * Math.PI) / 180;
                             const lx = 110 + radius * Math.cos(rad);
                             const ly = 110 + radius * Math.sin(rad);
 
@@ -1326,13 +1326,14 @@ loadChart();
                                 key={`lbl-${sec.id}-${idx}`}
                                 x={lx}
                                 y={ly}
+                                transform={`rotate(90 ${lx} ${ly})`}
                                 textAnchor="middle"
                                 dominantBaseline="central"
                                 fill="#ffffff"
-                                fontSize="11"
+                                fontSize="11.5"
                                 fontWeight="900"
                                 className="pointer-events-none select-none"
-                                style={{ textShadow: "0 1px 3px rgba(0,0,0,0.85)" }}
+                                style={{ paintOrder: "stroke", stroke: "rgba(15,23,42,0.85)", strokeWidth: "3px", strokeLinejoin: "round" }}
                               >
                                 {pctLabel}%
                               </text>
