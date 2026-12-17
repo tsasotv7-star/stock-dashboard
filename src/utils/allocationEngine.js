@@ -68,45 +68,44 @@ export function detectMarketRegime(metrics = {}, sectorStats = {}) {
   const above240Ratio = Number(sectorStats.above240Ratio ?? 0.4);
   const avgMomentum = Number(sectorStats.avgMomentum ?? 60);
 
-      if (vix >= 26 && above240Ratio < 0.25) {
+  if (vix >= 26 && above240Ratio < 0.25) {
     return {
       id: "oversold_split_buy",
-      badge: "단기 낙폭과대 · 분할매수 검토",
-      summary: "단기 급락으로 낙폭과대 구간에 진입했습니다. 한 번에 큰 금액을 넣기보다 3~4회 나누어 분할매수를 검토하세요.",
+      badge: "단기 낙폭과대 · 3~4차 분할매수 검토",
+      summary: "단기 급락과 장기 추세 하회 비중 확대가 겹친 낙폭과대 구간입니다. 한 번에 큰 금액을 넣기보다 3~4차 나누어 분할매수를 검토하세요.",
       cashBias: 5,
-      roleFocus: "3~4회 분할매수 · 240일선 안정 섹터 선별",
+      roleFocus: "3~4차 분할매수 · 240일선 지지 확인 섹터 선별",
     };
   }
 
   if (vix >= 25 || (nasdaq < -1.0 && kospiNight < -0.8) || above240Ratio < 0.25) {
     return {
       id: "theme_defense",
-      badge: "\uB2E8\uAE30 \uD14C\uB9C8\u00B7\uBC29\uC5B4 \uAD6D\uBA74",
-      summary: "\uC9C0\uC218\u00B7240\uC77C\uC120 \uD558\uD68C \uBE44\uC911\uC774 \uB192\uAC70\uB098 \uBCC0\uB3D9\uC131 \uACBD\uACC4 \uAD6C\uAC04\uC785\uB2C8\uB2E4. \uD604\uAE08 \uBC84\uD37C\uB97C \uD655\uBCF4\uD558\uC138\uC694.",
+      badge: "변동성 경계 · 방어 국면",
+      summary: "변동성 확대(VIX 25↑), 야간선물 약세 또는 240일선 하회 섹터 비중이 높은 경계 구간입니다. 현금 버퍼를 확보하세요.",
       cashBias: 10,
-      roleFocus: "\uD604\uAE08 \uBC29\uC5B4 \u00B7 \uC218\uAE09 \uD655\uC778 \uC885\uBAA9 \uC120\uBCC4",
+      roleFocus: "현금 방어 · 수급·추세 확인 종목 선별",
     };
   }
 
   if (above240Ratio >= 0.65 && avgMomentum >= 72 && vix < 18) {
     return {
       id: "catchup_rotation",
-      badge: "\uD655\uC0B0\u00B7\uB099\uD3ED\uACFC\uB300 \uD0A4\uB9DE\uCD94\uAE30 \uAD6D\uBA74",
-      summary: "\uC8FC\uB3C4 \uC139\uD130 \uBC18\uB4F1 \uD6C4 \uD0A4\uB9DE\uCD94\uAE30 \uD750\uB984\uC774\uB2C8 \uBD84\uD560 \uC811\uADFC\uD558\uC138\uC694.",
-      cashBias: -2,
-      roleFocus: "\uC8FC\uB3C4\uC8FC \uCC28\uC775 \uC815\uB9AC \u00B7 \uB099\uD3ED\uACFC\uB300 \uBD84\uD560 \uB9E4\uC218",
+      badge: "추세 확산 · 키맞추기 국면",
+      summary: "상위 섹터 추세와 모멘텀이 양호하고 변동성이 안정적입니다. 급등 섹터 추격보다 균형과 순환 흐름을 점검하세요.",
+      cashBias: -5,
+      roleFocus: "주도 섹터 유지 · 240일선 안착 섹터 순환 점검",
     };
   }
 
   return {
-    id: "flow_lead",
-    badge: "\uC218\uAE09 \uC8FC\uB3C4 \uBC18\uB4F1 \uAD6D\uBA74",
-    summary: "\uC9C0\uC218\u00B7\uC120\uBB3C \uD750\uB984\uACFC \uC218\uAE09 \uBAA8\uBA58\uD140\uC774 \uC0B4\uC544\uB098\uB294 \uAD6C\uAC04\uC785\uB2C8\uB2E4.",
-    cashBias: -5,
-    roleFocus: "\uC218\uAE09\u00B7\uC2E4\uC801 \uC8FC\uB3C4 \uC139\uD130 \uC911\uC2EC \uBC30\uBD84",
+    id: "leader_momentum",
+    badge: "수급·추세 선별 국면",
+    summary: "지수·변동성·섹터 신호를 함께 보며 주도 섹터 중심과 적정 현금 비중을 균형 있게 유지하는 구간입니다.",
+    cashBias: 0,
+    roleFocus: "주도 섹터 중심 배분 · 분할 대응",
   };
 }
-
 export function calculateAllocation(metrics = {}, activePolicies = {}, calendarEvents = {}, sectorLiveMap = {}, baseCashAnchor = 20) {
   const nasdaq = Number(metrics.nasdaqFutures ?? 0);
   const kospiNight = Number(metrics.kospiNight ?? 0);
@@ -305,7 +304,7 @@ export function buildIndicatorCards(metrics = {}, liveMacro = {}) {
       value: Number(goldPct.toFixed(2)),
       valueText: fmtPriceAndPct(goldPrice, goldPct, { dec: 2, suffix: "$" }),
       status: goldPct >= 2.0 ? "warning" : goldPct <= -1.0 ? "positive" : "warning",
-      statusLabel: goldPct >= 2.0 ? "\uBC29\uC5B4" : goldPct <= -1.0 ? "\uC704\uD5D8\uC120\uD638" : "\uC911\uB9BD",
+      statusLabel: goldPct >= 2.0 ? "방어" : goldPct <= -1.0 ? "위험선호" : "중립",
     },
   ];
 
