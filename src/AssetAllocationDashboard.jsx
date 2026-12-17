@@ -1348,7 +1348,7 @@ loadChart();
                     </div>
 
                     <div className={`rounded-xl border p-3 space-y-2 ${theme.subCardBg}`}>
-                      <div className="flex items-center justify-between text-xs">
+                      <div className="flex items-center justify-between text-[13px]">
                         <span className={theme.mutedText}>모멘텀 스코어: <strong>{sec.score}점</strong></span>
                         <span className="font-extrabold text-cyan-500 text-sm">
                           권장 포트비중 {Math.round(sec.recommendedPct)}%
