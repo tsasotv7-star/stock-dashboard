@@ -703,6 +703,8 @@ loadChart();
       ) : pageView === "policy" ? (
         <PolicyView theme={theme} onGoDashboard={() => setPageView("dashboard")} />
       ) : (
+        <>
+        {activeTab === 'macro' && (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
                 <section className={`rounded-2xl border p-3.5 sm:p-4 space-y-3 ${theme.cardBg}`}>
           <div className={`flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b ${isLightTheme ? 'border-slate-200 bg-slate-50/90 -mx-3.5 -mt-3.5 px-3.5 pt-3 rounded-t-2xl' : 'border-slate-800 bg-slate-900/50 -mx-3.5 -mt-3.5 px-3.5 pt-3 rounded-t-2xl'}`}>
@@ -1185,7 +1187,6 @@ loadChart();
         </section>
         </main>
         )}
-
         {activeTab === 'sector' && (
           <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
           <section className="space-y-4">
@@ -1421,7 +1422,8 @@ loadChart();
           </section>
           </main>
         )}
-
+        </>
+      )}
       <SectorChartModal
         sectorChartData={selectedSectorChart}
         sectorChartTimeframe={sectorChartTimeframe}
