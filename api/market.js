@@ -134,7 +134,6 @@ export default async function handler(req, res) {
       isLive: false,
       updatedAt: new Date().toISOString(),
       dataTimestamp: getKstTimestamp(),
-      dataTimestamp: getKstTimestamp(),
       source: 'Simulation / Baseline Mode',
       error: 'All Yahoo endpoints unavailable',
     });
@@ -143,7 +142,6 @@ export default async function handler(req, res) {
   return res.status(200).json({
     isLive: true,
     updatedAt: new Date().toISOString(),
-      dataTimestamp: getKstTimestamp(),
       dataTimestamp: getKstTimestamp(),
     source: 'Yahoo Finance Market Feed (10m Sync)',
     macro: {
