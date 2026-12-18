@@ -47,7 +47,8 @@ async function fetchNaverIndex(code) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=120');
 
-  const fetchYahoo = async (symbol, range = '5d', interval = '1d') => {
+  const fetchYahoo = async (symbol, range = '5d', interval = '1d', options = {}) => {
+    const { preferChartPrevClose = false } = options;
     const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}`;
     const response = await fetch(url, {
       headers: { 'User-Agent': 'Mozilla/5.0' },
@@ -71,12 +72,21 @@ export default async function handler(req, res) {
         ? meta.regularMarketPrice
         : closes[closes.length - 1] ?? 0;
 
-    const prevClose =
+    const chartPrevClose =
+      typeof meta.chartPreviousClose === 'number' && Number.isFinite(meta.chartPreviousClose)
+        ? meta.chartPreviousClose
+        : null;
+
+    const metaPrevClose =
       typeof meta.previousClose === 'number' && Number.isFinite(meta.previousClose)
         ? meta.previousClose
-        : closes.length >= 2
-          ? closes[closes.length - 2]
-          : lastClose;
+        : null;
+
+    const fallbackBarPrevClose = closes.length >= 2 ? closes[closes.length - 2] : lastClose;
+
+    const prevClose = preferChartPrevClose
+      ? (chartPrevClose ?? metaPrevClose ?? fallbackBarPrevClose)
+      : (metaPrevClose ?? fallbackBarPrevClose);
 
     const changePct = prevClose ? ((lastClose - prevClose) / prevClose) * 100 : 0;
 
@@ -155,14 +165,14 @@ export default async function handler(req, res) {
     ] = await Promise.all([
       fetchYahoo('^KS11', '1y', '1d'),
       fetchYahoo('^KQ11', '1y', '1d'),
-      fetchYahoo('NQ=F', '5d', '1d'),
+      fetchYahoo('NQ=F', '5d', '1d', { preferChartPrevClose: true }),
       fetchYahoo('^GSPC', '5d', '1d'),
       fetchYahoo('^SOX', '5d', '1d'),
       fetchYahoo('^VIX', '5d', '1d'),
       fetchYahoo('^TNX', '5d', '1d'),
       fetchYahoo('KRW=X', '5d', '1d'),
-      fetchYahoo('CL=F', '5d', '1d'),
-      fetchYahoo('GC=F', '5d', '1d'),
+      fetchYahoo('CL=F', '5d', '1d', { preferChartPrevClose: true }),
+      fetchYahoo('GC=F', '5d', '1d', { preferChartPrevClose: true }),
       fetchYahoo('XLK', '1y', '1d'),
       fetchYahoo('XLF', '1y', '1d'),
       fetchYahoo('XLV', '1y', '1d'),
