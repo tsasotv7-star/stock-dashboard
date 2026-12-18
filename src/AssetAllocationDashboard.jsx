@@ -117,7 +117,7 @@ export default function AssetAllocationDashboard() {
  let alive = true;
  const fetchMarketFeed = async () => {
  try {
- const res = await fetch("/api/market");
+ const res = await fetch("/api/market", { cache: "no-store" });
  if (!res.ok) return;
  const data = await res.json();
  if (alive && data) {
@@ -1075,7 +1075,7 @@ loadChart();
  <section className="space-y-3">
  {/* METRIC_AGGREGATION_NOTICE_START */}
  <div className="text-[11px] text-slate-400">
- 시장 지표는 {marketFeed?.dataTimestamp || "2026-12-09 01:30"} 기준 일간·정기 집계값입니다
+ 시장 지표는 {marketFeed?.dataTimestamp || "실시간 피드 대기 중"} 기준 일간·정기 집계값입니다
  </div>
  {/* METRIC_AGGREGATION_NOTICE_END */}
  <div className="flex items-center justify-between">

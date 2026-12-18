@@ -1,5 +1,18 @@
+function getKstTimestamp() {
+  const parts = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date());
+  return parts;
+}
+
 export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
+  res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=120');
 
   const fetchYahoo = async (symbol, range = '5d', interval = '1d') => {
     const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}`;
@@ -120,6 +133,8 @@ export default async function handler(req, res) {
     return res.status(200).json({
       isLive: false,
       updatedAt: new Date().toISOString(),
+      dataTimestamp: getKstTimestamp(),
+      dataTimestamp: getKstTimestamp(),
       source: 'Simulation / Baseline Mode',
       error: 'All Yahoo endpoints unavailable',
     });
@@ -128,6 +143,8 @@ export default async function handler(req, res) {
   return res.status(200).json({
     isLive: true,
     updatedAt: new Date().toISOString(),
+      dataTimestamp: getKstTimestamp(),
+      dataTimestamp: getKstTimestamp(),
     source: 'Yahoo Finance Market Feed (10m Sync)',
     macro: {
       kospi: map.kospi || null,
