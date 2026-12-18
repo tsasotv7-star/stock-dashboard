@@ -157,6 +157,7 @@ export default function AssetAllocationDashboard() {
  isLive: Boolean(data.isLive),
  source: data.source || (data.isLive ? "Yahoo Finance Market Feed" : "Simulation / Baseline Mode"),
  updatedAt: data.updatedAt || new Date().toISOString(),
+ dataTimestamp: data.dataTimestamp || null,
  macro: data.macro || {},
  sectors: data.sectors || {},
  auxiliaryIndicators: aux,
