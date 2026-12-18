@@ -38,7 +38,40 @@ async function fetchNaverIndex(code) {
 
   return {
     price: Number(price.toFixed(2)),
-    prevClose: prevClose && Number.isFinite(prevClose) ? Number(prevClose.toFixed(2)) : null,
+    changePct: Number(changePct.toFixed(2)),
+    provider: 'Naver',
+  };
+}
+
+async function fetchNaverMarketIndex(category, reutersCode) {
+  const url = `https://m.stock.naver.com/front-api/marketIndex/productDetail?category=${encodeURIComponent(category)}&reutersCode=${encodeURIComponent(reutersCode)}`;
+  const res = await fetch(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0',
+      'Referer': 'https://m.stock.naver.com/',
+    },
+  });
+  if (!res.ok) throw new Error(`Naver marketIndex HTTP ${res.status}`);
+  const json = await res.json();
+  const data = json?.result || json;
+
+  const price = Number(String(data?.closePrice ?? data?.calcPrice ?? '').replace(/,/g, ''));
+  const diff = Number(String(data?.fluctuations ?? data?.compareToPreviousClosePrice ?? '').replace(/,/g, ''));
+  const pct = Number(String(data?.fluctuationsRatio ?? '').replace(/,/g, ''));
+
+  if (!Number.isFinite(price) || price <= 0) {
+    throw new Error(`Invalid Naver marketIndex price for ${reutersCode}`);
+  }
+
+  const prevClose = Number.isFinite(diff) ? price - diff : null;
+  const changePct = Number.isFinite(pct)
+    ? pct
+    : prevClose && prevClose > 0
+      ? ((price - prevClose) / prevClose) * 100
+      : 0;
+
+  return {
+    price: Number(price.toFixed(2)),
     changePct: Number(changePct.toFixed(2)),
     provider: 'Naver',
   };
@@ -47,8 +80,7 @@ async function fetchNaverIndex(code) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=120');
 
-  const fetchYahoo = async (symbol, range = '5d', interval = '1d', options = {}) => {
-    const { preferChartPrevClose = false } = options;
+  const fetchYahoo = async (symbol, range = '5d', interval = '1d') => {
     const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}`;
     const response = await fetch(url, {
       headers: { 'User-Agent': 'Mozilla/5.0' },
@@ -72,21 +104,12 @@ export default async function handler(req, res) {
         ? meta.regularMarketPrice
         : closes[closes.length - 1] ?? 0;
 
-    const chartPrevClose =
-      typeof meta.chartPreviousClose === 'number' && Number.isFinite(meta.chartPreviousClose)
-        ? meta.chartPreviousClose
-        : null;
-
-    const metaPrevClose =
+    const prevClose =
       typeof meta.previousClose === 'number' && Number.isFinite(meta.previousClose)
         ? meta.previousClose
-        : null;
-
-    const fallbackBarPrevClose = closes.length >= 2 ? closes[closes.length - 2] : lastClose;
-
-    const prevClose = preferChartPrevClose
-      ? (chartPrevClose ?? metaPrevClose ?? fallbackBarPrevClose)
-      : (metaPrevClose ?? fallbackBarPrevClose);
+        : closes.length >= 2
+          ? closes[closes.length - 2]
+          : lastClose;
 
     const changePct = prevClose ? ((lastClose - prevClose) / prevClose) * 100 : 0;
 
@@ -122,14 +145,14 @@ export default async function handler(req, res) {
     };
   };
 
-  const applyKrIndexOverride = async (item, naverCode) => {
+  const applyOverride = async (item, fetcher) => {
     try {
-      const kr = await fetchNaverIndex(naverCode);
+      const ov = await fetcher();
       return {
         ...item,
-        price: kr.price,
-        changePct: kr.changePct,
-        source: kr.provider,
+        price: ov.price,
+        changePct: ov.changePct,
+        source: ov.provider,
       };
     } catch {
       return {
@@ -143,14 +166,14 @@ export default async function handler(req, res) {
     const [
       kospiRaw,
       kosdaqRaw,
-      nasdaqFut,
+      nasdaqFutRaw,
       sp500,
       sox,
       vix,
       us10y,
       usdkrw,
-      wti,
-      gold,
+      wtiRaw,
+      goldRaw,
       xlk,
       xlf,
       xlv,
@@ -186,16 +209,19 @@ export default async function handler(req, res) {
       fetchYahoo('XLC', '1y', '1d'),
     ]);
 
-    const [kospi, kosdaq] = await Promise.all([
-      applyKrIndexOverride(kospiRaw, 'KOSPI'),
-      applyKrIndexOverride(kosdaqRaw, 'KOSDAQ'),
+    const [kospi, kosdaq, nasdaqFut, wti, gold] = await Promise.all([
+      applyOverride(kospiRaw, () => fetchNaverIndex('KOSPI')),
+      applyOverride(kosdaqRaw, () => fetchNaverIndex('KOSDAQ')),
+      applyOverride(nasdaqFutRaw, () => fetchNaverMarketIndex('futures', 'NQcv1')),
+      applyOverride(wtiRaw, () => fetchNaverMarketIndex('energy', 'CLcv1')),
+      applyOverride(goldRaw, () => fetchNaverMarketIndex('metals', 'GCcv1')),
     ]);
 
     return res.status(200).json({
       isLive: true,
       updatedAt: new Date().toISOString(),
       dataTimestamp: getKstTimestamp(),
-      source: 'Naver KR Index + Yahoo Finance',
+      source: 'Naver KR/MarketIndex + Yahoo Finance',
       macro: {
         kospi,
         kosdaq,
