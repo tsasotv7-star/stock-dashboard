@@ -88,16 +88,7 @@ export default async function handler(req, res) {
       volumeRatio: Number(volumeRatio.toFixed(2)),
       ma240: ma240 ? Number(ma240.toFixed(2)) : null,
       ma240DiffPct: Number(ma240DiffPct.toFixed(2)),
-      above240: ma240 ? lastClose >= ma240 : null,
-      debug: {
-        regularMarketPrice: typeof meta.regularMarketPrice === 'number' ? meta.regularMarketPrice : null,
-        metaPreviousClose: typeof meta.previousClose === 'number' ? meta.previousClose : null,
-        chartPreviousClose: typeof meta.chartPreviousClose === 'number' ? meta.chartPreviousClose : null,
-        prevClose: typeof prevClose === 'number' ? Number(prevClose.toFixed(2)) : null,
-        lastBar: closes.length >= 1 ? closes[closes.length - 1] : null,
-        prevBar: closes.length >= 2 ? closes[closes.length - 2] : null,
-        closesLen: closes.length
-      }
+      above240: ma240 ? lastClose >= ma240 : null
     };
   };
 
