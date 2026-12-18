@@ -1,5 +1,5 @@
 function getKstTimestamp() {
-  const parts = new Intl.DateTimeFormat('sv-SE', {
+  return new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Seoul',
     year: 'numeric',
     month: '2-digit',
@@ -8,7 +8,40 @@ function getKstTimestamp() {
     minute: '2-digit',
     hour12: false,
   }).format(new Date());
-  return parts;
+}
+
+async function fetchNaverIndex(code) {
+  const url = `https://m.stock.naver.com/api/index/${encodeURIComponent(code)}/basic`;
+  const res = await fetch(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0',
+      'Referer': 'https://m.stock.naver.com/',
+    },
+  });
+  if (!res.ok) throw new Error(`Naver index HTTP ${res.status}`);
+  const data = await res.json();
+
+  const price = Number(String(data?.closePrice ?? '').replace(/,/g, ''));
+  const diff = Number(String(data?.compareToPreviousClosePrice ?? '').replace(/,/g, ''));
+  const pct = Number(String(data?.fluctuationsRatio ?? '').replace(/,/g, ''));
+
+  if (!Number.isFinite(price) || price <= 0) {
+    throw new Error('Invalid Naver index price');
+  }
+
+  const prevClose = Number.isFinite(diff) ? price - diff : null;
+  const changePct = Number.isFinite(pct)
+    ? pct
+    : prevClose && prevClose > 0
+      ? ((price - prevClose) / prevClose) * 100
+      : 0;
+
+  return {
+    price: Number(price.toFixed(2)),
+    prevClose: prevClose && Number.isFinite(prevClose) ? Number(prevClose.toFixed(2)) : null,
+    changePct: Number(changePct.toFixed(2)),
+    provider: 'Naver',
+  };
 }
 
 export default async function handler(req, res) {
@@ -17,157 +50,174 @@ export default async function handler(req, res) {
   const fetchYahoo = async (symbol, range = '5d', interval = '1d') => {
     const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}`;
     const response = await fetch(url, {
-      headers: { 'User-Agent': 'Mozilla/5.0' }
+      headers: { 'User-Agent': 'Mozilla/5.0' },
     });
-    if (!response.ok) throw new Error(`Failed ${symbol}`);
-    const data = await response.json();
-    const result = data?.chart?.result?.[0];
-    if (!result) throw new Error(`No data ${symbol}`);
+    if (!response.ok) {
+      throw new Error(`Yahoo fetch failed for ${symbol}: ${response.status}`);
+    }
+    const json = await response.json();
+    const result = json?.chart?.result?.[0];
+    if (!result) {
+      throw new Error(`No chart result for ${symbol}`);
+    }
 
     const meta = result.meta || {};
-    const quoteObj = result.indicators?.quote?.[0] || {};
-    const rawCloses = Array.isArray(quoteObj.close) ? quoteObj.close : [];
-    const rawVolumes = Array.isArray(quoteObj.volume) ? quoteObj.volume : [];
-    const paired = rawCloses
-      .map((c, i) => ({ close: c, volume: rawVolumes[i] }))
-      .filter((row) => typeof row.close === 'number' && Number.isFinite(row.close));
-    const closes = paired.map((row) => row.close);
-    const volumes = paired.map((row) => (typeof row.volume === 'number' && Number.isFinite(row.volume) ? row.volume : null));
-    const lastClose = typeof meta.regularMarketPrice === 'number' ? meta.regularMarketPrice : closes[closes.length - 1];
+    const quote = result.indicators?.quote?.[0] || {};
+    const closes = (quote.close || []).filter((v) => typeof v === 'number' && Number.isFinite(v));
+    const volumes = (quote.volume || []).filter((v) => typeof v === 'number' && Number.isFinite(v));
 
-    // range='1y'일 때 meta.chartPreviousClose는 1년 전 종가이므로 직전 거래일 종가를 우선 사용
-    let prevClose = null;
-    if (closes.length >= 2) {
-      const lastBar = closes[closes.length - 1];
-      if (Math.abs(lastClose - lastBar) / (lastBar || 1) < 0.0001) {
-        prevClose = closes[closes.length - 2];
-      } else {
-        prevClose = lastBar;
-      }
-    } else if (typeof meta.previousClose === 'number') {
-      prevClose = meta.previousClose;
-    } else if (typeof meta.chartPreviousClose === 'number') {
-      prevClose = meta.chartPreviousClose;
-    } else {
-      prevClose = lastClose;
-    }
+    const lastClose =
+      typeof meta.regularMarketPrice === 'number' && Number.isFinite(meta.regularMarketPrice)
+        ? meta.regularMarketPrice
+        : closes[closes.length - 1] ?? 0;
+
+    const prevClose =
+      typeof meta.previousClose === 'number' && Number.isFinite(meta.previousClose)
+        ? meta.previousClose
+        : closes.length >= 2
+          ? closes[closes.length - 2]
+          : lastClose;
 
     const changePct = prevClose ? ((lastClose - prevClose) / prevClose) * 100 : 0;
 
-    let ma240 = null;
-    if (closes.length >= 60) {
-      const slice = closes.slice(-240);
-      ma240 = slice.reduce((acc, v) => acc + v, 0) / slice.length;
-    }
+    const calcReturn = (days) => {
+      if (closes.length <= days) return 0;
+      const base = closes[closes.length - 1 - days];
+      return base ? ((lastClose - base) / base) * 100 : 0;
+    };
+
+    const avgVol20 =
+      volumes.length >= 20
+        ? volumes.slice(-20).reduce((a, b) => a + b, 0) / 20
+        : volumes.length
+          ? volumes.reduce((a, b) => a + b, 0) / volumes.length
+          : 1;
+    const lastVol = volumes[volumes.length - 1] ?? avgVol20;
+    const volumeRatio = avgVol20 ? lastVol / avgVol20 : 1;
+
+    const maSlice = closes.slice(-240);
+    const ma240 = maSlice.length >= 120 ? maSlice.reduce((a, b) => a + b, 0) / maSlice.length : null;
     const ma240DiffPct = ma240 ? ((lastClose - ma240) / ma240) * 100 : 0;
-
-    const base5Idx = Math.max(0, closes.length - 6);
-    const base20Idx = Math.max(0, closes.length - 21);
-    const c5 = closes.length >= 6 ? closes[base5Idx] : null;
-    const c20 = closes.length >= 21 ? closes[base20Idx] : null;
-    const ret5dPct = c5 ? ((lastClose - c5) / c5) * 100 : 0;
-    const ret20dPct = c20 ? ((lastClose - c20) / c20) * 100 : 0;
-
-    const validVols = volumes.filter((v) => typeof v === 'number' && v > 0);
-    let volumeRatio = 1;
-    if (validVols.length >= 5) {
-      const latestVol = validVols[validVols.length - 1];
-      const lookbackVols = validVols.slice(-21, -1);
-      const avgVol = lookbackVols.length > 0
-        ? lookbackVols.reduce((a, b) => a + b, 0) / lookbackVols.length
-        : latestVol;
-      volumeRatio = avgVol > 0 ? latestVol / avgVol : 1;
-    }
 
     return {
       symbol,
       price: Number(lastClose.toFixed(2)),
       changePct: Number(changePct.toFixed(2)),
-      ret5dPct: Number(ret5dPct.toFixed(2)),
-      ret20dPct: Number(ret20dPct.toFixed(2)),
+      ret5dPct: Number(calcReturn(5).toFixed(2)),
+      ret20dPct: Number(calcReturn(20).toFixed(2)),
       volumeRatio: Number(volumeRatio.toFixed(2)),
       ma240: ma240 ? Number(ma240.toFixed(2)) : null,
       ma240DiffPct: Number(ma240DiffPct.toFixed(2)),
-      above240: ma240 ? lastClose >= ma240 : null
+      above240: ma240 ? lastClose >= ma240 : null,
     };
   };
 
-  const entries = [
-    ['kospi', '^KS11', '1y'],
-    ['kosdaq', '^KQ11', '1y'],
-    ['nasdaqFut', 'NQ=F', '5d'],
-    ['sp500', '^GSPC', '5d'],
-    ['sox', '^SOX', '5d'],
-    ['vix', '^VIX', '5d'],
-    ['us10y', '^TNX', '5d'],
-    ['usdkrw', 'KRW=X', '5d'],
-    ['wti', 'CL=F', '5d'],
-    ['gold', 'GC=F', '5d'],
-    ['gicsInfoTech', 'XLK', '1y'],
-    ['gicsFinancials', 'XLF', '1y'],
-    ['gicsHealthCare', 'XLV', '1y'],
-    ['gicsConsumerDisc', 'XLY', '1y'],
-    ['gicsConsumerStaples', 'XLP', '1y'],
-    ['gicsIndustrials', 'XLI', '1y'],
-    ['gicsEnergy', 'XLE', '1y'],
-    ['gicsUtilities', 'XLU', '1y'],
-    ['gicsRealEstate', 'XLRE', '1y'],
-    ['gicsMaterials', 'XLB', '1y'],
-    ['gicsCommServices', 'XLC', '1y'],
-  ];
-
-  const settled = await Promise.allSettled(
-    entries.map(([, sym, rng]) => fetchYahoo(sym, rng))
-  );
-
-  const map = {};
-  let successCount = 0;
-  entries.forEach(([key], idx) => {
-    if (settled[idx].status === 'fulfilled') {
-      map[key] = settled[idx].value;
-      successCount += 1;
+  const applyKrIndexOverride = async (item, naverCode) => {
+    try {
+      const kr = await fetchNaverIndex(naverCode);
+      return {
+        ...item,
+        price: kr.price,
+        changePct: kr.changePct,
+        source: kr.provider,
+      };
+    } catch {
+      return {
+        ...item,
+        source: 'YahooFallback',
+      };
     }
-  });
+  };
 
-  if (successCount === 0) {
+  try {
+    const [
+      kospiRaw,
+      kosdaqRaw,
+      nasdaqFut,
+      sp500,
+      sox,
+      vix,
+      us10y,
+      usdkrw,
+      wti,
+      gold,
+      xlk,
+      xlf,
+      xlv,
+      xly,
+      xlp,
+      xli,
+      xle,
+      xlu,
+      xlre,
+      xlb,
+      xlc,
+    ] = await Promise.all([
+      fetchYahoo('^KS11', '1y', '1d'),
+      fetchYahoo('^KQ11', '1y', '1d'),
+      fetchYahoo('NQ=F', '5d', '1d'),
+      fetchYahoo('^GSPC', '5d', '1d'),
+      fetchYahoo('^SOX', '5d', '1d'),
+      fetchYahoo('^VIX', '5d', '1d'),
+      fetchYahoo('^TNX', '5d', '1d'),
+      fetchYahoo('KRW=X', '5d', '1d'),
+      fetchYahoo('CL=F', '5d', '1d'),
+      fetchYahoo('GC=F', '5d', '1d'),
+      fetchYahoo('XLK', '1y', '1d'),
+      fetchYahoo('XLF', '1y', '1d'),
+      fetchYahoo('XLV', '1y', '1d'),
+      fetchYahoo('XLY', '1y', '1d'),
+      fetchYahoo('XLP', '1y', '1d'),
+      fetchYahoo('XLI', '1y', '1d'),
+      fetchYahoo('XLE', '1y', '1d'),
+      fetchYahoo('XLU', '1y', '1d'),
+      fetchYahoo('XLRE', '1y', '1d'),
+      fetchYahoo('XLB', '1y', '1d'),
+      fetchYahoo('XLC', '1y', '1d'),
+    ]);
+
+    const [kospi, kosdaq] = await Promise.all([
+      applyKrIndexOverride(kospiRaw, 'KOSPI'),
+      applyKrIndexOverride(kosdaqRaw, 'KOSDAQ'),
+    ]);
+
+    return res.status(200).json({
+      isLive: true,
+      updatedAt: new Date().toISOString(),
+      dataTimestamp: getKstTimestamp(),
+      source: 'Naver KR Index + Yahoo Finance',
+      macro: {
+        kospi,
+        kosdaq,
+        nasdaqFut,
+        sp500,
+        sox,
+        vix,
+        us10y,
+        usdkrw,
+        wti,
+        gold,
+      },
+      sectors: {
+        information_tech: xlk,
+        financials: xlf,
+        health_care: xlv,
+        consumer_discretionary: xly,
+        consumer_staples: xlp,
+        industrials: xli,
+        energy: xle,
+        utilities: xlu,
+        real_estate: xlre,
+        materials: xlb,
+        communication_services: xlc,
+      },
+    });
+  } catch (err) {
     return res.status(200).json({
       isLive: false,
       updatedAt: new Date().toISOString(),
       dataTimestamp: getKstTimestamp(),
-      source: 'Simulation / Baseline Mode',
-      error: 'All Yahoo endpoints unavailable',
+      error: err?.message || 'Market feed error',
     });
   }
-
-  return res.status(200).json({
-    isLive: true,
-    updatedAt: new Date().toISOString(),
-      dataTimestamp: getKstTimestamp(),
-    source: 'Yahoo Finance Market Feed (10m Sync)',
-    macro: {
-      kospi: map.kospi || null,
-      kosdaq: map.kosdaq || null,
-      nasdaqFut: map.nasdaqFut || null,
-      sp500: map.sp500 || null,
-      sox: map.sox || null,
-      vix: map.vix || null,
-      us10y: map.us10y || null,
-      usdkrw: map.usdkrw || null,
-      wti: map.wti || null,
-      gold: map.gold || null,
-    },
-    sectors: {
-      information_tech: map.gicsInfoTech || null,
-      financials: map.gicsFinancials || null,
-      health_care: map.gicsHealthCare || null,
-      consumer_discretionary: map.gicsConsumerDisc || null,
-      consumer_staples: map.gicsConsumerStaples || null,
-      industrials: map.gicsIndustrials || null,
-      energy: map.gicsEnergy || null,
-      utilities: map.gicsUtilities || null,
-      real_estate: map.gicsRealEstate || null,
-      materials: map.gicsMaterials || null,
-      communication_services: map.gicsCommServices || null,
-    },
-  });
 }
