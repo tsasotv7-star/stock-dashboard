@@ -10,6 +10,14 @@ function getKstTimestamp() {
   }).format(new Date());
 }
 
+function parseNum(val) {
+  if (val === null || val === undefined) return NaN;
+  const cleaned = String(val).replace(/[,%+\s]/g, '');
+  if (!cleaned) return NaN;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : NaN;
+}
+
 async function fetchNaverIndex(code) {
   const url = `https://m.stock.naver.com/api/index/${encodeURIComponent(code)}/basic`;
   const res = await fetch(url, {
@@ -21,9 +29,9 @@ async function fetchNaverIndex(code) {
   if (!res.ok) throw new Error(`Naver index HTTP ${res.status}`);
   const data = await res.json();
 
-  const price = Number(String(data?.closePrice ?? '').replace(/,/g, ''));
-  const diff = Number(String(data?.compareToPreviousClosePrice ?? '').replace(/,/g, ''));
-  const pct = Number(String(data?.fluctuationsRatio ?? '').replace(/,/g, ''));
+  const price = parseNum(data?.closePrice);
+  const diff = parseNum(data?.compareToPreviousClosePrice);
+  const pct = parseNum(data?.fluctuationsRatio);
 
   if (!Number.isFinite(price) || price <= 0) {
     throw new Error('Invalid Naver index price');
@@ -55,25 +63,52 @@ async function fetchNaverMarketIndex(category, reutersCode) {
   const json = await res.json();
   const data = json?.result || json;
 
-  const price = Number(String(data?.closePrice ?? data?.calcPrice ?? '').replace(/,/g, ''));
-  const diff = Number(String(data?.fluctuations ?? data?.compareToPreviousClosePrice ?? '').replace(/,/g, ''));
-  const pct = Number(String(data?.fluctuationsRatio ?? '').replace(/,/g, ''));
+  const price = parseNum(
+    data?.closePrice ?? data?.calcPrice ?? data?.currentPrice ?? data?.lastPrice
+  );
+
+  const rawPct =
+    data?.fluctuationsRatio ??
+    data?.changeRate ??
+    data?.fluctuationRate ??
+    data?.ratio;
+  let pct = parseNum(rawPct);
+
+  const rawDiff =
+    data?.fluctuations ??
+    data?.compareToPreviousClosePrice ??
+    data?.changePrice ??
+    data?.diff;
+  const diff = parseNum(rawDiff);
+
+  const prevClose = parseNum(
+    data?.previousClosePrice ?? data?.prevClosePrice ?? data?.basePrice
+  );
 
   if (!Number.isFinite(price) || price <= 0) {
     throw new Error(`Invalid Naver marketIndex price for ${reutersCode}`);
   }
 
-  const prevClose = Number.isFinite(diff) ? price - diff : null;
-  const changePct = Number.isFinite(pct)
-    ? pct
-    : prevClose && prevClose > 0
-      ? ((price - prevClose) / prevClose) * 100
-      : 0;
+  if (!Number.isFinite(pct)) {
+    if (Number.isFinite(prevClose) && prevClose > 0) {
+      pct = ((price - prevClose) / prevClose) * 100;
+    } else if (Number.isFinite(diff) && price - diff > 0) {
+      pct = (diff / (price - diff)) * 100;
+    } else {
+      pct = NaN;
+    }
+  }
+
+  // 부호 보정: diff가 음수인데 pct가 양수로 온 경우
+  if (Number.isFinite(diff) && diff < 0 && Number.isFinite(pct) && pct > 0) {
+    pct = -pct;
+  }
 
   return {
     price: Number(price.toFixed(2)),
-    changePct: Number(changePct.toFixed(2)),
+    changePct: Number.isFinite(pct) ? Number(pct.toFixed(2)) : null,
     provider: 'Naver',
+    rawKeys: Object.keys(data || {}),
   };
 }
 
@@ -148,11 +183,12 @@ export default async function handler(req, res) {
   const applyOverride = async (item, fetcher) => {
     try {
       const ov = await fetcher();
+      const hasValidPct = typeof ov.changePct === 'number' && Number.isFinite(ov.changePct);
       return {
         ...item,
         price: ov.price,
-        changePct: ov.changePct,
-        source: ov.provider,
+        changePct: hasValidPct ? ov.changePct : item.changePct,
+        source: hasValidPct ? ov.provider : `${ov.provider}PriceOnly`,
       };
     } catch {
       return {
@@ -160,6 +196,24 @@ export default async function handler(req, res) {
         source: 'YahooFallback',
       };
     }
+  };
+
+  const fetchNaverFuturesCandidates = async () => {
+    const candidates = [
+      ['futures', 'NQcv1'],
+      ['futures', 'NDXc1'],
+      ['worldIndex', 'NQ=F'],
+      ['worldIndex', 'NDX'],
+    ];
+    for (const [cat, code] of candidates) {
+      try {
+        const r = await fetchNaverMarketIndex(cat, code);
+        if (r.price > 1000) return r;
+      } catch {
+        // 다음 후보 시도
+      }
+    }
+    throw new Error('No Naver futures candidate succeeded');
   };
 
   try {
@@ -212,7 +266,7 @@ export default async function handler(req, res) {
     const [kospi, kosdaq, nasdaqFut, wti, gold] = await Promise.all([
       applyOverride(kospiRaw, () => fetchNaverIndex('KOSPI')),
       applyOverride(kosdaqRaw, () => fetchNaverIndex('KOSDAQ')),
-      applyOverride(nasdaqFutRaw, () => fetchNaverMarketIndex('futures', 'NQcv1')),
+      applyOverride(nasdaqFutRaw, fetchNaverFuturesCandidates),
       applyOverride(wtiRaw, () => fetchNaverMarketIndex('energy', 'CLcv1')),
       applyOverride(goldRaw, () => fetchNaverMarketIndex('metals', 'GCcv1')),
     ]);
