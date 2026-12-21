@@ -18,6 +18,78 @@ function parseNum(val) {
   return Number.isFinite(n) ? n : NaN;
 }
 
+const LAST_VALID_FUTURES = {
+  nasdaqFut: null,
+};
+
+function isKstDaytimeSettlementWindow() {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Seoul',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(new Date());
+
+  const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? 0);
+  const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? 0);
+  const mins = hour * 60 + minute;
+
+  return mins >= 7 * 60 && mins <= 18 * 60;
+}
+
+function guardFuturesItem(key, item, { maxAbsPct = 8 } = {}) {
+  const isFallback =
+    typeof item?.source === 'string' &&
+    (item.source.includes('Fallback') || item.source.includes('PriceOnly'));
+
+  const validPrice = typeof item?.price === 'number' && Number.isFinite(item.price) && item.price > 0;
+  const validPct =
+    typeof item?.changePct === 'number' &&
+    Number.isFinite(item.changePct) &&
+    Math.abs(item.changePct) <= maxAbsPct;
+
+  const isDaytime = isKstDaytimeSettlementWindow();
+
+  if (validPrice && validPct && !isFallback) {
+    LAST_VALID_FUTURES[key] = {
+      price: item.price,
+      changePct: item.changePct,
+      updatedAt: new Date().toISOString(),
+    };
+    return {
+      ...item,
+      isFallback: false,
+      isOutlier: false,
+      isReferenceOnly: false,
+      sessionState: isDaytime ? 'daytime_ref' : 'active',
+      note: '정상',
+    };
+  }
+
+  const cached = LAST_VALID_FUTURES[key];
+  const canReuseCached =
+    cached &&
+    isDaytime &&
+    validPrice &&
+    Math.abs(item.price - cached.price) / cached.price < 0.05;
+
+  return {
+    ...item,
+    price: canReuseCached ? cached.price : item.price,
+    changePct: canReuseCached ? cached.changePct : item.changePct,
+    isFallback,
+    isOutlier: !validPct,
+    isReferenceOnly: true,
+    staleCached: Boolean(canReuseCached),
+    sessionState: isDaytime ? 'daytime_ref' : 'fallback',
+    note: isFallback
+      ? '폴백 피드 기준(참고용)'
+      : !validPct
+        ? '일봉 기준가 편차 주의(참고용)'
+        : '정상',
+  };
+}
+
 async function fetchNaverIndex(code) {
   const url = `https://m.stock.naver.com/api/index/${encodeURIComponent(code)}/basic`;
   const res = await fetch(url, {
@@ -99,7 +171,6 @@ async function fetchNaverMarketIndex(category, reutersCode) {
     }
   }
 
-  // 부호 보정: diff가 음수인데 pct가 양수로 온 경우
   if (Number.isFinite(diff) && diff < 0 && Number.isFinite(pct) && pct > 0) {
     pct = -pct;
   }
@@ -108,7 +179,6 @@ async function fetchNaverMarketIndex(category, reutersCode) {
     price: Number(price.toFixed(2)),
     changePct: Number.isFinite(pct) ? Number(pct.toFixed(2)) : null,
     provider: 'Naver',
-    rawKeys: Object.keys(data || {}),
   };
 }
 
@@ -263,13 +333,15 @@ export default async function handler(req, res) {
       fetchYahoo('XLC', '1y', '1d'),
     ]);
 
-    const [kospi, kosdaq, nasdaqFut, wti, gold] = await Promise.all([
+    const [kospi, kosdaq, nasdaqFutOverridden, wti, gold] = await Promise.all([
       applyOverride(kospiRaw, () => fetchNaverIndex('KOSPI')),
       applyOverride(kosdaqRaw, () => fetchNaverIndex('KOSDAQ')),
       applyOverride(nasdaqFutRaw, fetchNaverFuturesCandidates),
       applyOverride(wtiRaw, () => fetchNaverMarketIndex('energy', 'CLcv1')),
       applyOverride(goldRaw, () => fetchNaverMarketIndex('metals', 'GCcv1')),
     ]);
+
+    const nasdaqFut = guardFuturesItem('nasdaqFut', nasdaqFutOverridden, { maxAbsPct: 8 });
 
     return res.status(200).json({
       isLive: true,
