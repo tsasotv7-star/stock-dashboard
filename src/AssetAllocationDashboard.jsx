@@ -117,7 +117,7 @@ export default function AssetAllocationDashboard() {
  let alive = true;
  const fetchMarketFeed = async () => {
  try {
- const res = await fetch("/api/market", { cache: "no-store" });
+ const res = await fetch(`/api/market?_=${Date.now()}`, { cache: "no-store", headers: { "Cache-Control": "no-cache" } });
  if (!res.ok) return;
  const data = await res.json();
  if (alive && data) {

@@ -18,10 +18,6 @@ function parseNum(val) {
   return Number.isFinite(n) ? n : NaN;
 }
 
-const LAST_VALID_FUTURES = {
-  nasdaqFut: null,
-};
-
 function isKstDaytimeSettlementWindow() {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Seoul',
@@ -37,62 +33,40 @@ function isKstDaytimeSettlementWindow() {
   return mins >= 7 * 60 && mins <= 18 * 60;
 }
 
-function guardFuturesItem(key, item, { maxAbsPct = 8 } = {}) {
+function guardFuturesItem(_key, item, { maxAbsPct = 8 } = {}) {
   const isFallback =
     typeof item?.source === 'string' &&
     (item.source.includes('Fallback') || item.source.includes('PriceOnly'));
 
-  const validPrice = typeof item?.price === 'number' && Number.isFinite(item.price) && item.price > 0;
   const validPct =
     typeof item?.changePct === 'number' &&
     Number.isFinite(item.changePct) &&
     Math.abs(item.changePct) <= maxAbsPct;
 
   const isDaytime = isKstDaytimeSettlementWindow();
-
-  if (validPrice && validPct && !isFallback) {
-    LAST_VALID_FUTURES[key] = {
-      price: item.price,
-      changePct: item.changePct,
-      updatedAt: new Date().toISOString(),
-    };
-    return {
-      ...item,
-      isFallback: false,
-      isOutlier: false,
-      isReferenceOnly: false,
-      sessionState: isDaytime ? 'daytime_ref' : 'active',
-      note: '정상',
-    };
-  }
-
-  const cached = LAST_VALID_FUTURES[key];
-  const canReuseCached =
-    cached &&
-    isDaytime &&
-    validPrice &&
-    Math.abs(item.price - cached.price) / cached.price < 0.05;
+  const isReferenceOnly = Boolean(isFallback || !validPct || isDaytime);
 
   return {
     ...item,
-    price: canReuseCached ? cached.price : item.price,
-    changePct: canReuseCached ? cached.changePct : item.changePct,
     isFallback,
     isOutlier: !validPct,
-    isReferenceOnly: true,
-    staleCached: Boolean(canReuseCached),
-    sessionState: isDaytime ? 'daytime_ref' : 'fallback',
+    isReferenceOnly,
+    staleCached: false,
+    sessionState: isDaytime ? 'daytime_ref' : isFallback ? 'fallback' : 'active',
     note: isFallback
       ? '폴백 피드 기준(참고용)'
       : !validPct
         ? '일봉 기준가 편차 주의(참고용)'
-        : '정상',
+        : isDaytime
+          ? '낮 정산 구간(참고용)'
+          : '정상',
   };
 }
 
 async function fetchNaverIndex(code) {
   const url = `https://m.stock.naver.com/api/index/${encodeURIComponent(code)}/basic`;
   const res = await fetch(url, {
+    cache: 'no-store',
     headers: {
       'User-Agent': 'Mozilla/5.0',
       'Referer': 'https://m.stock.naver.com/',
@@ -126,6 +100,7 @@ async function fetchNaverIndex(code) {
 async function fetchNaverMarketIndex(category, reutersCode) {
   const url = `https://m.stock.naver.com/front-api/marketIndex/productDetail?category=${encodeURIComponent(category)}&reutersCode=${encodeURIComponent(reutersCode)}`;
   const res = await fetch(url, {
+    cache: 'no-store',
     headers: {
       'User-Agent': 'Mozilla/5.0',
       'Referer': 'https://m.stock.naver.com/',
@@ -183,11 +158,15 @@ async function fetchNaverMarketIndex(category, reutersCode) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=120');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
 
   const fetchYahoo = async (symbol, range = '5d', interval = '1d') => {
-    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}`;
+    const cacheBust = Date.now();
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}&_=${cacheBust}`;
     const response = await fetch(url, {
+      cache: 'no-store',
       headers: { 'User-Agent': 'Mozilla/5.0' },
     });
     if (!response.ok) {
