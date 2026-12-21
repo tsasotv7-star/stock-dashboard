@@ -1152,7 +1152,7 @@ loadChart();
  return (
  <span className="text-slate-200">
  {pricePart ? `${pricePart} ` : ""}
- <span className="text-xs font-bold text-amber-300">(참고 · 변동 미제공)</span>
+ <span className="text-xs font-bold text-amber-300">(참고 · 변동률 미제공)</span>
  </span>
  );
  }
@@ -1236,7 +1236,7 @@ loadChart();
  </span>
  </div>
  <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35">
- {hasLiveNf ? "야간선물 실측" : "매크로 가중 추정"}
+ {hasLiveNf ? "참고용" : "매크로 가중 추정"}
  </span>
  </div>
  <div className="flex flex-wrap items-center gap-2 text-xs opacity-90">
