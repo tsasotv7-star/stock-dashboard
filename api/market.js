@@ -189,13 +189,11 @@ export default async function handler(req, res) {
         : closes[closes.length - 1] ?? 0;
 
     const prevClose =
-      typeof meta.previousClose === 'number' && Number.isFinite(meta.previousClose)
+      typeof meta.previousClose === 'number' && Number.isFinite(meta.previousClose) && meta.previousClose > 0
         ? meta.previousClose
-        : typeof meta.chartPreviousClose === 'number' && Number.isFinite(meta.chartPreviousClose)
-          ? meta.chartPreviousClose
-          : closes.length >= 2
-            ? closes[closes.length - 2]
-            : lastClose;
+        : closes.length >= 2
+          ? closes[closes.length - 2]
+          : lastClose;
 
     const changePct = prevClose ? ((lastClose - prevClose) / prevClose) * 100 : 0;
 
@@ -322,7 +320,7 @@ export default async function handler(req, res) {
       applyOverride(goldRaw, () => fetchNaverMarketIndex('metals', 'GCcv1')),
     ]);
 
-    const nasdaqFut = guardFuturesItem('nasdaqFut', nasdaqFutOverridden, { maxAbsPct: 8 });
+    const nasdaqFut = guardFuturesItem('nasdaqFut', nasdaqFutOverridden, { maxAbsPct: 5 });
 
     return res.status(200).json({
       isLive: true,
