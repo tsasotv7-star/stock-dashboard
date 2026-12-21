@@ -219,6 +219,7 @@ export default async function handler(req, res) {
     return {
       symbol,
       price: Number(lastClose.toFixed(2)),
+      prevClose: Number(prevClose.toFixed(2)),
       changePct: Number(changePct.toFixed(2)),
       ret5dPct: Number(calcReturn(5).toFixed(2)),
       ret20dPct: Number(calcReturn(20).toFixed(2)),
