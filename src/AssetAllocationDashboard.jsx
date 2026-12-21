@@ -176,7 +176,7 @@ export default function AssetAllocationDashboard() {
  const liveMetricsPatch = useMemo(() => {
  const m = marketFeed.macro || {};
  const patch = {};
- if (typeof m.nasdaqFut?.changePct === "number") patch.nasdaqFutures = m.nasdaqFut.changePct;
+ const nqRef = m.nasdaqFut?.isFallback || m.nasdaqFut?.isReferenceOnly; if (!nqRef && typeof m.nasdaqFut?.changePct === "number") patch.nasdaqFutures = m.nasdaqFut.changePct;
  if (typeof m.kospi?.changePct === "number") patch.kospiNight = m.kospi.changePct;
  if (typeof m.vix?.price === "number") patch.vix = m.vix.price;
  if (typeof m.us10y?.price === "number") patch.us10y = m.us10y.price;
@@ -1113,9 +1113,16 @@ loadChart();
  <div className={`text-sm font-extrabold ${theme.strongText}`}>{card.title}</div>
  <div className={`text-xs mt-0.5 leading-snug ${theme.mutedText}`}>{card.subtitle}</div>
  </div>
- <span className={`shrink-0 text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${badgeStyle}`}>
+ <div className="flex items-center gap-1 shrink-0">
+ {card.key === "nasdaqFutures" && (marketFeed?.macro?.nasdaqFut?.isFallback || marketFeed?.macro?.nasdaqFut?.isReferenceOnly) && (
+ <span className="text-[10px] font-bold px-1.5 py-0.5 rounded border border-amber-400/40 bg-amber-500/15 text-amber-300">
+ 참고
+ </span>
+ )}
+ <span className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${badgeStyle}`}>
  {card.statusLabel}
  </span>
+ </div>
  </div>
 
  <div className="text-base sm:text-lg font-black tracking-tight leading-tight whitespace-nowrap">
