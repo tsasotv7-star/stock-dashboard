@@ -157,6 +157,15 @@ async function fetchNaverMarketIndex(category, reutersCode) {
   };
 }
 
+function calcChangePctFromPrev(price, prevClose, fallbackPct) {
+  const p = Number(price);
+  const prev = Number(prevClose);
+  if (Number.isFinite(p) && Number.isFinite(prev) && prev > 0) {
+    return Number((((p - prev) / prev) * 100).toFixed(2));
+  }
+  return typeof fallbackPct === "number" && Number.isFinite(fallbackPct) ? fallbackPct : null;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
   res.setHeader('Pragma', 'no-cache');
