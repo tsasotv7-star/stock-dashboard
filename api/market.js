@@ -191,9 +191,11 @@ export default async function handler(req, res) {
     const prevClose =
       typeof meta.previousClose === 'number' && Number.isFinite(meta.previousClose)
         ? meta.previousClose
-        : closes.length >= 2
-          ? closes[closes.length - 2]
-          : lastClose;
+        : typeof meta.chartPreviousClose === 'number' && Number.isFinite(meta.chartPreviousClose)
+          ? meta.chartPreviousClose
+          : closes.length >= 2
+            ? closes[closes.length - 2]
+            : lastClose;
 
     const changePct = prevClose ? ((lastClose - prevClose) / prevClose) * 100 : 0;
 
@@ -291,14 +293,14 @@ export default async function handler(req, res) {
     ] = await Promise.all([
       fetchYahoo('^KS11', '1y', '1d'),
       fetchYahoo('^KQ11', '1y', '1d'),
-      fetchYahoo('NQ=F', '2d', '1d'),
+      fetchYahoo('NQ=F', '5d', '1d'),
       fetchYahoo('^GSPC', '5d', '1d'),
       fetchYahoo('^SOX', '5d', '1d'),
       fetchYahoo('^VIX', '5d', '1d'),
       fetchYahoo('^TNX', '5d', '1d'),
       fetchYahoo('KRW=X', '5d', '1d'),
-      fetchYahoo('CL=F', '2d', '1d'),
-      fetchYahoo('GC=F', '2d', '1d'),
+      fetchYahoo('CL=F', '5d', '1d'),
+      fetchYahoo('GC=F', '5d', '1d'),
       fetchYahoo('XLK', '1y', '1d'),
       fetchYahoo('XLF', '1y', '1d'),
       fetchYahoo('XLV', '1y', '1d'),
