@@ -361,7 +361,7 @@ export default function AssetAllocationDashboard() {
  }
  if (isOversold && creditVal !== null && creditVal <= 36) {
  rawBonus += 1;
- reasons.push("신용비율 부담 완화 (" + creditVal.toFixed(1) + "%)");
+ // 신용비율 근거 제거 (수동/미연동 지표)
  }
 
  if (rawBonus > 0 && vixVal >= 32) {
@@ -1007,7 +1007,7 @@ loadChart();
  }
  >
  {reboundBoostInfo.boostPct > 0
- ? `주식 +${reboundBoostInfo.boostPct}%p 자동 가산`
+ ? `참고 보정 +${reboundBoostInfo.boostPct}%p`
  : reboundBoostInfo.isOversold
  ? "낙폭과대 구간 · 가산 +0%p (신호 대기)"
  : "가산 +0%p (일반 구간)"}
@@ -1015,7 +1015,7 @@ loadChart();
  </div>
  <span className="text-[11px] text-slate-400">
  {typeof adjustedAllocation?.reboundAddedPct === "number" && adjustedAllocation.reboundAddedPct > 0
- ? `주식 +${adjustedAllocation.reboundAddedPct}%p (현금 -${adjustedAllocation.reboundAddedPct}%p)`
+ ? `낙폭과대 참고 보정`
  : "기준 배분 유지 중"}
  </span>
  </div>
