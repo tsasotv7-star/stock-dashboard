@@ -406,7 +406,15 @@ export default function AssetAllocationDashboard() {
  }, [allocationResult, reboundBoostInfo]);
 
  const indicatorCards = useMemo(
- () => buildIndicatorCards(activeMetrics, liveSyncEnabled ? marketFeed.macro : {}),
+ () => {
+ const m = liveSyncEnabled ? (marketFeed.macro || {}) : {};
+ const nq = m.nasdaqFut;
+ const nqRef = nq?.isFallback || nq?.isReferenceOnly;
+ const safeMacro = nqRef
+ ? { ...m, nasdaqFut: { ...nq, changePct: null } }
+ : m;
+ return buildIndicatorCards(activeMetrics, safeMacro);
+ },
 [activeMetrics, liveSyncEnabled, marketFeed.macro]
  );
 
