@@ -151,7 +151,7 @@ export function computeAutoMacroCalendar(now = new Date(), windowDays = 3) {
           dday: formatDdayBadge(cpiDiff),
           diffDays: cpiDiff,
           label: "미국 CPI 발표",
-          buf: "+3%p 자동반영",
+          buf: "현금 버퍼 +3%p (이벤트)",
           active: cpiActive,
         },
         {
@@ -159,7 +159,7 @@ export function computeAutoMacroCalendar(now = new Date(), windowDays = 3) {
           dday: formatDdayBadge(fomcDiff),
           diffDays: fomcDiff,
           label: "FOMC 금리결정",
-          buf: "+3%p 자동반영",
+          buf: "현금 버퍼 +3%p (이벤트)",
           active: fomcActive,
         },
         {
@@ -176,8 +176,8 @@ export function computeAutoMacroCalendar(now = new Date(), windowDays = 3) {
     return {
       autoEvents: { cpi: false, fomc: false, expiry: false },
       eventItems: [
-        { key: "cpi", dday: "예정", diffDays: 99, label: "미국 CPI 발표", buf: "+3%p 자동반영", active: false },
-        { key: "fomc", dday: "예정", diffDays: 99, label: "FOMC 금리결정", buf: "+3%p 자동반영", active: false },
+        { key: "cpi", dday: "예정", diffDays: 99, label: "미국 CPI 발표", buf: "현금 버퍼 +3%p (이벤트)", active: false },
+        { key: "fomc", dday: "예정", diffDays: 99, label: "FOMC 금리결정", buf: "현금 버퍼 +3%p (이벤트)", active: false },
         { key: "expiry", dday: "예정", diffDays: 99, label: "선물·옵션 만기일 (국내)", buf: "+2%p 자동반영", active: false },
       ],
     };
