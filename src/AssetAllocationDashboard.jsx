@@ -1096,6 +1096,7 @@ loadChart();
 
  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
  {indicatorCards.map((card) => {
+ const isNqRefCard = card.key === "nasdaqFutures" && liveSyncEnabled && (marketFeed?.macro?.nasdaqFut?.isFallback || marketFeed?.macro?.nasdaqFut?.isReferenceOnly);
  const badgeStyle =
  card.status === 'danger'
  ? isLightTheme
@@ -1122,14 +1123,15 @@ loadChart();
  <div className={`text-xs mt-0.5 leading-snug ${theme.mutedText}`}>{card.subtitle}</div>
  </div>
  <div className="flex items-center gap-1 shrink-0">
- {card.key === "nasdaqFutures" && (marketFeed?.macro?.nasdaqFut?.isFallback || marketFeed?.macro?.nasdaqFut?.isReferenceOnly) && (
- <span className="text-[10px] font-bold px-1.5 py-0.5 rounded border border-amber-400/40 bg-amber-500/15 text-amber-300">
+ {isNqRefCard ? (
+ <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full border border-amber-400/40 bg-amber-500/15 text-amber-300">
  참고
  </span>
- )}
+ ) : (
  <span className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${badgeStyle}`}>
  {card.statusLabel}
  </span>
+ )}
  </div>
  </div>
 
@@ -1145,6 +1147,15 @@ loadChart();
  ? "text-sky-400"
  : "text-white"
  : "text-white";
+ if (isNqRefCard) {
+ const pricePart = String(card.valueText || "").split("(")[0].trim();
+ return (
+ <span className="text-slate-200">
+ {pricePart ? `${pricePart} ` : ""}
+ <span className="text-xs font-bold text-amber-300">(참고 · 변동 미제공)</span>
+ </span>
+ );
+ }
  return <span className={colorClass}>{card.valueText}</span>;
  })()}
  </div>
