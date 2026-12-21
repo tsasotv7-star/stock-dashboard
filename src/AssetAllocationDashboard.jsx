@@ -1175,7 +1175,7 @@ loadChart();
 
  const parsePctFromText = (txt) => {
  if (typeof txt !== "string") return null;
- const m = txt.match(/(([+-]?d+(?:.d+)?)%)/);
+ const m = txt.match(/([+-]?\d+(?:\.\d+)?)%/);
  if (!m) return null;
  const n = parseFloat(m[1]);
  return Number.isFinite(n) ? n : null;
@@ -1211,7 +1211,13 @@ loadChart();
  (typeof fx === "number" ? -fx * 0.15 : 0);
 
  const hasAny = [nq, sp, sox, fx].some((v) => typeof v === "number");
- const estPct = hasAny ? Number(weighted.toFixed(2)) : null;
+ const nfLive = marketFeed?.auxiliaryIndicators?.kospiNightFuture;
+ const hasLiveNf = typeof nfLive?.valuePct === "number" && Number.isFinite(nfLive.valuePct);
+ const estPct = hasLiveNf
+ ? Number(nfLive.valuePct.toFixed(2))
+ : hasAny
+ ? Number(weighted.toFixed(2))
+ : null;
  const sign = typeof estPct === "number" && estPct >= 0 ? "+" : "";
  const valueColorClass =
  typeof estPct !== "number"
@@ -1226,11 +1232,11 @@ loadChart();
  <div className="flex flex-wrap items-baseline gap-2.5">
  <span className={`text-sm font-extrabold tracking-tight ${theme.strongText}`}>코스피200 야간선물 추정치</span>
  <span className={`text-base sm:text-lg font-extrabold tracking-tight tabular-nums ${valueColorClass}`}>
- {typeof estPct === "number" ? `${sign}${estPct.toFixed(2)}% (참고용)` : "지표 대기 중"}
+ {typeof estPct === "number" ? `${sign}${estPct.toFixed(2)}%${hasLiveNf ? "" : " (추정)"}` : "지표 대기 중"}
  </span>
  </div>
  <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35">
- 매크로 가중 추정
+ {hasLiveNf ? "야간선물 실측" : "매크로 가중 추정"}
  </span>
  </div>
  <div className="flex flex-wrap items-center gap-2 text-xs opacity-90">
