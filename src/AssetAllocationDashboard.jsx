@@ -1230,7 +1230,7 @@ loadChart();
  <div className={`rounded-xl border border-sky-500/25 px-3.5 py-2.5 space-y-1.5 ${theme.subCardBg}`}>
  <div className="flex flex-wrap items-baseline justify-between gap-2">
  <div className="flex flex-wrap items-baseline gap-2.5">
- <span className={`text-sm font-extrabold tracking-tight ${theme.strongText}`}>코스피200 야간선물 추정치</span>
+ <span className={`text-sm font-extrabold tracking-tight ${theme.strongText}`}>코스피200 야간선물 (참고용)</span>
  <span className={`text-base sm:text-lg font-extrabold tracking-tight tabular-nums ${valueColorClass}`}>
  {typeof estPct === "number" ? `${sign}${estPct.toFixed(2)}%${hasLiveNf ? "" : " (추정)"}` : "지표 대기 중"}
  </span>
