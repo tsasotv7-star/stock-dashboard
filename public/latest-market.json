@@ -1,22 +1,22 @@
 {
-  "updatedAt": "2026-12-24T14:17:05.345Z",
-  "displayTime": "2026-12-24 23:17 KST",
+  "updatedAt": "2026-12-25T00:01:52.404Z",
+  "displayTime": "2026-12-25 09:01 KST",
   "indicators": {
-    "kospi240Disparity": 83.7,
-    "sp500_200Disparity": 99.9,
-    "usdKrw": 1333.6,
+    "kospi240Disparity": 83.8,
+    "sp500_200Disparity": 100.5,
+    "usdKrw": 1333,
     "us10yYield": 5.03,
-    "wtiOil": 80.37,
-    "vix": 15.4
+    "wtiOil": 80.93,
+    "vix": 14.8
   },
   "auxiliaryIndicators": {
     "kospiNightFuture": {
-      "price": 798.6,
-      "change": -5.01,
-      "valuePct": -0.62,
-      "updatedAt": "2026-12-24 23:16:38 KST",
-      "sourceUpdatedAtMs": 1798121798000,
-      "updatedAtMs": 1798121825345,
+      "price": 795,
+      "change": -8.61,
+      "valuePct": -1.07,
+      "updatedAt": "2026-12-25 06:00:00 KST",
+      "sourceUpdatedAtMs": 1798146000000,
+      "updatedAtMs": 1798156912404,
       "intervalLabel": "5분 단위 갱신",
       "sourceNote": "실시간 반영"
     },
