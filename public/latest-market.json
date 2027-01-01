@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2027-01-01T07:49:26.178Z",
-  "displayTime": "2027-01-01 16:49 KST",
+  "updatedAt": "2027-01-01T14:15:01.645Z",
+  "displayTime": "2027-01-01 23:15 KST",
   "indicators": {
     "kospi240Disparity": 82.5,
     "sp500_200Disparity": 98.1,
@@ -16,7 +16,7 @@
       "valuePct": -1.5,
       "updatedAt": "2026-12-31 06:00:00 KST",
       "sourceUpdatedAtMs": 1798664400000,
-      "updatedAtMs": 1798789766178,
+      "updatedAtMs": 1798812901645,
       "intervalLabel": "5분 단위 갱신",
       "sourceNote": "실시간 반영"
     },
