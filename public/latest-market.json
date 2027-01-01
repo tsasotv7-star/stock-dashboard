@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2027-01-01T00:00:27.984Z",
-  "displayTime": "2027-01-01 09:00 KST",
+  "updatedAt": "2027-01-01T07:49:26.178Z",
+  "displayTime": "2027-01-01 16:49 KST",
   "indicators": {
     "kospi240Disparity": 82.5,
     "sp500_200Disparity": 98.1,
-    "usdKrw": 1330.3,
+    "usdKrw": 1326.8,
     "us10yYield": 5.2,
     "wtiOil": 80.64,
     "vix": 17.7
@@ -16,21 +16,21 @@
       "valuePct": -1.5,
       "updatedAt": "2026-12-31 06:00:00 KST",
       "sourceUpdatedAtMs": 1798664400000,
-      "updatedAtMs": 1798761627984,
+      "updatedAtMs": 1798789766178,
       "intervalLabel": "5분 단위 갱신",
       "sourceNote": "실시간 반영"
     },
     "adrRatio": {
       "valuePct": 102.5,
-      "settledDate": "2026-12-31",
-      "updatedAt": "2026-12-31 15:30 KST",
+      "settledDate": "2027-01-01",
+      "updatedAt": "2027-01-01 15:30 KST",
       "intervalLabel": "장 마감 후 갱신",
       "sourceNote": "장마감 기준 반영"
     },
     "creditRatio": {
       "valuePct": 34.2,
-      "settledDate": "2026-12-31",
-      "updatedAt": "2026-12-31 15:30 KST",
+      "settledDate": "2027-01-01",
+      "updatedAt": "2027-01-01 15:30 KST",
       "intervalLabel": "장 마감 후 갱신",
       "sourceNote": "장마감 기준 반영"
     }
